@@ -30,7 +30,7 @@ T=dict(archeBois=((13,6,515,303),.62),archePierre=((538,32,842,298),.66),lantern
  petales1=((125,755,280,850),.6),petales2=((435,745,670,855),.6),petales3=((785,740,1130,870),.6))
 ims={n:coupe(D,*v) for n,v in T.items()}
 def eteint(im):a=np.array(im).astype(float);a[...,:3]=a[...,:3].mean(2,keepdims=True)*.6+22;return Image.fromarray(a.astype('uint8'))
-ims['drapeauForetEteint']=eteint(ims['drapeauForet'])
+ims['drapeauForetEteint']=eteint(ims['drapeauForet']);ims['graine']=coupe(D,(828,362,958,530),.5);g=np.array(eteint(coupe(D,(828,404,958,530),.5)));g[...,:3]=g[...,:3]*.75+60;ims['graineDort']=Image.fromarray(g)
 o=Image.new('RGBA',(sum(i.width+4 for i in ims.values()),max(i.height for i in ims.values())));x=0;J=[]
 for n,im in ims.items():o.paste(im,(x,0));J.append([n,x,im.width,im.height]);x+=im.width+4
 pal(o).save('images/foret_decor.png',optimize=True);print(json.dumps(J).replace('"',"'").replace(' ',''))
