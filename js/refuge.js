@@ -21,7 +21,7 @@ function prepareRefuge(){
   if(avant<FONTAINE&&l.length>=FONTAINE)nouvelles.push('La fontaine coule !');if(avant<JARDINIERES&&l.length>=JARDINIERES)nouvelles.push('La place a fleuri !');if(n&&l.length==Object.keys(FOYERS).length)nouvelles.push('L’arbre a toute sa lumière !');
   if(n){sauve.refuge=l;enregistre()}
   residents=l.map((k,i)=>{const f=FOYERS[k],r={k,f,x:rnd(f.de,f.a)*T,y:11*T,d:i%2?1:-1,t:rnd(0,9),fait:'pause',reste:rnd(0,2),saut:0,bouge:false};if(k=='herisson'){r.x=f.lit*T;r.fait='dodo';r.reste=14}return r});
-  ami=null;amiT=0;$('connaitre').hidden=true}
+  ami=null;amiT=0;$('connaitre').hidden=true;prepareRefugeVivant()}
 function choisit(r){ // que faire maintenant ?
   const q=Math.random(),f=r.f;r.puis=null;
   if(f.lit&&q<.22){r.fait='balade';r.cible=f.lit*T;r.puis='dodo'}
@@ -30,17 +30,20 @@ function choisit(r){ // que faire maintenant ?
   else{r.fait='balade';r.cible=rnd(f.de,f.a)*T}}
 function pasRefuge(dt){
   h.fus=fuseesMax();if(annonceT<=0&&nouvelles.length&&etat=='jeu'){annonce(nouvelles.shift());bip(523,784,.3,'triangle',.08)}
-  for(const r of residents){const vol=ENNEMIS[r.k].vol;r.t+=dt;r.reste-=dt;r.bouge=false;r.saut=0;
-    if(r.fait=='balade'){const e=r.cible-r.x;if(Math.abs(e)<6){r.fait=r.puis||'pause';r.reste=r.puis?rnd(8,15):rnd(1,3)}else{r.d=Math.sign(e);r.x+=r.d*Math.min(Math.abs(e),r.f.v*dt);r.bouge=true}}
+  pasDuos(dt);pasFete(dt);
+  for(const r of residents){const vol=ENNEMIS[r.k].vol;r.t+=dt;if(r.fait=='duo'||r.fait=='fete')continue;r.reste-=dt;
+    const chezElle=clamp(r.x,r.f.de*T,r.f.a*T),loin=Math.abs(chezElle-r.x)>12;if(loin&&horsVue(r.x)&&horsVue(chezElle))r.x=chezElle; // elle rentre à pied, ou d'un coup si personne ne regarde
+    r.bouge=false;r.saut=0;
+    if(r.fait=='balade'){const e=r.cible-r.x;if(Math.abs(e)<6){r.fait=r.puis||'pause';r.reste=r.puis?rnd(8,15):rnd(1,3)}else{r.d=Math.sign(e);r.x+=r.d*Math.min(Math.abs(e),(loin?Math.max(r.f.v,130):r.f.v)*dt);r.bouge=true}}
     else{if(r.fait=='jeu'||r.fait=='salut')r.saut=Math.abs(Math.sin(r.t*6))*(vol?14:26);if(r.fait=='pause'&&Math.abs(h.x-r.x)<150)r.d=Math.sign(h.x-r.x)||1;if(r.reste<=0)choisit(r)}
     r.y=11*T-(vol?125+Math.sin(r.t*1.1)*34+Math.sin(r.t*2.3)*10:0)-r.saut}
   if(amiT>0){amiT-=dt;if(amiT<=0||Math.abs(ami.x-h.x)>VW)amiT=0;if(!amiT)ami=null}
-  $('connaitre').hidden=!ami||etat!='jeu';$('ba').classList.toggle('pres',!!proche());
-  const bord=h.x<2.6*T?5.8:h.x>(W-2.6)*T?W-5.8:0;if(bord&&etat=='jeu'){h.x=bord*T;h.vx=0;suspend('carte')}} // passer une porte : la carte
+  $('connaitre').hidden=!ami||etat!='jeu';$('ba').classList.toggle('pres',!!proche()||!!lieuProche());
+  const bord=h.x<2.6*T?5.8:h.x>(W-2.6)*T?W-5.8:0;if(bord&&etat=='jeu'){leve();h.x=bord*T;h.vx=0;suspend('carte')}} // passer une porte : la carte
 function suspend(p){etat='pause';Actions.relacheTout();$('connaitre').hidden=true;const revient=()=>{etat='jeu';$('ecran').hidden=true;$('pause').hidden=false};quitteFiche=revient;ouvre(p,p=='carte'?revient:retour)}
-function salue(r){r.fait='salut';r.reste=1.7;r.t=0;r.d=Math.sign(h.x-r.x)||1;r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}
-const proche=()=>residents.filter(r=>r.fait!='salut'&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
-function salueProche(){const r=proche();if(!r)return false;h.d=Math.sign(r.x-h.x)||h.d;salue(r);return true} // le bouton d'attaque devient un bouton câlin
+function salue(r){if(r.fait=='fete'){r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';return}r.fait='salut';r.reste=1.7;r.t=0;r.d=Math.sign(h.x-r.x)||1;r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}
+const proche=()=>residents.filter(r=>r.fait!='salut'&&r!=ami&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
+function salueProche(){const r=proche();if(!r){const l=lieuProche();if(l)l.fait();else if(h.assis)leve();return false}h.d=Math.sign(r.x-h.x)||h.d;salue(r);return true} // le bouton d'attaque devient un bouton câlin
 $('g').addEventListener('pointerdown',e=>{if(!N.paisible||etat!='jeu')return;const x=e.clientX/innerWidth*VW+cam.x,y=e.clientY/innerHeight*VH+cam.y;
   const d=r=>Math.hypot(r.x-x,r.y-ENNEMIS[r.k].h/2-y),r=[...residents].sort((a,b)=>d(a)-d(b))[0];if(r&&d(r)<70)salue(r)});
 $('connaitre').onclick=()=>{if(ami){bete=ami.k;suspend('fiche')}};
@@ -55,6 +58,7 @@ function dessineRefuge(){
   const y=11*T+3,n=residents.length,vu=(x,m=200)=>Math.abs(x*T-cam.x-VW/2)<VW/2+m,ecrit=(t,x,yy,s,c='#4a2412')=>{X.font=s+'px VT323,monospace';X.fillStyle=c;X.fillText(t,x,yy)};X.textAlign='center';
   if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
     obj('fontaine'+(n<FONTAINE?0:calme?1:[1,2,3,2][Math.floor(temps*5)&3]),82*T,y)}
+  dessineFanions();
   if(n>=JARDINIERES)for(const x of[66.9,98.4])obj('jardiniere',x*T,y);
   ['village','confiseries','cavernes'].forEach((id,i)=>{if(sauve.graines.includes(id))obj('pousse'+eveil(id),(91.6+i*2.3)*T,y,1.1)}); // les graines réveillées par le Gardien
   ORDRE.forEach((id,i)=>{if(restaure(id)>=100){const[dx,dy]=[[-71,108],[0,129],[71,108],[0,66]][i];obj('coupe',70*T+24+dx,y-dy+4)}});
@@ -64,4 +68,5 @@ function dessineRefuge(){
     const c=dort?r.f.dort||5:r.bouge&&r.f.marche?Math.floor(r.x/16)&3:5+(Math.floor(r.t*(vol?7:r.bouge?5:r.saut?6:1.4))&1),ec=dort&&!calme?.94+Math.sin(r.t*2)*.035:1,pas=r.bouge&&!vol&&!r.f.marche?Math.abs(Math.sin(r.t*8))*5:0;
     X.save();X.translate(Math.round(r.x),Math.round(r.y-pas)+3);X.scale(r.d*(2-ec),ec);X.drawImage(im,c*w,e.ligne*hh,w,hh,-w/2,-pied,w,hh);X.restore();
     if(dort){const q=calme?.5:r.t*.5%1;X.globalAlpha=1-q;ecrit('Zz',r.x+24+q*14,r.y-e.h-2-q*26,30,'#1d1a3d');ecrit('Zz',r.x+22+q*14,r.y-e.h-4-q*26,30,'#fff4dc');X.globalAlpha=1}
-    const q=temps-(r.tendre??-9);if(q<1.5)obj('tendresse'+[0,1,1,2,2,3][Math.min(5,Math.floor(q*4))],r.x,r.y-e.h+18-q*22,1.1);}}
+    const q=temps-(r.tendre??-9);if(q<1.5)obj('tendresse'+[0,1,1,2,2,3][Math.min(5,Math.floor(q*4))],r.x,r.y-e.h+18-q*22,1.1);}
+  dessineLieu()}

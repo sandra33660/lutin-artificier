@@ -32,6 +32,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/dialogues.js` | petites conversations entre héros |
 | `js/fiches.js` | textes des fiches de créatures |
 | `js/refuge.js` | le refuge où vivent les créatures libérées |
+| `js/refuge_vie.js` | bancs, jeux entre créatures, fête du refuge |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
@@ -58,6 +59,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Vrais décors de la forêt, champignon marcheur et hérisson feuillu
 - [x] Étape 5 : améliorations du Gardien, graines endormies, fête à 100 %, fiches des créatures, dialogues entre héros
 - [x] Le refuge des lumières, version simple
+- [x] Refuge plus vivant : bancs, jeux à deux, fête autour de la fontaine
 - [ ] Version itch.io, puis Android
 
 ## Droits
