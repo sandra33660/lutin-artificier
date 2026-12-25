@@ -2,7 +2,8 @@
 const cv=$('g'),X=cv.getContext('2d'),cam={x:0,y:0};
 const gris=document.createElement('canvas'),GX=gris.getContext('2d');
 const ETOILES=Array.from({length:50},()=>[Math.random(),Math.random()]);let VW=1040,VH=585;
-function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(900,500/r):585;VW=Math.round(VH*r);VH=Math.round(VH);const s=Math.min(2,Math.max(1,innerHeight*Math.min(devicePixelRatio||1,2)/VH));cv.width=VW*s;cv.height=VH*s;cv.s=s;gris.width=Math.ceil(VW/8);gris.height=Math.ceil(VH/8)}
+function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(1040,585/r):680; // hauteur de monde visible : plus grand = vue plus large
+  VW=Math.round(VH*r);VH=Math.round(VH);const s=Math.min(2,Math.max(1,innerHeight*Math.min(devicePixelRatio||1,2)/VH));cv.width=VW*s;cv.height=VH*s;cv.s=s;gris.width=Math.ceil(VW/8);gris.height=Math.ceil(VH/8)}
 addEventListener('resize',taille);taille();
 function repete(img,k,y){const w=img.width*3;for(let x=-((cam.x*k)%w);x<VW;x+=w)X.drawImage(img,Math.round(x),Math.round(y),w,img.height*3)}
 const spr=(im,x,y,d=1,k=3)=>{X.save();X.translate(Math.round(x),Math.round(y));X.scale(d,1);X.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k);X.restore()};
@@ -50,7 +51,8 @@ function rendu(){
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();dessineVoile();
   X.save();X.translate(ox,oy);
   X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessineCreatures();
+  dessineFleurs();
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();dessineCreatures();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
