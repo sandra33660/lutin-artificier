@@ -35,7 +35,7 @@ function dessinePapillons(){
   for(const p of papillons){X.globalAlpha=p.a;if(p.luc){const g=.5+.5*Math.sin(p.t*3);X.globalAlpha=p.a*.45*g;X.globalCompositeOperation='lighter';X.fillStyle='#b07820';X.beginPath();X.arc(p.x-p.d*4,p.y+6,20,0,7);X.fill();X.globalCompositeOperation='source-over';X.globalAlpha=p.a;caseVie([g>.5?1:0,4],p.x,p.y+18,p.d,.8)}else caseVie([Math.floor(p.t*11)&3,p.k],p.x,p.y+18,p.d,.8)}X.globalAlpha=1}
 
 /* Les machines qui se réveillent : lanternes, torches et engrenages du décor s'allument quand la couleur revient à leurs pieds. */
-const MACHINES={lampe:{off:'lampeOff',x:14,y:46},torche:{off:'torcheOff',x:0,y:88},engrenage:{tourne:true},fourneau:{x:8,y:32},lanterne:{x:-16,y:52}};
+const MACHINES={lampe:{off:'lampeOff',x:14,y:46},torche:{off:'torcheOff',x:0,y:88},engrenage:{tourne:true},fourneau:{x:8,y:32},lanterne:{x:-16,y:52},lanterneBois:{x:26,y:98},champiBleu:{x:0,y:70}};
 let machines=[];
 function prepareMachines(){machines=(N.decor||[]).filter(([n])=>MACHINES[n]).map(([n,x])=>{const c=Math.floor(x),y=solEn(c);return{n,x:x*T+24,y:y*T,m:MACHINES[n],z:zones.find(z=>z.x==c*T+24&&z.y==y*T-20),a:0,r:0}})}
 function pasMachines(dt){for(const m of machines){if(!m.z?.ok)continue;

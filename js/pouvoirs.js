@@ -23,8 +23,8 @@ const TIRS={
  racines:{cout:0,attente:.9,pose(p){ // un pont de racines devant soi : au-dessus d'un trou il est à plat, sinon c'est une marche
    const x=p.x+p.d*118,c=Math.floor(x/T),l=Math.floor((p.y+6)/T);let vide=true;for(let y=l;y<=l+1;y++)if(at(c,y)&&at(c,y)<EAU)vide=false;
    const y=vide?p.y:p.y-74;if(solide(x,y-8)||solide(x,y-40)){bip(140,90,.12);return}
-   mobiles=mobiles.filter(m=>!m.pont);mobiles.push({x:x-88,x0:x-88,y,w:176,c:0,dx:0,pont:6});
-   bruit(.3,.12,700);bip(120,300,.3,'triangle',.09);for(let i=0;i<5;i++)pouf(x-70+i*35,y+70,3,'#a98a5c');colore(x,y,150)}},
+   mobiles=mobiles.filter(m=>!m.pont);mobiles.push({x:x-88,x0:x-88,y,w:176,c:0,dx:0,pont:6,d:p.d});
+   bruit(.3,.12,700);bip(120,300,.3,'triangle',.09);for(let i=0;i<5;i++)pouf(x-70+i*35,y+70,3,'#a98a5c');colore(x,y,150);petales.push({x,y:y-26,t:0})}},
  souffle:{cout:0,attente:.5,vitesse:470,duree:.62,y:46,x:40,objet:t=>t.t>.45?'souffle1':t.t>.28?'souffle2':'souffle3',son(){bruit(.45,.09,2200);bip(900,1500,.3,'sine',.04)},
   trainee(t){const x=Math.floor(t.x/T),y=Math.floor(t.y/T);for(let j=y;j<=y+3;j++){const c=at(x,j);if(c==EAU||c==GELEE_EAU){geleEau(x,j);break}if(c&&c!=2)break}
    if(Math.random()<.5)parts.push({x:t.x-t.d*30,y:t.y+rnd(-16,16),vx:t.vx*.3,vy:rnd(-20,40),t:.4,T:.4,c:Math.random()>.5?'#fff':'#8fdcff',s:6,g:0,f:2})},
@@ -36,8 +36,8 @@ const TIRS={
   trainee(){},
   fin(t,e){const l=Math.abs(t.x-t.x0)/2+50;colore((t.x+t.x0)/2,t.y,l,'entaille',t.d*-.06);eclat((t.x+t.x0)/2,t.y,t.d*-.06,l*.9);if(e)toucheEnnemi(e,1);pouf(t.x,t.y+6,4,'#c8ccd8')}}
 };
-let tirs=[];
-function pasTirs(dt){tirs=tirs.filter(t=>{const d=TIRS[t.k];t.t-=dt;t.x+=t.vx*dt;d.trainee(t);
+let tirs=[],petales=[]; // petales : bouffées de fleurs, affichées par rendu.js
+function pasTirs(dt){for(const q of petales)q.t+=dt;petales=petales.filter(q=>q.t<.6);tirs=tirs.filter(t=>{const d=TIRS[t.k];t.t-=dt;t.x+=t.vx*dt;d.trainee(t);
   const e=ennemis.find(e=>!e.mort&&Math.abs(e.x-t.x)<36&&t.y>e.y-ENNEMIS[e.k].h-6&&t.y<e.y+10&&!(t.k=='souffle'&&e.gel>0));
   if(toucheBoss(t.x,t.y,t.k=='fusee'?2:.5)){d.fin(t);return false}
   if(e||t.t<=0||solide(t.x+t.d*16,t.y)){d.fin(t,e);return false}return true})}

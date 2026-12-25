@@ -16,7 +16,10 @@ function dessineFond(){
     const m=VH-90-cy*.12;couche(CONF.montagnes,.3,m-259*1.4,1.4);X.fillStyle='#f3d3c4';X.fillRect(0,m-2,VW,VH);
     couche(CONF.collines,.6,VH-30-cy*.3-341*1.1,1.1);return}
   if(N.theme=='cavernes'){X.fillStyle='#1c1a4a';X.fillRect(0,0,VW,VH);const k=VH*1.12/362;couche(CAV.lointain,.1,-VH*.05-cy*.04,k);couche(CAV.colonnes,.3,-VH*.04-cy*.08,k);const b=VH*.8-cy*.3;couche(CAV.rochers,.6,b-362*1.5,1.5);X.fillStyle='#2a2758';X.fillRect(0,b-3,VW,VH);return}
-  if(N.theme=='foret'){X.fillStyle='#8cac80';X.fillRect(0,0,VW,VH);const k=VH/240;couche(FORET.ciel,.06,-cy*.03,k);const b=VH*.86-cy*.25;couche(FORET.loin,.25,VH*.8-cy*.12-222*k*.9,k*.9);couche(FORET.pres,.5,b-226*k,k);X.fillStyle='#102834';X.fillRect(0,b,VW,VH);return}
+  if(N.theme=='foret'){ // lointain brumeux, grands arbres, sous-bois
+    X.fillStyle='#0a4c60';X.fillRect(0,0,VW,VH);couche(FORET.ciel,.08,-VH*.03-cy*.03,VH*1.06/362);
+    const b=VH*.9-cy*.2,k=Math.max(1.75,b/355);couche(FORET.pres,.3,b-362*k,k);X.fillStyle='#0f3b40';X.fillRect(0,b-3,VW,VH);
+    couche(FORET.sousbois,.6,VH-cy*.3-362*1.2+30,1.2);X.fillStyle='#0d2a2c';X.fillRect(0,VH-cy*.3+27,VW,VH);return}
   // royaume des Étincelles : ciel, village au loin, ateliers tout près
   X.fillStyle='#5630a0';X.fillRect(0,0,VW,VH);couche(ETI.ciel,.1,-cy*.03,VH*.95/362);
   couche(ETI.village,.3,VH*.7-cy*.15-245*1.6,1.6);const f=VH*.82-cy*.3;X.fillStyle='#4a2c80';X.fillRect(0,VH*.7-cy*.15-22,VW,VH);
@@ -44,9 +47,9 @@ function dessineNiveau(){
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
     bloc(c,x,y,x*T,y*T);
     if(c==1&&y>=0&&y<H){X.fillStyle=D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
-  N.secrets.forEach(([a,b,c,d],i)=>obj(secretsVus.includes(i)?'coffreOuvert':'coffre',(a+b+1)/2*T,(d+1)*T+2)); // un coffre par secret
-  for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const[a,w,hh]=OBJETS.pont;X.drawImage(OBJ4,a,0,w,hh,m.x-8,m.y-10,w,hh)}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
-  for(const d of N.drapeaux)obj(cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
+  N.secrets.forEach(([a,b,c,d],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
+  for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor((6-m.pont)*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale(m.d||1,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
+  for(const d of N.drapeaux)obj(N.theme=='foret'?cp>=d?'drapeauForet':'drapeauForetEteint':cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
   for(const s of stalactites)if(s.etat!='absente'&&CAV.blocs.complete)X.drawImage(CAV.blocs,624,0,64,64,Math.round(s.x-32+(s.etat=='tremble'?Math.sin(temps*70)*3:0)),Math.round(s.y)-4,64,64);
   obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
 function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
@@ -74,6 +77,7 @@ function rendu(){
     X.save();X.translate(Math.round(p.x),Math.round(p.y)+2);const bas=solide(p.x,p.y-T-8)&&!p.mort;p.tasse=(p.tasse||0)+((bas&&p.def.h<T?1:0)-(p.tasse||0))*.3; // se baisse sous un plafond
     X.scale(p.d*(2-ec),ec*(1-p.tasse*.24));dessineHeros(X,p.def,choisitImage(p));X.restore()}
   for(const f of feux){X.globalAlpha=Math.min(1,(.7-f.t)*4);obj(f.t<.12?'feu1':f.t<.25?'feu2':'feu3',f.x,f.y+115,1+f.t*.4)}X.globalAlpha=1;
+  for(const q of petales){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
   dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();

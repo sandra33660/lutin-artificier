@@ -52,6 +52,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Le royaume des Étincelles, coffres dans les secrets
 - [x] Carte du monde, héros et améliorations, galerie, pause
 - [x] La forêt enchantée, son gardien corrompu, qui devient le quatrième héros
+- [x] Vrais décors de la forêt, champignon marcheur et hérisson feuillu
 - [ ] Version itch.io, puis Android
 
 ## Droits

@@ -1,9 +1,9 @@
 # depuis la racine du depot : python3 -I outils/decoupe_gardien.py planche_boss.png planche_heros.png
 # Fabrique images/gardien.png (heros), gardien_boss.png + js/gardien_cases.js (boss), foret_objets.png, foret_ennemis.png
-# et un decor de foret provisoire (foret_ciel, foret_loin, foret_pres, foret_blocs), a remplacer par de vrais paysages.
+# Lancer ensuite outils/decoupe_foret.py, qui complete foret_ennemis.png.
 import sys,json,colorsys
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image
 from scipy import ndimage as N
 B,G=[Image.open(p).convert('RGBA') for p in sys.argv[1:3]]
 def net(im,s=110):
@@ -82,34 +82,3 @@ bl=coupe(B,(561,758,627,823),1.05)
 for l,im in((1,bl),(3,teinte(bl,205,1,.75))):
     for c,k in enumerate((1,.7,.4,.7,.85,1,.5,1)):pose(im.resize((round(im.width*k),im.height),Image.LANCZOS),c,l)
 pal(net(o)).save('images/foret_ennemis.png',optimize=True)
-# --- blocs : ceux des confiseries, glacage rose -> herbe
-a,h=hsv(Image.open('images/confiseries_blocs.png').convert('RGBA'));H,S,V=h[...,0],h[...,1],h[...,2];r=((H>205)&(H<250))|((S<70)&(V>170))
-h[...,0]=np.where(r,72+((255-V)//9),H);h[...,1]=np.where(r,(S*.5+120).clip(0,210),S*.75);h[...,2]=np.where(r,V*.72,V*.72)
-Image.fromarray(np.dstack([np.array(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB')),a[...,3]])).save('images/foret_blocs.png',optimize=True)
-# --- paysages provisoires, au tiers de la taille
-R=np.random.default_rng(7);W,Hh=480,240
-ciel=Image.new('RGB',(W,Hh));d=ImageDraw.Draw(ciel);t=[(24,34,74),(30,52,92),(38,78,108),(52,108,120),(84,140,124),(140,172,128)]
-for y in range(Hh):
-    q=y/Hh*(len(t)-1);i=int(q);d.line((0,y,W,y),t[i])
-    if q-i>.72:
-        for x in range(y%2,W,2):d.point((x,y),t[min(i+1,5)])
-for _ in range(90):d.point((int(R.integers(W)),int(R.integers(110))),(210,230,220))
-for rr,c in((23,(120,160,150)),(19,(196,214,170)),(16,(244,240,204))):d.ellipse((330-rr,56-rr,330+rr,56+rr),c)
-ciel.save('images/foret_ciel.png',optimize=True)
-def sapins(nom,n,ht,cols,sol):
-    im=Image.new('RGBA',(W,Hh));d=ImageDraw.Draw(im)
-    for i in range(n):
-        x=int((i+R.uniform(-.3,.3))*W/n);hh=int(R.integers(*ht));base=Hh-sol+int(R.integers(0,8));et=int(hh/13)+2
-        for dx in(-W,0,W):
-            X=x+dx;d.rectangle((X-2-hh//50,base-hh//5,X+2+hh//50,Hh),cols[2])
-            for e in range(et):
-                y=base-hh//7-int((et-e-1)*hh*.8/et);w=int(4+(e+1)/et*hh*.26)
-                for j in range(int(hh/et*1.5)):
-                    ww=int(w*(j+1)/(hh/et*1.5));yy=y-int(hh/et*1.5)+j;d.line((X-ww,yy,X+ww,yy),cols[0]);d.line((X-ww,yy,X-ww//3,yy),cols[1])
-                for k in range(-w,w,4):d.rectangle((X+k,y,X+k+1,y+1),cols[0])
-    for x in range(0,W,9): # buissons au pied des arbres
-        r=int(R.integers(9,17))
-        for dx in(-W,0,W):d.ellipse((x+dx-r,Hh-sol-r+5,x+dx+r,Hh-sol+r+5),cols[2])
-    d.rectangle((0,Hh-sol+6,W,Hh),cols[2]);im.save('images/'+nom+'.png',optimize=True)
-sapins('foret_loin',26,(70,130),((36,84,98),(48,104,110),(30,70,88)),24)
-sapins('foret_pres',11,(130,205),((20,52,62),(30,72,72),(16,40,52)),20)

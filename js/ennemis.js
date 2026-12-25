@@ -34,6 +34,9 @@ const ENNEMIS={
    const pres=Math.abs(h.x-e.x)<150&&Math.abs(h.y-e.y)<110;e.pique=clamp((e.pique||0)+(pres?1.6:-1.2)*dt,0,1);e.d=Math.sign(h.x-e.x)||1}},
  papillon:{pv:1,h:44,vol:150,planche:'foret',ligne:1,cas:e=>Math.floor(e.t*9)&3,
   bouge(e){e.x=e.x0+Math.sin(e.t*.7)*130;e.y=e.y0+Math.sin(e.t*2.1)*40+Math.sin(e.t*.9)*46;e.d=Math.cos(e.t*.7)>0?1:-1}},
+ champignon:{pv:1,h:70,planche:'foret',ligne:2,rebond:-900,cas:e=>Math.floor(e.x/14)&3,bouge(e,dt){marche(e,55,dt)}}, // se promène ; sauter sur son chapeau propulse très haut
+ herisson:{pv:1,h:60,l:28,planche:'foret',ligne:3,cas:e=>Math.floor(e.x/18)&3,bouge(e,dt){ // trottine, puis détale par à-coups
+   marche(e,e.t%2.6>1.7?190:60,dt)}},
  // cavernes de cristal
  chauve:{pv:1,h:50,vol:190,planche:'cavernes',ligne:0,cas:e=>Math.floor(e.t*8)&3,bouge(e,dt){ // plane, puis plonge vers le héros
    const pres=Math.abs(h.x-e.x)<190&&h.y>e.y-20;e.pl=clamp((e.pl||0)+(pres?1.3:-.8)*dt,0,1);
@@ -56,6 +59,6 @@ function pasEnnemis(dt){
     if(e.gel>0){e.gel-=dt;e.t-=dt;continue}
     d.bouge(e,dt);
     if(etat=='jeu'&&!finT&&!h.mort&&Math.abs(e.x-h.x)<h.def.l+(d.l||21)&&h.y>e.y-d.h&&h.y-h.def.h<e.y){
-      if(h.vy>60&&!h.pilon&&!(e.pique>.75)&&h.y<e.y-d.h+34){h.vy=Actions.tenue('sauter')?-760:-480;h.air=true;toucheEnnemi(e,1)}else if(h.att<=0&&!h.pilon)blesse(Math.sign(h.x-e.x)||1)}}
+      if(h.vy>60&&!h.pilon&&!(e.pique>.75)&&h.y<e.y-d.h+34){h.vy=d.rebond||(Actions.tenue('sauter')?-760:-480);h.air=true;toucheEnnemi(e,1)}else if(h.att<=0&&!h.pilon)blesse(Math.sign(h.x-e.x)||1)}}
   ennemis=ennemis.filter(e=>!e.mort);
 }
