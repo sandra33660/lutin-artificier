@@ -50,7 +50,7 @@ const NIVEAUX={
   glissant:[[61,72],[131,146]],
   eau:[[23,30,15,17],[85,102,12,16]],
   cascades:[[44,5,14],[164,8,9]],
-  stalactites:[[19,5],[52,3],[56,3],[82,4],[91,4],[96,4],[106,4],[133,3],[138,3],[143,3],[152,2],[158,2],[180,4]],
+  stalactites:[[13,5],[52,3],[56,3],[82,4],[91,4],[96,4],[106,4],[133,3],[138,3],[143,3],[152,2],[158,2],[180,4]],
   ennemis:[['crabe',11],['crabe',18],['chauve',35],['crabe',38],['chauve',55],['crabe',52],['golem',67],['chauve',80],['crabe',78],['chauve',90],['chauve',98],['crabe',109],['golem',114],['crabe',135],['golem',141],['chauve',137],['chauve',154],['golem',158],['crabe',183]],
   caisses:[[8,14],[34,14],[42,14],[51,12],[75,11],[107,11],[133,11],[151,9],[161,9],[179,11]],
   drapeaux:[33,75,104,151,178],
@@ -103,5 +103,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();if(N.paisible)prepareRefuge();
+  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();if(N.paisible)prepareRefuge();
 }

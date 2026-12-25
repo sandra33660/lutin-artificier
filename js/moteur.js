@@ -9,10 +9,10 @@ function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.inc
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
 let feux=[],rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
 /* ---------- actions ---------- */
-function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;if(N.paisible){salueProche();return}const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
-function tire(){if(N.paisible||h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(t.pose){h.tir=t.attente;h.pose=.35;t.pose(h);return}if(h.fus<t.cout){bip(140,90,.12);return}
+function frappe(){if(scene||h.att>0||h.mal>0||h.mort||finT)return;if(N.paisible){salueProche();return}const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
+function tire(){if(scene||N.paisible||h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(t.pose){h.tir=t.attente;h.pose=.35;t.pose(h);return}if(h.fus<t.cout){bip(140,90,.12);return}
   h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree*(k=='shuriken'&&amelioree('acier')?1.8:1)});t.son()}
-function changeHeros(){if(h.change>0||h.mort||h.mal>0||finT)return;
+function changeHeros(){if(scene||h.change>0||h.mort||h.mal>0||finT)return;
   // le suivant qui a la place de tenir ici
   const place=d=>{for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1))return false;return true};
   const i=EQUIPE.indexOf(h.qui),qui=[1,2,3,4].map(k=>EQUIPE[(i+k)%EQUIPE.length]).find(q=>q!=h.qui&&place(HEROS[q])),d=HEROS[qui];
@@ -24,7 +24,8 @@ function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1
 function pas(dt){
   temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
-  if(etat=='jeu'&&!finT){pasHeros(dt);pasDialogues(dt)}else if(finT)pasFin(dt);
+  if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
+  if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt)}else if(finT)pasFin(dt);
   pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
@@ -47,7 +48,7 @@ function pasHeros(dt){
   p.vy=Math.min(p.vy+(p.plane&&p.vy>0?700:2150)*dt,p.accroche?110:p.plane?amelioree('feuillage')?80:125:p.pilon?1250:900);
   // horizontal
   if(p.sol&&p.mob)p.x+=p.mob.dx;
-  p.x=clamp(p.x+p.vx*dt,...bornes(L));
+  p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L));
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
   const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;p.fige=false;
@@ -69,6 +70,7 @@ function interactions(p){
   const a=ATTAQUES[p.def.attaque],HH=p.def.h;
   if(p.att>a.duree*.2&&p.att<a.duree*.8)for(const e of ennemis){const dx=(e.x-p.x)*p.d;if(!e.mort&&!p.touches.has(e)&&dx>-20&&dx<a.portee&&Math.abs(e.y-26-(p.y-a.y))<66){p.touches.add(e);toucheEnnemi(e,a.degats)}}
   if(p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(boss)&&frappeBoss(p,a))p.touches.add(boss);
+  if(prison&&p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(prison)){const c=prison;if(frappePrison(p,a))p.touches.add(c)}
   if(amelioree('aimant'))for(const e of etinc){const dx=p.x-e.x,dy=p.y-HH/2-e.y,q=Math.hypot(dx,dy);if(q<150&&q>1){e.x+=dx/q*7;e.y+=dy/q*7}}
   etinc=etinc.filter(e=>{if(Math.abs(e.x-p.x)<p.def.l+17&&e.y>p.y-HH-16&&e.y<p.y+12){score++;pris.push(e.n);bip(880,1320,.09,'square',.04);parts.push({x:e.x,y:e.y,vx:0,vy:-60,t:.3,T:.3,c:'#fff4dc',s:12,g:0,f:0});return false}return true});
   for(const c of caisses)if(c.t>0)c.t-=1/60;else if(p.fus<fuseesMax()&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-(p.y-24))<56){p.fus=Math.min(fuseesMax(),p.fus+3);c.t=7;bip(330,660,.18);pouf(c.x,c.y+20,6)}
