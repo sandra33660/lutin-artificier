@@ -23,7 +23,7 @@ function detail(){const part=(n,t)=>t?n/t:1;return{
   creatures:part(sauves.length,totaux.creatures),secrets:part(secretsVus.length,totaux.secrets)}}
 function pourcent(){const d=detail();let s=0;for(const k in POIDS)s+=POIDS[k]*d[k];return Math.floor(s+1e-6)}
 function chercheSecrets(p){N.secrets.forEach(([a,b,c,d],i)=>{const x=p.x/T,y=(p.y-10)/T;
-  if(!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1){secretsVus.push(i);colore((a+b+1)/2*T,(c+d+1)/2*T,(b-a+3)*T*.6);annonce('Secret découvert ! +5');score+=5;p.vie=Math.min(vieMax(),p.vie+1);{const x=(a+b+1)/2*T,y=(d+1)*T;for(let i=0;i<18;i++)parts.push({x,y:y-24,vx:rnd(-150,150),vy:rnd(-360,-120),t:rnd(.6,1.1),T:1.1,c:i%2?'#facc32':'#fff4dc',s:6,g:520,f:1})}[523,659,784,1046].forEach((f,i)=>bip(f,f,.16,'square',.05,i*.09))}})}
+  if(!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1){secretsVus.push(i);colore((a+b+1)/2*T,(c+d+1)/2*T,(b-a+3)*T*.6);if(N.theme=='foret')petales.push({x:(a+b+1)/2*T,y:(d+1)*T-30,t:0});annonce('Secret découvert ! +5');score+=5;p.vie=Math.min(vieMax(),p.vie+1);{const x=(a+b+1)/2*T,y=(d+1)*T;for(let i=0;i<18;i++)parts.push({x,y:y-24,vx:rnd(-150,150),vy:rnd(-360,-120),t:rnd(.6,1.1),T:1.1,c:i%2?'#facc32':'#fff4dc',s:6,g:520,f:1})}[523,659,784,1046].forEach((f,i)=>bip(f,f,.16,'square',.05,i*.09))}})}
 /* sauvegarde compacte */
 const plieRestauration=()=>({taches:taches.slice(-500).map(t=>[t.f,t.x,t.y,t.R,+t.a.toFixed(2)]),zones:zones.map(z=>z.ok?1:0).join(''),secrets:[...secretsVus]});
 function deplieRestauration(r){if(!r||!Array.isArray(r.taches)||typeof r.zones!='string'||!Array.isArray(r.secrets))return;

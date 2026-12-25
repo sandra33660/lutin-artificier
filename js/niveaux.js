@@ -63,13 +63,13 @@ const NIVEAUX={
   sol:[[0,14,11],[18,26,10],[30,34,9],[35,77,11]],
   plat:[[15,16,9],[20,22,4],[27,28,7],[44,46,8],[55,57,8]],
   creux:[[31,34,10,10]],fissures:[],mobiles:[],
-  ennemis:[['ronce',9],['papillon',13],['ronce',22],['papillon',25],['ronce',33],['papillon',36]],
+  ennemis:[['ronce',9],['papillon',13],['ronce',22],['papillon',25],['ronce',33],['papillon',36],['champignon',12],['herisson',20]],
   caisses:[[7,10],[24,9],[42,10],[59,10]],
   drapeaux:[38],
   etincelles:[[5,10],[6,10],[11,10],[12,10],[19,9],[20,9],[25,9],[31,8],[32,8],[32,10],[33,10],[36,10],[64,10],[65,10],[66,10]],
   secrets:[[20,22,2,3],[31,33,10,10]],
-  decor:[['arche4',1.5],['champignon',7],['arche2',11],['arche1',20],['champignon',26],['arche3',32],['arche4',39.5],['arche4',61.5],['champignon',63],['arche2',73]],
-  mots:[[7.5,7.6,'Les ronces se hérissent : frappe-les, ne saute pas dessus.'],[36.5,7.6,'Quelqu\u2019un gronde dans la clairière...']]
+  decor:[['archeBois',1.5],['lanterneBois',5.5],['champiBleu',8],['tronc',11.5],['buisson',14],['archePierre',19.5],['buisson',22],['lanterneBois',24.5],['champiBleu',31],['souche',33.5],['lanterneBois',36],['archeBois',61.5],['champiBleu',64],['buisson',66],['tronc',73.5],['lanterneBois',76]],
+  mots:[[7.5,7.6,'Les ronces se hérissent : frappe-les, ne saute pas dessus.'],[13.5,5.8,'Saute sur un champignon : quel ressort !'],[36.5,7.6,'Quelqu\u2019un gronde dans la clairière...']]
  }
 };
 const ORDRE=['village','confiseries','cavernes','foret'];

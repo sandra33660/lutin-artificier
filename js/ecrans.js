@@ -13,7 +13,7 @@ const FICHES={
  neige:{dessin:'cavernes',texte:'Lent, costaud, et glacial.',pouvoirs:['Souffle qui gèle l’eau, les cascades et les créatures','Gros coup de poing','2ᵉ saut : retombe de tout son poids']},
  gardien:{texte:'L’ancien boss, devenu un ami.',pouvoirs:['Coup de feuilles qui porte loin','Pont de racines : une marche, ou un passage au-dessus du vide','2ᵉ saut : plane tant que tu gardes Sauter appuyé']}
 };
-const NOMS_CREATURES={flamme:'Flammèche',scarabee:'Scarabée à clé',fusee:'Fusée voyageuse',automate:'Automate à ressort',bombe:'Bombe bouquet',lave:'Golem de lave',bonbon:'Bonbon filou',macaron:'Macaron volant',guimauve:'Guimauve',chauve:'Chauve-souris de cristal',crabe:'Crabe de glace',golem:'Golem de neige',ronce:'Ronce grincheuse',papillon:'Papillon de lune'};
+const NOMS_CREATURES={flamme:'Flammèche',scarabee:'Scarabée à clé',fusee:'Fusée voyageuse',automate:'Automate à ressort',bombe:'Bombe bouquet',lave:'Golem de lave',bonbon:'Bonbon filou',macaron:'Macaron volant',guimauve:'Guimauve',chauve:'Chauve-souris de cristal',crabe:'Crabe de glace',golem:'Golem de neige',ronce:'Ronce grincheuse',papillon:'Papillon de lune',champignon:'Champignon marcheur',herisson:'Hérisson feuillu'};
 // place de chaque royaume sur images/carte.webp, en % : le point doré, puis le centre et la taille de l'île à recolorer
 const LIEUX={village:{court:'Étincelles',point:[24.5,52.8],ile:[19,34,24,42]},confiseries:{court:'Confiseries',point:[50.5,25.3],ile:[51.5,19,21,30]},cavernes:{court:'Cavernes',point:[85.9,35.7],ile:[86,36,19,42]},foret:{court:'Forêt',point:[59.4,76.2],ile:[58.5,70,27,36]}};
 const restaure=id=>sauve.niveaux[id]?.restauration||0;

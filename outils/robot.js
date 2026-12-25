@@ -122,6 +122,8 @@ const foret=async()=>{const p=await ouvre();
   ennemis=[];prend('gardien');o.devient=h.qui=='gardien';const met=(x,y)=>{h.x=x*T;h.y=y*T;h.vx=h.vy=0;h.sol=true;h.tir=h.att=h.mal=0;h.d=1};
   met(14,11);tire();const m=mobiles.find(m=>m.pont);o.pontPlat=!!m&&Math.abs(m.y-11*T)<2;met(62,11);h.tir=0;tire();o.unSeul=mobiles.filter(m=>m.pont).length==1;o.marche=Math.abs(mobiles[0].y-(11*T-74))<2;h.x+=118;h.y=8*T;h.sol=false;av(40);o.porte=!!h.mob;av(400);o.fond=!mobiles.length;
   const chute=pl=>{met(64,3);h.sol=false;h.coy=0;h.air=true;if(pl){K.s=0;appui('s')}let n=0;while(!h.sol&&n++<600)pas(1/60);K.s=0;return n};const a=chute(0),b=chute(1);o.plane=b>a*2;
+  // les nouvelles créatures : le champignon propulse, le hérisson se libère
+  commence('foret');etat='jeu';const ch=ennemis.find(e=>e.k=='champignon'),he=ennemis.find(e=>e.k=='herisson');o.betes=!!ch&&!!he&&!!ENNEMIS.herisson&&!!NOMS_CREATURES.champignon;ennemis=[ch];h.x=ch.x;h.y=ch.y-75;h.vy=300;h.sol=false;h.inv=0;for(let i=0;i<20&&h.vy>=0;i++)pas(1/60);o.rebond=h.vy<-800&&sauves.includes(ch.n);ennemis=[he];toucheEnnemi(he,1);o.herisson=sauve.creatures.includes('herisson');av(200);
   // il attend dans la forêt, et accepte de s'entraîner
   prend('ninja');commence('foret');etat='jeu';o.revient=boss.etat=='ami';met(54,11);h.x=boss.x-60;prend('ninja');h.att=0;frappe();av(12);o.entraine=boss.etat=='eveil';h.x=30*T;h.y=9*T;boss.pv=0;libereBoss();av(240);o.amiEncore=boss.etat=='ami';
   h.x=N.fin*T;h.y=11*T;av(5);o.fini=!!finT&&sauve.niveaux.foret.fini;return o});
