@@ -1,16 +1,17 @@
 /* Règles du jeu et déplacement, communs à tous les héros. */
-let etat='titre',temps=0,cp,score=0,pris=[],tues=[],finT=0,h;
+let etat='titre',temps=0,cp,score=0,pris=[],sauves=[],finT=0,bilan=null,h;
 function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:1,sol:true,coy:0,buf:0,att:0,tir:0,pose:0,mal:0,inv:0,bloc:0,change:0,fus:3,vie:3,air:true,accroche:0,land:0,mort:0,phase:0}}
 function commence(id,reprise){
-  chargeNiveau(id);parts=[];tirs=[];taches=[];finT=0;score=0;pris=[];tues=[];cp=N.depart;let qui=EQUIPE[0];
-  if(reprise){({cp,score}=reprise);pris=[...reprise.pris];tues=[...reprise.tues];qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!tues.includes(e.n))}
+  chargeNiveau(id);parts=[];tirs=[];finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
+  if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
   placeHeros(qui)}
-function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.tues)&&Number.isFinite(r.score)}
-function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],tues:[...tues],qui:h.qui};enregistre()}
+function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
+function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
+let annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
 /* ---------- actions ---------- */
-function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son()}
+function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
 function tire(){if(h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(h.fus<t.cout){bip(140,90,.12);return}
-  h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree});t.son()}
+  h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree});t.son()}
 function changeHeros(){if(h.change>0||h.mort||h.mal>0||finT)return;
   const qui=EQUIPE[(EQUIPE.indexOf(h.qui)+1)%EQUIPE.length],d=HEROS[qui];
   // pas la place de grandir ou de s'élargir ici ?
@@ -20,10 +21,10 @@ function blesse(dx){if(h.inv>0||h.mort)return;h.vie--;h.mal=.4;h.inv=1.5;h.accro
 function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
 /* ---------- un pas de temps ---------- */
 function pas(dt){
-  temps+=dt;
+  temps+=dt;annonceT=Math.max(0,annonceT-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasTirs(dt);pasEffets(dt)}
+  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasEffets(dt)}
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
   if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
@@ -36,7 +37,7 @@ function pasHeros(dt){
   // sauts
   if(p.buf>0&&libre){
     if(p.coy>0){p.vy=-D.saut;p.coy=p.buf=0;p.sol=false;p.propulse=false;bip(260,560,.16);pouf(p.x,p.y,4)}
-    else if(p.accroche){p.buf=0;p.vy=-D.saut*.95;p.vx=-p.accroche*210;p.bloc=.1;p.propulse=true;p.accroche=0;bip(340,700,.12);pouf(p.x,p.y-10,5);colore(p.x,p.y-20,100)}
+    else if(p.accroche){p.buf=0;p.vy=-D.saut*.95;p.vx=-p.accroche*210;p.bloc=.1;p.propulse=true;p.accroche=0;bip(340,700,.12);pouf(p.x,p.y-10,5);colore(p.x+dir*24,p.y-20,120,'entaille',1.5)}
     else if(p.air){p.buf=0;if(AIR[D.air](p)){p.air=false;p.propulse=true}}}
   if(!Actions.tenue('sauter')&&p.vy<-320&&!p.propulse)p.vy=-320;
   p.vy=Math.min(p.vy+2150*dt,p.accroche?110:900);
@@ -52,16 +53,16 @@ function pasHeros(dt){
     if(p.sol){p.vy=0;if(vol&&choc>420){p.land=.1;pouf(p.x,p.y,6)}}}
   else for(const o of[-L+3,L-3])if(solide(p.x+o,p.y-HH)){p.y=(Math.floor((p.y-HH)/T)+1)*T+HH+.01;p.vy=0}
   if(p.y>H*T+160&&!p.mort){meurt();p.mort=.5}
-  if(!p.mort)interactions(p)}
+  if(!p.mort){interactions(p);chercheSecrets(p)}}
 function interactions(p){
   const a=ATTAQUES[p.def.attaque],HH=p.def.h;
   if(p.att>a.duree*.2&&p.att<a.duree*.8)for(const e of ennemis){const dx=(e.x-p.x)*p.d;if(!e.mort&&!p.touches.has(e)&&dx>-20&&dx<a.portee&&Math.abs(e.y-26-(p.y-a.y))<66){p.touches.add(e);toucheEnnemi(e,a.degats)}}
   etinc=etinc.filter(e=>{if(Math.abs(e.x-p.x)<p.def.l+17&&e.y>p.y-HH-16&&e.y<p.y+12){score++;pris.push(e.n);bip(880,1320,.09,'square',.04);parts.push({x:e.x,y:e.y,vx:0,vy:-60,t:.3,T:.3,c:'#fff4dc',s:12,g:0,f:0});return false}return true});
   for(const c of caisses)if(c.t>0)c.t-=1/60;else if(p.fus<5&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-(p.y-24))<56){p.fus=Math.min(5,p.fus+3);c.t=7;bip(330,660,.18);pouf(c.x,c.y+20,6)}
   for(const d of N.drapeaux)if(p.x>d*T&&cp<d){cp=d;p.vie=Math.min(3,p.vie+1);boum(d*T+24,p.y-150,90,30);bip(523,1046,.25);sauvePartie()}
-  if(p.x>N.fin*T-30){finT=.01;p.vx=0;p.d=1;p.x=N.fin*T-30;p.att=0;Actions.relacheTout();
-    const m=sauve.niveaux[N.id]?.meilleur||0;sauve.niveaux[N.id]={fini:true,meilleur:Math.max(m,score)};sauve.partie=null;enregistre()}}
+  if(p.x>N.fin*T-30){bilan={...detail(),total:pourcent()};finT=.01;p.vx=0;p.d=1;p.x=N.fin*T-30;p.att=0;Actions.relacheTout();
+    const m=sauve.niveaux[N.id]||{};sauve.niveaux[N.id]={fini:true,meilleur:Math.max(m.meilleur||0,score),restauration:Math.max(m.restauration||0,bilan.total)};sauve.partie=null;enregistre()}}
 function pasFin(dt){
   const a=finT;finT+=dt;h.sol=true;h.y=solEn(N.fin)*T;
-  if(Math.floor(a/.32)!=Math.floor(finT/.32)&&finT<6){boum(N.fin*T+rnd(-420,300),rnd(60,330),rnd(120,210),60);taches.push({x:N.fin*T,y:300,r:taches.at(-2)?.r||0,R:1000});bip(200,1200,.2,'triangle',.05)}
+  if(Math.floor(a/.32)!=Math.floor(finT/.32)&&finT<6){boum(N.fin*T+rnd(-420,300),rnd(60,330),rnd(120,210),60);taches.push({f:'gerbe',a:0,x:N.fin*T+rnd(-300,200),y:rnd(100,400),r:0,R:1100});bip(200,1200,.2,'triangle',.05)}
   if(finT>4.6&&etat=='jeu'){etat='fin';ecranFin()}}

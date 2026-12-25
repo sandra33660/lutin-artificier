@@ -39,3 +39,13 @@ const biscuit=(bg,bd,pg,pd,b=0,couche)=>dessin(26,23,p=>{
   p('#fff',13,8+b,3,3);p('#fff',18,8+b,2,3);p('#2b101c',15,9+b,1,2);p('#2b101c',19,9+b,1,2);p('#2b101c',12,7+b,3,1);p('#2b101c',18,7+b,3,1)});
 const NINJA=[biscuit([0,0],[0,0],[0,0],[0,0]),biscuit([0,0],[0,0],[0,0],[0,0],1),biscuit([-1,-2],[1,1],[-4,-2],[4,-1]),biscuit([1,2],[-1,-2],[3,-1],[-3,-3]),
  biscuit([-1,-3],[0,-4],[0,-1],[1,-3]),biscuit([-2,-4],[1,-4],[-1,-1],[2,-1]),biscuit([-1,1],[3,0],[-3,0],[2,0]),biscuit([-1,1],[4,-1],[-3,0],[3,0]),biscuit(0,0,0,0,0,true),biscuit([2,-3],[2,-3],[3,-3],[3,0])];
+/* Créatures : version corrompue calculée (sombre, yeux rouges), version libérée dessinée. */
+const COR=new Map;
+function corrompt(im){if(COR.has(im))return COR.get(im);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),o=d.data;
+  for(let i=0;i<o.length;i+=4){if(!o[i+3])continue;const l=(o[i]*.3+o[i+1]*.6+o[i+2]*.1)/255,oeil=l>.97||(o[i]==250&&o[i+1]==204)||(o[i]==255&&o[i+1]==90);
+    if(oeil){o[i]=255;o[i+1]=64;o[i+2]=72}else{o[i]=30+l*95;o[i+1]=20+l*70;o[i+2]=48+l*120}}
+  g.putImageData(d,0,0);COR.set(im,c);return c}
+const oeilGai=(p,x,y)=>{p('#2b101c',x,y+1);p('#2b101c',x+1,y);p('#2b101c',x+2,y+1)};
+S.goutteLibre=dessin(20,20,p=>{rond(p,'#3fb4f2',10,12,7,6);p('#3fb4f2',8,4,5,4);p('#3fb4f2',10,1,2,4);rond(p,'#7ad4ff',8,11,4,4);p('#fff',5,8,2,2);oeilGai(p,8,10);oeilGai(p,13,10);p('#ff8ab0',6,13,2,1);p('#ff8ab0',16,13,1,1);p('#d02630',10,14,4,1);p('#d02630',11,15,2,1)});
+S.clocheLibre=dessin(28,20,p=>{p('#b48cff',1,3,6,3);p('#b48cff',3,6,6,3);p('#b48cff',21,3,6,3);p('#b48cff',19,6,6,3);rond(p,'#ffd84a',14,9,5,6);p('#ffd84a',7,14,15,2);p('#fff4dc',10,5,2,7);oeilGai(p,10,8);oeilGai(p,16,8);p('#ff8ab0',10,11,2,1);p('#ff8ab0',18,11,2,1);p('#d02630',13,12,3,1);p('#f48020',13,17,3,2)});
+S.eteignoirLibre=dessin(26,38,p=>{p('#fff4dc',12,1,3,3);p('#facc32',11,3,5,6);p('#f48020',12,6,3,3);p('#2b101c',13,9,1,3);p('#ffe9c0',7,12,13,17);p('#fff',8,12,3,17);p('#f4c890',17,12,3,17);oeilGai(p,9,17);oeilGai(p,15,17);p('#ff8ab0',8,20,2,1);p('#ff8ab0',18,20,1,1);p('#d02630',12,21,4,1);p('#d02630',13,22,2,1);p('#d8b060',4,28,19,4);p('#9a7434',4,31,19,1);p('#9a7434',7,33,4,3);p('#9a7434',16,33,4,3)});

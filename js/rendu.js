@@ -18,11 +18,14 @@ function dessineNiveau(){
     if(c==1&&y<H){X.fillStyle='#2b101c';if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
   for(const m of mobiles)for(let x=0;x<m.w;x+=T){const w=Math.min(T,m.w-x);X.drawImage(TS.plat,0,0,w/3,16,m.x+x,m.y,w,T)}
   for(const d of N.drapeaux)spr(cp>=d?S.drap1:S.drap0,d*T+24,solEn(d)*T);
-  spr(S.mortier,N.fin*T+80,solEn(N.fin)*T+3);
-  for(const e of ennemis){const im=ENNEMIS[e.k].image(e),ec=e.k=='goutte'?1+Math.sin(e.t*9)*.07:1;X.save();X.translate(Math.round(e.x),Math.round(e.y)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';X.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3);X.restore()}}
+  spr(S.mortier,N.fin*T+80,solEn(N.fin)*T+3);}
+function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
+  const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';X.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3);X.restore()};
+  for(const e of ennemis)pose(corrompt(ENNEMIS[e.k].image(e)),e,e.k=='goutte'?1+Math.sin(e.t*9)*.07:1);
+  for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);pose(S[e.k+'Libre'],e,1+Math.sin(e.t*12)*.08,-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
 function dessineVoile(){
   GX.globalCompositeOperation='source-over';GX.clearRect(0,0,gris.width,gris.height);GX.fillStyle='#777';GX.fillRect(0,0,gris.width,gris.height);GX.globalCompositeOperation='destination-out';
-  for(const t of taches){const x=(t.x-cam.x)/8,y=(t.y-cam.y)/8,r=t.r/8;if(r<.5||x+r<0||x-r>gris.width)continue;const g=GX.createRadialGradient(x,y,r*.6,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'transparent');GX.fillStyle=g;GX.fillRect(x-r,y-r,r*2,r*2)}
+  for(const t of taches){const x=(t.x-cam.x)/8,y=(t.y-cam.y)/8,r=t.r/8,m=r*1.15;if(r<.5||x+m<0||x-m>gris.width||y+m<0||y-m>gris.height)continue;perce(GX,t,x,y,r)}GX.globalAlpha=1
   X.globalCompositeOperation='saturation';X.globalAlpha=.88;X.imageSmoothingEnabled=true;X.drawImage(gris,0,0,gris.width*8,gris.height*8);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over'}
 function rendu(){
   const bas=innerWidth<innerHeight?VH*.16:0,cx=clamp(h.x+h.d*70-VW/2,0,W*T-VW),cy=clamp(h.y-VH*.62,-300,H*T-VH+bas);cam.x+=(cx-cam.x)*.12;cam.y+=(cy-cam.y)*.1;
@@ -31,11 +34,12 @@ function rendu(){
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();dessineVoile();
   X.save();X.translate(ox,oy);
   X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;spr(S.caisse,c.x,c.y+27)}X.globalAlpha=1;
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;spr(S.caisse,c.x,c.y+27)}X.globalAlpha=1;dessineCreatures();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)spr(S.etinc,e.x,e.y+18+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
     X.save();X.translate(Math.round(p.x),Math.round(p.y)+2);X.scale(p.d*(2-ec),ec);dessineHeros(X,p.def,choisitImage(p));X.restore()}
   for(const t of tirs)spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  X.restore();X.globalAlpha=1}
+  X.restore();X.globalAlpha=1;
+  if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.globalAlpha=1}}
