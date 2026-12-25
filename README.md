@@ -2,7 +2,7 @@
 
 Jeu de plateforme 2D rétro : un lutin artificier rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
-Deux niveaux, deux héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
+Trois niveaux, trois héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
 
 ## Jouer
 
@@ -28,7 +28,8 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/actions.js` | actions du joueur, indépendantes de l'appareil |
 | `js/clavier.js`, `js/tactile.js` | traduisent touches et boutons en actions |
 | `js/restauration.js` | couleurs rendues au monde, pourcentage, secrets |
-| `js/vie.js` | fleurs et papillons des zones restaurées |
+| `js/glace.js` | eau, cascades et créatures gelées, stalactites |
+| `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
 | `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
 | `js/effets.js`, `js/rendu.js` | particules, affichage |
 | `js/sauvegarde.js` | sauvegarde locale |
@@ -45,6 +46,6 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Restauration en pourcentage, créatures libérées, musique évolutive, vraie planche du ninja
 - [x] Niveau 2 : le royaume des confiseries (gelée qui rebondit, bonbons, macarons, guimauves)
 - [x] Vue plus large, boutons tactiles discrets, fleurs et papillons
-- [ ] Bonhomme de neige, niveau 3, combinaison glace + explosion
+- [x] Bonhomme de neige, cavernes de cristal, combinaison glace + explosion
 - [ ] Boss sapin, secrets, améliorations, galerie
 - [ ] Version itch.io, puis Android

@@ -31,7 +31,12 @@ S.shuriken2=dessin(11,11,p=>{for(let i=2;i<9;i++){p('#c8ccd8',i,i);p('#c8ccd8',i
 /* Vraies planches : objets [position, largeur, hauteur] et royaume des confiseries (outils/decoupe_confiseries.py) */
 const image=n=>{const i=new Image();i.src='images/'+n+'.png';return i};
 const OBJ=image('objets'),OBJETS={sucette:[0,78,120],sapin:[82,118,170],maison:[204,226,215],barriere:[434,166,92],etincelle:[604,38,38],coeur:[646,32,30],drapeau:[682,116,112],caisse:[802,67,64],drapeauEteint:[873,116,112]};
+const OBJ2=image('cavernes_objets');
+for(const[n,x,w,hh]of[['cristalBleu',0,121,130],['cristalViolet',125,117,130],['champignon',246,101,112],['lanterne',351,80,124],['arche',435,270,216],['mortier',709,202,150],['souffle1',915,68,40],['souffle2',987,95,56],['souffle3',1086,123,78],['eclat1',1213,27,40],['eclat2',1244,17,28],['eclat3',1265,20,20],['feu1',1289,121,150],['feu2',1414,148,170],['feu3',1566,282,230]])OBJETS[n]=[x,w,hh,OBJ2];
+const CAV={blocs:image('cavernes_blocs'),lointain:image('cavernes_lointain'),colonnes:image('cavernes_colonnes'),rochers:image('cavernes_rochers')};
 const CONF={ennemis:image('confiseries_ennemis'),blocs:image('confiseries_blocs'),ciel:image('confiseries_ciel'),montagnes:image('confiseries_montagnes'),collines:image('confiseries_collines')};
+// planches d'ennemis : image, largeur et hauteur d'une case, ligne des pieds
+const PLANCHES={confiseries:[CONF.ennemis,100,90,87],cavernes:[image('cavernes_ennemis'),130,110,107]};
 /* Créatures : version corrompue calculée (sombre, yeux rouges), version libérée dessinée. */
 const COR=new Map;
 function corrompt(im){if(COR.has(im))return COR.get(im);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),o=d.data;

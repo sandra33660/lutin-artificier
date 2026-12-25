@@ -3,6 +3,8 @@
    creux : trous dans le sol [de, à, ligne haute, ligne basse]     fissures : [colonne, ligne]
    secrets : zones à découvrir [de, à, ligne haute, ligne basse]
    gelees : gelée qui fait rebondir [de, à, ligne]     decor : [objet, colonne]     theme : habillage (rendu.js)
+   plafond : roche au-dessus [de, à, dernière ligne]     glissant : sols de glace [de, à]     (voir aussi glace.js)
+   eau : bassins [de, à, surface, fond]     cascades : [colonne, de, à]     stalactites : [colonne, ligne du dessus]
    ennemis : [type, colonne]     mobiles : [départ, ligne, largeur, course] */
 const NIVEAUX={
  village:{
@@ -36,17 +38,37 @@ const NIVEAUX={
   secrets:[[54,65,1,2],[86,92,12,13],[144,149,11,11]],
   decor:[['sucette',1],['maison',8],['barriere',14.5],['sucette',28],['maison',44],['sucette',51],['barriere',70],['sucette',76],['sapin',82],['sucette',96],['barriere',99.5],['maison',130],['sucette',127],['sucette',142],['barriere',146],['maison',158],['sucette',164],['sucette',178],['maison',183]],
   mots:[[21.5,9.4,'Garde Sauter appuyé sur la gelée !'],[48.5,9.2,'Trop petit pour un lutin...'],[81,8,'Encore un mur fissuré.'],[131.5,6.4,'Un ninja, ça grimpe aux murs.']]
+ },
+ cavernes:{
+  nom:'Les cavernes de cristal',musique:'cavernes',theme:'cavernes',l:200,h:20,depart:3,fin:189,
+  sol:[[0,22,15],[23,30,18],[31,48,15],[49,60,13],[61,72,7],[73,84,12],[85,102,17],[103,118,12],[119,130,5],[131,146,12],[150,163,10],[164,176,5],[177,199,12]],
+  plafond:[[0,48,4],[49,58,2],[59,80,0],[81,114,3],[115,130,0],[131,146,2],[147,163,1],[164,176,0],[177,199,3]],
+  plat:[[14,17,12],[36,39,12],[54,57,9],[76,79,9],[110,114,8],[136,139,9],[153,156,7],[181,184,9]],
+  creux:[[119,130,11,11],[122,126,9,11],[164,172,8,9]],
+  fissures:[],mobiles:[],
+  glissant:[[61,72],[131,146]],
+  eau:[[23,30,15,17],[85,102,12,16]],
+  cascades:[[44,5,14],[164,8,9]],
+  stalactites:[[19,5],[52,3],[56,3],[82,4],[91,4],[96,4],[106,4],[133,3],[138,3],[143,3],[152,2],[158,2],[180,4]],
+  ennemis:[['crabe',11],['crabe',18],['chauve',35],['crabe',38],['chauve',55],['crabe',52],['golem',67],['chauve',80],['crabe',78],['chauve',90],['chauve',98],['crabe',109],['golem',114],['crabe',135],['golem',141],['chauve',137],['chauve',154],['golem',158],['crabe',183]],
+  caisses:[[8,14],[34,14],[42,14],[51,12],[75,11],[107,11],[133,11],[151,9],[161,9],[179,11]],
+  drapeaux:[33,75,104,151,178],
+  etincelles:[[5,14],[6,14],[7,14],[24.5,12],[26.5,12],[28.5,12],[46,14],[47,14],[60,11],[60,9],[63,6],[65,6],[69,6],[87,10],[90,10],[93,10],[96,10],[99,10],[120,11],[123,9],[124,9],[125,9],[128,11],[121,4],[125,4],[129,4],[133,11],[137,11],[144,11],[147,9],[148,9],[166,9],[168,9],[169,9],[170,9],[171,9],[166,4],[170,4],[174,4]],
+  secrets:[[122,126,9,11],[165,172,8,9],[120,129,3,4]],
+  decor:[['cristalBleu',1],['arche',9],['champignon',16],['lanterne',21],['cristalViolet',32],['champignon',40],['lanterne',47],['cristalBleu',50],['champignon',59],['cristalViolet',64],['cristalBleu',71],['lanterne',83],['champignon',74],['lanterne',103],['cristalViolet',108],['champignon',116],['cristalBleu',121],['champignon',127],['cristalBleu',132],['cristalViolet',145],['champignon',153],['lanterne',162],['cristalBleu',168],['cristalViolet',175],['arche',184],['champignon',193],['cristalBleu',196]],
+  mots:[[20,10,'Le souffle du bonhomme de neige gèle l\u2019eau.'],[41,8.6,'Gèle la cascade, puis fais-la éclater !'],[57.5,6.2,'Une créature gelée fait une bonne marche.'],[83,8,'La glace finit par fondre...'],[160,6.4,'Et derrière cette cascade ?']]
  }
 };
-const ORDRE=['village','confiseries'];
+const ORDRE=['village','confiseries','cavernes'];
 let N,map,seg,etinc,caisses,ennemis,mobiles,W,H;
 const solEn=x=>N.sol.find(s=>x>=s[0]&&x<=s[1])[2]; // ligne du sol dans une colonne
-const at=(x,y)=>x<0||x>=W?1:y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée
-function solide(x,y){const c=at(Math.floor(x/T),Math.floor(y/T));return c==1||c>2}
+const at=(x,y)=>x<0||x>=W?1:y<0&&N.plafond?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
+function solide(x,y){const c=at(Math.floor(x/T),Math.floor(y/T));return c==1||c>2&&c<7}
 function chargeNiveau(id){
   N=NIVEAUX[id];N.id=id;W=N.l;H=N.h;
   map=Array.from({length:H},()=>new Uint8Array(W));seg=new Uint8Array(W);N.sol.forEach(([a,b],i)=>seg.fill(i,a,b+1));
   for(const[a,b,r]of N.sol)for(let x=a;x<=b;x++)for(let y=r;y<H;y++)map[y][x]=1;
+  for(const[a,b,r]of N.plafond||[])for(let x=a;x<=b;x++)for(let y=0;y<=r;y++)if(r)map[y][x]=1;
   for(const[a,b,r]of N.plat)for(let x=a;x<=b;x++)map[r][x]=2;
   for(const[a,b,c,d]of N.creux)for(let x=a;x<=b;x++)for(let y=c;y<=d;y++)map[y][x]=0;
   for(const[x,y]of N.fissures)map[y][x]=3;
@@ -56,5 +78,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  libres=[];prepareRestauration();
+  prepareGlace();libres=[];prepareRestauration();
 }

@@ -1,30 +1,25 @@
 /* La vie qui revient : là où le monde a retrouvé ses couleurs, des fleurs poussent et des papillons arrivent.
    Les fleurs suivent les zones de restauration.js, donc une partie reprise les retrouve toutes seules.
-   Images provisoires, par thème : FLEURS[thème] = liste de fleurs [pousse, bouton, ouverte]. */
-const fleur=(tige,petale,coeur,bonbon)=>[
- dessin(9,13,p=>{p(tige,4,9,1,4);p(tige,3,9,1,1);p(tige,5,8,1,1)}),
- dessin(9,13,p=>{p(tige,4,6,1,7);p(tige,2,9,2,1);p(tige,5,10,2,1);p(petale,3,4,3,3)}),
- dessin(9,13,p=>{p(tige,4,7,1,6);p(tige,2,10,2,1);p(tige,5,9,2,1);
-  if(bonbon){p(petale,2,1,5,6);p(petale,1,2,7,4);p(coeur,3,2,3,1);p(coeur,5,3,1,2);p(coeur,3,4,2,1)}
-  else{p(petale,3,1,3,2);p(petale,3,5,3,2);p(petale,1,3,2,2);p(petale,6,3,2,2);p(coeur,3,3,3,2)}})];
-const FLEURS={
- village:[fleur('#1f8a7a','#ff8ab0','#facc32'),fleur('#1f8a7a','#fff4dc','#f48020'),fleur('#1f8a7a','#7ab4ff','#fff4dc')],
- confiseries:[fleur('#3f9a5a','#ff5a9a','#fff4dc',1),fleur('#3f9a5a','#ffd84a','#ff8a2a'),fleur('#3f9a5a','#8f7af0','#fff4dc',1)]
-};
-const aile=fn=>fond(13,10,g=>fn((c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(x,y,a,b)})); // sans contour, pour rester léger
-const PAPILLONS=[['#ff8a2a','#ffe07a'],['#5aa4ff','#e0f4ff'],['#ff5a9a','#ffd0e4'],['#a070ff','#f0e0ff']].map(([a,b])=>[
- aile(p=>{p(a,1,0,4,1);p(a,0,1,6,4);p(a,8,0,4,1);p(a,7,1,6,4);p(a,2,5,4,3);p(a,7,5,4,3);p(b,2,2,2,2);p(b,9,2,2,2);p(b,3,6,1,1);p(b,9,6,1,1);p('#3a2030',6,1,1,8)}),
- aile(p=>{p(a,4,0,2,5);p(a,7,0,2,5);p(a,4,5,2,3);p(a,7,5,2,3);p(b,4,2,1,2);p(b,8,2,1,2);p('#3a2030',6,1,1,8)})]);
+   Tous les 10 % de restauration, des oiseaux traversent le ciel (sauf sous terre). */
+const VIE=image('vie'); // cases de 64 x 56 : voir outils/decoupe_cavernes.py
+// une fleur = ses cases [colonne, ligne], de la pousse à la fleur ouverte
+const ROSE=l=>[0,1,2,3,4,5].map(c=>[c,l]),CRISTAL=l=>[0,1,2,3].map(c=>[c,l]);
+const FLEURS={village:[ROSE(5),ROSE(6),ROSE(7)],confiseries:[ROSE(5),ROSE(5),ROSE(6)],cavernes:[CRISTAL(8),CRISTAL(9),CRISTAL(8)]};
+const LUCIOLES={village:.45,confiseries:0,cavernes:.65}; // part de lucioles parmi les papillons
+const caseVie=([c,l],x,y,d=1,k=1)=>{if(!VIE.complete)return;X.save();X.translate(Math.round(x),Math.round(y));X.scale(d*k,k);X.drawImage(VIE,c*64,l*56,64,56,-32,-54,64,56);X.restore()};
+let oiseaux=[],palier=0;
 const PAPILLONS_MAX=16;
 let papillons=[];
 const hasard=i=>{const v=Math.sin(i*127.1+11.7)*43758.5;return v-Math.floor(v)}; // toujours pareil pour une même zone
-function prepareVie(){papillons=[];zones.forEach((z,i)=>{z.vie=z.ok?1:0;z.pap=false;const r=hasard(i);
+function prepareVie(){papillons=[];oiseaux=[];palier=Math.floor(pourcent()/10);zones.forEach((z,i)=>{z.vie=z.ok?1:0;z.pap=false;const r=hasard(i);
   z.fleur=at(Math.floor(z.x/T),Math.floor((z.y+30)/T))!=4&&r<.42?{k:Math.floor(hasard(i+500)*3),dx:Math.round((hasard(i+900)-.5)*26)}:null})}
 function pasVie(dt){
+  const q=Math.floor(pourcent()/10);if(q>palier){palier=q;if(!calme&&!N.plafond)for(let i=0;i<3;i++)oiseaux.push({x:cam.x-60-i*70-rnd(0,30),y:cam.y+VH*rnd(.15,.4),t:rnd(0,3),v:rnd(190,240)})}
+  oiseaux=oiseaux.filter(o=>{o.t+=dt;o.x+=o.v*dt;o.y+=Math.sin(o.t*2.4)*26*dt-8*dt;return o.x<cam.x+VW+400});
   for(let i=0;i<zones.length;i++){const z=zones[i];if(!z.ok||!z.fleur)continue;
     if(z.vie<1)z.vie=Math.min(1,z.vie+dt*(.55+hasard(i+77)*.5));
     // un papillon pour une fleur sur trois, quand elle est ouverte et près du héros
-    if(!calme&&z.vie>=1&&!z.pap&&papillons.length<PAPILLONS_MAX&&hasard(i+300)<.34&&Math.abs(z.x-h.x)<VW*.7){z.pap=true;papillons.push({z,x:z.x+rnd(-60,60),y:z.y-rnd(60,170),k:Math.floor(hasard(i+40)*4),t:rnd(0,9),a:0})}}
+    if(!calme&&z.vie>=1&&!z.pap&&papillons.length<PAPILLONS_MAX&&hasard(i+300)<.34&&Math.abs(z.x-h.x)<VW*.7){z.pap=true;papillons.push({z,x:z.x+rnd(-60,60),y:z.y-rnd(60,170),k:Math.floor(hasard(i+40)*4),luc:hasard(i+60)<(LUCIOLES[N.id]||0),t:rnd(0,9),a:0})}}
   papillons=papillons.filter(p=>{p.t+=dt;p.a=Math.min(1,p.a+dt*1.5);
     const bx=p.z.x+Math.sin(p.t*.7)*70+Math.sin(p.t*1.9)*22,by=p.z.y-62+Math.sin(p.t*1.3)*34+Math.sin(p.t*3.1)*8;
     let vx=(bx-p.x)*1.4,vy=(by-p.y)*1.4;const dx=p.x-h.x,dy=p.y-(h.y-40),d=Math.hypot(dx,dy)||1;
@@ -33,6 +28,8 @@ function pasVie(dt){
     if(Math.abs(p.z.x-h.x)>VW){p.z.pap=false;return false}return true})}
 function dessineFleurs(){const l=FLEURS[N.id]||FLEURS.village;
   for(const z of zones){if(!z.fleur||!z.vie||z.x<cam.x-60||z.x>cam.x+VW+60)continue;
-    const im=l[z.fleur.k][z.vie<.35?0:z.vie<.75?1:2],pousse=z.vie<1?.75+.25*Math.sin(Math.min(1,z.vie%.37/.12)*1.57):1,x=z.x+z.fleur.dx,pres=Math.abs(h.x-x)<30&&Math.abs(h.y-z.y-20)<30?clamp(h.vx/900,-.3,.3):0;
-    X.save();X.translate(Math.round(x),Math.round(z.y+22));X.transform(1,0,-(calme?0:Math.sin(temps*1.7+z.x*.02)*.07)-pres,1,0,0);X.scale(1,pousse);X.drawImage(im,-13.5,-39,27,39);X.restore()}}
-function dessinePapillons(){for(const p of papillons){X.globalAlpha=p.a;spr(PAPILLONS[p.k][Math.sin(p.t*17)>-.1?0:1],p.x,p.y+12,p.d,2.5)}X.globalAlpha=1}
+    const f=l[z.fleur.k],etape=Math.min(f.length-1,Math.floor(z.vie*f.length)),reste=z.vie<1?z.vie*f.length%1:1,pousse=.8+.2*Math.min(1,reste*4),x=z.x+z.fleur.dx,pres=Math.abs(h.x-x)<30&&Math.abs(h.y-z.y-20)<30?clamp(h.vx/900,-.3,.3):0;
+    X.save();X.translate(Math.round(x),Math.round(z.y+22));X.transform(1,0,-(calme?0:Math.sin(temps*1.7+z.x*.02)*.07)-pres,1,0,0);caseVie(f[etape],0,0,1,pousse);X.restore()}}
+function dessinePapillons(){
+  for(const o of oiseaux)caseVie([2+(Math.floor(o.t*9)&3),4],o.x,o.y);
+  for(const p of papillons){X.globalAlpha=p.a;if(p.luc){const g=.5+.5*Math.sin(p.t*3);X.globalAlpha=p.a*.45*g;X.globalCompositeOperation='lighter';X.fillStyle='#b07820';X.beginPath();X.arc(p.x-p.d*4,p.y+6,20,0,7);X.fill();X.globalCompositeOperation='source-over';X.globalAlpha=p.a;caseVie([g>.5?1:0,4],p.x,p.y+18,p.d,.8)}else caseVie([Math.floor(p.t*11)&3,p.k],p.x,p.y+18,p.d,.8)}X.globalAlpha=1}

@@ -9,9 +9,12 @@ const HEROS={
   anims:{idle:[0,1,2,3,4],marche:[5,6,7,8,9],course:[10,11,12,13,14],monte:[15],haut:[16],apex:[17],chute:[18],pose:[19],att:[20,21,22,22],tir:[24,23],mal:[25,26],ko:[27,28]}},
  ninja:{nom:'Biscuit ninja',l:15,h:42,vitesse:350,saut:740,air:'doubleSaut',mur:true,attaque:'coup',tir:'shuriken',
   image:planche('images/ninja.png'),c:100,hc:75,pied:72,foulee:{marche:56,course:104},
-  anims:{idle:[0,0,0,0,0,0,1,1,1,2],marche:[5,9,7,9],course:[4,5,9,7,8],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[24,25],ko:[26,27],mur:[22,23]}}
+  anims:{idle:[0,0,0,0,0,0,1,1,1,2],marche:[5,9,7,9],course:[4,5,9,7,8],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[24,25],ko:[26,27],mur:[22,23]}},
+ neige:{nom:'Bonhomme de neige',l:23,h:82,vitesse:262,saut:760,air:'pilon',attaque:'poing',tir:'souffle',crampons:true, // crampons : ne glisse pas
+  image:planche('images/neige.png'),c:150,hc:110,pied:106,foulee:{marche:80,course:132},
+  anims:{idle:[0,0,0,1,1,1,2],marche:[8,10,9,7],course:[5,3,8,10,7],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[22,23],ko:[24,25],pilon:[11]}}
 };
-const EQUIPE=['artificier','ninja'];
+const EQUIPE=['artificier','ninja','neige'];
 function choisitImage(p){ // quelle case montrer maintenant
   const A=p.def.anims,v=Math.abs(p.vx),boucle=(l,x)=>l[Math.floor(x)%l.length];
   if(p.mort)return p.mort>1.1?A.ko[0]:A.ko.at(-1);
@@ -20,6 +23,7 @@ function choisitImage(p){ // quelle case montrer maintenant
   if(p.att>0){const k=1-p.att/ATTAQUES[p.def.attaque].duree;return A.att[Math.min(A.att.length-1,Math.floor(k*A.att.length))]}
   if(p.pose>0)return A.tir[0];
   if(p.accroche&&A.mur)return boucle(A.mur,Math.abs(p.y)/30);
+  if(p.pilon&&!p.sol)return A.pilon[0];
   if(!p.sol)return(p.vy<-420?A.monte:p.vy<-120?A.haut:p.vy<160?A.apex:A.chute)[0];
   if(p.land>0&&v<60)return A.pose[0];
   if(v>200)return boucle(A.course,p.phase/p.def.foulee.course*A.course.length);

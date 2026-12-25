@@ -10,6 +10,10 @@ const MORCEAUX={
   // une mesure par ligne, huit croches ; "." = la note continue ou se tait
   melodie:['A4 . C5 E5 . D5 C5 .','A4 . C5 F5 . E5 C5 .','G4 . C5 E5 . G5 E5 .','D5 . B4 G4 . A4 B4 .','A4 . C5 E5 . A5 G5 .','F5 . E5 C5 . D5 C5 .','E5 . G5 E5 . D5 C5 .','D5 . . B4 . D5 G4 .',
    'C5 . A4 C5 . F5 . E5','D5 . B4 D5 . G5 . F5','E5 . B4 E5 . G5 . E5','C5 . . A4 . B4 C5 .','A4 . C5 F5 . A5 . G5','G5 . D5 B4 . D5 . E5','E5 . . . G4 . C5 .','C5 . . . . . . .'].map(m=>m.split(' '))},
+ cavernes:{tempo:94,
+  accords:['D3 F3 A3','B2 D3 F3','G3 A3 D4','A3 C4 E4','D3 F3 A3','F3 A3 C4','C3 E3 G3','D3 F3 A3','B2 D3 F3','F3 A3 C4','C3 E3 G3','D3 F3 A3','G3 A3 D4','A3 C4 E4','D3 F3 A3','D3 F3 A3'].map(a=>a.split(' ')),
+  melodie:['D5 . . A4 . . F5 .','E5 . D5 . B4 . . .','D5 . . A4 . . G5 .','E5 . . . C5 . . .','A5 . . F5 . . D5 .','C5 . F5 . A5 . . .','G5 . E5 . C5 . E5 .','D5 . . . . . . .',
+   'F5 . . D5 . . B4 .','C5 . A4 . F5 . . .','E5 . G5 . C6 . G5 .','A5 . . F5 . . . .','G5 . . D5 . . A4 .','C5 . E5 . A5 . E5 .','F5 . E5 . D5 . . .','D5 . . . . . . .'].map(m=>m.split(' '))},
  confiseries:{tempo:138,
   accords:['C3 E3 G3','A3 C4 E4','F3 A3 C4','G3 B3 D4','C3 E3 G3','A3 C4 E4','F3 A3 C4','G3 B3 D4','F3 A3 C4','C3 E3 G3','D3 F3 A3','G3 B3 D4','F3 A3 C4','G3 B3 D4','C3 E3 G3','C3 E3 G3'].map(a=>a.split(' ')),
   melodie:['G4 . E5 . C5 . G4 .','A4 . C5 . E5 . D5 C5','A4 . F4 A4 C5 . A4 .','B4 . D5 . G5 . . .','E5 . G5 . E5 . C5 .','A4 C5 E5 . D5 . C5 .','F5 . E5 . D5 . C5 .','D5 . B4 . G4 . . .',
