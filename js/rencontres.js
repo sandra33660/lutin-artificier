@@ -39,7 +39,7 @@ function pasScene(dt){const s=scene,p=s.p,a=s.t;s.t+=dt;h.vx=h.vy=0;h.inv=0;h.y=
   if(passe(1.6)){colore(p.x,p.y-50,900,p.r.tache);[523,659,784,1046,1318].forEach((f,i)=>bip(f,f,.22,'triangle',.08,i*.08))}
   if(passe(2.4)&&p.r.doux)paillettes(p.x,p.y-200,50,200);else if(passe(2.4)){boum(p.x,p.y-190,150,40);feux.push({x:p.x,y:p.y-190,t:0})}
   for(const f of feux)f.t+=dt;feux=feux.filter(f=>f.t<.7);
-  if(s.t>3.4&&!s.dit){s.dit=true;parle={dit:p.r.apres,i:0,t:0};voix()}
+  if(s.t>(p.r.doux?4.4:3.4)&&!s.dit){s.dit=true;parle={dit:p.r.apres,i:0,t:0};voix()}
   if(parle){parle.t-=dt;if(h.buf>0)parle.t=0;h.buf=0;if(parle.t<=0){parle.i++;if(parle.i>=parle.dit.length)parle=null;else voix()}}
   h.buf=0;if(s.dit&&!parle){Actions.relacheTout();etat='pause';nouveau=p.q;ouvre('nouveau',finRencontre)}}
 let nouveau=null;

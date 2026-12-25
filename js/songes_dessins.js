@@ -1,22 +1,8 @@
-/* PROTOTYPE du royaume des Songes : images provisoires dessinées par le code, à remplacer par de vraies planches une fois le jeu validé. */
+/* PROTOTYPE du royaume des Songes. Le renard a sa vraie planche ; le reste est provisoire, dessiné par le code. */
 const toile=(l,hh,fn)=>{const c=document.createElement('canvas');c.width=l;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g);c.complete=true;return c}; // "complete" : utilisable partout où l'on attend une image
 const grandit=(im,k)=>toile(im.width*k,im.height*k,g=>g.drawImage(im,0,0,im.width*k,im.height*k));
-const enGris=im=>toile(im.width,im.height,g=>{g.drawImage(im,0,0);const d=g.getImageData(0,0,im.width,im.height),o=d.data;for(let i=0;i<o.length;i+=4)o[i]=o[i+1]=o[i+2]=(o[i]*.3+o[i+1]*.59+o[i+2]*.11)*.85;g.putImageData(d,0,0)});
-/* ---------- le renard : 8 cases par ligne, 120 x 96, pieds à 92 ---------- */
-const RENARD_CASES=[ // pattes (4 décalages), corps, queue [x, y], tete, oeil : o ouvert, - fermé, x touché     couche : endormi en boule
- {},{corps:1,queue:[0,1]},{oeil:'-'},{pattes:[3,-2,3,-2],queue:[0,-1]},{pattes:[1,0,1,0],corps:-1},{pattes:[-2,3,-2,3],queue:[0,1]},{pattes:[0,1,0,1],corps:-1},
- {pattes:[-3,-3,4,4],corps:-2,queue:[0,4],tete:-1},{pattes:[2,2,-1,1],corps:-1,queue:[0,-5],tete:1},{corps:2,queue:[0,2]},
- {queue:[5,-7]},{queue:[27,-2],devant:true},{queue:[29,3],devant:true},{tete:-2,queue:[0,-4],eclat:true},{corps:1,oeil:'x',queue:[0,-2]},{couche:true,oeil:'x'},{assis:true},{couche:true,oeil:'-'},{corps:2,tete:3,oeil:'-',pattes:[-3,-3,4,4],queue:[0,-6]}];
-function dessineRenard(p,o){const R='#ef8238',F='#c85a26',B='#fff0dc',N='#5a2a2c',[a,b,c,d]=o.pattes||[0,0,0,0],y=o.corps||0,[qx,qy]=o.queue||[0,0],t=y+(o.tete||0);
-  if(o.couche){rond(p,F,18,24,11,6);rond(p,R,18,23,10,5);rond(p,R,27,24,5,4);p(R,25,18,2,3);p(R,30,18,2,3);p(N,25,18);p(N,31,18);p(B,28,26,5,2);p(N,33,25);if(o.oeil=='x'){p(N,28,23);p(N,30,23);p(N,29,24)}else p(N,28,24,3,1);rond(p,F,14,27,9,3);rond(p,B,24,28,3,2);return}
-  const queue=()=>{rond(p,F,8+qx,19+qy,5,4);rond(p,R,8+qx,18+qy,5,3);rond(p,B,o.devant?12+qx:4+qx,17+qy,2,2)};if(!o.devant)queue();
-  if(o.assis){rond(p,R,18,22,5,7);p(B,21,20,3,7);p(N,17,28,3,2);p(N,22,28,3,2)}
-  else{p(F,13+a,25,2,4);p(F,21+c,25,2,4);p(R,16+b,25,2,4);p(R,24+d,25,2,4);for(const x of[13+a,21+c,16+b,24+d])p(N,x,28,2,2);rond(p,R,19,22+y,7,4);p(B,18,25+y,6,1)}
-  p(R,22,9+t,3,4);p(R,29,9+t,3,4);p(N,22,9+t,2,1);p(N,30,9+t,2,1);rond(p,R,27,16+t,6,4);p(B,27,18+t,7,2);p(R,32,16+t,2,2);p(N,34,17+t);
-  if(o.oeil=='-')p(N,28,16+t,3,1);else if(o.oeil=='x'){p(N,28,15+t);p(N,30,15+t);p(N,29,16+t);p(N,28,17+t);p(N,30,17+t)}else{p(N,29,14+t,2,3);p('#fff',30,14+t)}
-  if(o.devant)queue();if(o.eclat){p('#ffe88a',36,8,1,5);p('#ffe88a',34,10,5,1)}}
-const RENARD=toile(960,288,g=>RENARD_CASES.forEach((o,i)=>g.drawImage(dessin(40,32,p=>dessineRenard(p,o)),(i%8)*120,(i>>3)*96,120,96)));
-const DORMEUR=toile(120,96,g=>g.drawImage(RENARD,120,192,120,96,0,0,120,96)),DORMEUR_GRIS=enGris(DORMEUR);
+/* ---------- le renard : vraie planche (outils/decoupe_renard.py) ; cases 0 à 27 jouables, 32 à 39 le réveil ---------- */
+const RENARD=image('renard');
 /* ---------- les créatures : cases de 130 x 110, pieds à 107 ; lignes 0 à 3 libérées, 4 à 7 corrompues ---------- */
 const BETES_SONGES=[
  (p,c,mal)=>{const s=[0,1,0,-1,0,0,0,2][c],b=mal?'#6f6590':'#fff4fb',o=mal?'#544a74':'#e6cdf0',j=[5,6].includes(c)?-1:0; // mouton-nuage

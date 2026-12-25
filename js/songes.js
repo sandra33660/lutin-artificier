@@ -25,8 +25,8 @@ NIVEAUX.songes={
 };
 /* ---------- le renard ---------- */
 HEROS.renard={nom:'Renard des Songes',l:18,h:54,vitesse:330,saut:770,air:'bond',attaque:'queue',tir:'lueur',
- image:RENARD,c:120,hc:96,pied:92,foulee:{marche:60,course:110},
- anims:{idle:[0,0,0,1,1,1,0,2],marche:[3,4,5,6],course:[3,4,5,6],monte:[7],haut:[7],apex:[8],chute:[8],pose:[9],att:[10,11,12,12],tir:[13],mal:[14],ko:[15,15],assis:[16]}};
+ image:RENARD,c:140,hc:96,pied:92,foulee:{marche:64,course:125},
+ anims:{idle:[0,0,0,0,1,1,1,1,0,0,2],marche:[3,4,5,6],course:[7,8,9,10,11],monte:[12],haut:[12],apex:[13],chute:[14],bond:[16,17],pose:[15],att:[18,19,20,20],tir:[22,21],mal:[23,24],ko:[25,26],assis:[27]}};
 VOIX.renard=430;
 const FICHE_RENARD={rumeur:'Quelqu’un dort sous la lune, plus loin que la forêt…',texte:'Doux, rêveur, et jamais pressé.',pouvoirs:['Lueur : révèle les illusions pendant quelques secondes','Coup de queue qui rend les couleurs','2ᵉ saut : un grand bond en avant']};
 AIR.bond=p=>{const d=Actions.tenue('droite')-Actions.tenue('gauche')||p.d;p.d=d;p.vx=d*650;p.vy=-430;bip(520,1040,.22,'sine',.09);colore(p.x,p.y-26,115);for(let i=0;i<10;i++)parts.push({x:p.x-d*i*4,y:p.y-rnd(6,46),vx:-d*rnd(30,130),vy:rnd(-30,30),t:.5,T:.5,c:i%2?'#ffe88a':'#ffc6e6',s:6,g:0,f:2});return true};
@@ -137,9 +137,10 @@ function songesDessus(){ // par-dessus le voile
   for(const o of halos){X.globalAlpha=(1-o.t/.8)*.8;X.strokeStyle='#fff8d8';X.lineWidth=9;X.beginPath();X.arc(o.x,o.y,PORTEE_LUEUR*Math.min(1,o.t*1.9),0,7);X.stroke();X.strokeStyle='#8fe8ff';X.lineWidth=3;X.beginPath();X.arc(o.x,o.y,PORTEE_LUEUR*Math.min(1,o.t*1.6),0,7);X.stroke();X.globalAlpha=1}}
 function dessineDormeur(){const p=prison,s=scene,t=s?s.t:0,n=etoiles.filter(e=>e.ok).length/etoiles.length,branche=p.y-218;
   for(const[i,e]of etoiles.entries()){const y=e.y+(calme?0:Math.sin(temps*1.6+i*2)*5);if(e.ok){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,e.x-80,y-80,160,160);X.globalCompositeOperation='source-over'}spr(e.ok?S.etoileOn:S.etoileOff,e.x,y+28,1,e.ok?3+Math.max(0,.4-e.t)*3:3)}
-  const x=Math.round(p.x);if(t<2.4){const y=branche-92+(calme?0:Math.round(Math.sin(temps*1.7)));X.drawImage(DORMEUR_GRIS,x-60,y);X.globalAlpha=s?Math.min(1,n+t):n*.8;X.drawImage(DORMEUR,x-60,y);X.globalAlpha=1;
-    if(!s){X.font='26px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';const q=temps*.5%1;X.globalAlpha=1-q;X.fillText('z',x+48+q*14,branche-50-q*34);X.fillText('Z',x+60+q*18,branche-70-q*40);X.globalAlpha=1}return}
-  const k=t<3?18:t<3.5?7:0,y=t<3?branche:t<3.5?branche+(p.y-branche)*((t-3)/.5)**2:p.y;X.save();X.translate(x,Math.round(y)+2);X.scale(-1,1);dessineHeros(X,HEROS.renard,k);X.restore()}
+  // 32 endormi, 33 une oreille bouge, 34 à moitié recoloré, 35 en couleurs, 36 ouvre un œil, 37 s'étire, 38 étonné, 39 saute de joie
+  const x=Math.round(p.x),i=!s?n>=.5?34:temps%4>3.6?33:32:t<.9?35:t<1.7?36:t<2.9?37:t<3.5?38:t<4.1?39:HEROS.renard.anims.idle[Math.floor(temps*5)%11],q=clamp((t-3.5)/.6,0,1),y=branche+(p.y-branche)*q*q-Math.sin(q*Math.PI)*40,souffle=!s&&!calme?1+Math.sin(temps*1.7)*.025:1;
+  X.save();X.translate(x,Math.round(y)+2);X.scale(-1,souffle);dessineHeros(X,HEROS.renard,i);X.restore();
+  if(!s){X.font='26px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';const q=temps*.5%1;X.globalAlpha=1-q;X.fillText('z',x-46-q*14,branche-50-q*34);X.fillText('Z',x-58-q*18,branche-70-q*40);X.globalAlpha=1}}
 function songesConsigne(){if(N.theme!='songes'||etat!='jeu'||parle||scene||annonceT>0)return;let m='',n=0,l=0;
   if(prison?.r.doux&&prison.vu&&Math.abs(h.x-prison.x)<760){m='Rends leurs couleurs aux étoiles';n=etoiles.filter(e=>e.ok).length;l=etoiles.length}
   else if(cauchemar?.vu&&!cauchemar.paix&&h.x>cauchemar.a&&h.x<cauchemar.b+20){m=(cauchemar.vuT=(cauchemar.vuT||0)+1)<420?'Trouve et rallume les veilleuses':' ';n=allumees();l=veilleuses.length}

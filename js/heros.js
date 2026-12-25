@@ -35,6 +35,7 @@ function choisitImage(p){ // quelle case montrer maintenant
   if(p.pose>0)return A.tir[0];
   if(p.accroche&&A.mur)return boucle(A.mur,Math.abs(p.y)/30);
   if(p.pilon&&!p.sol)return A.pilon[0];
+  if(!p.sol&&A.bond&&!p.air)return A.bond[p.vy<0?0:1];
   if(!p.sol)return(p.vy<-420?A.monte:p.vy<-120?A.haut:p.vy<160?A.apex:A.chute)[0];
   if(p.land>0&&v<60)return A.pose[0];
   if(v>200)return boucle(A.course,p.phase/p.def.foulee.course*A.course.length);
