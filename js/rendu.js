@@ -1,0 +1,41 @@
+/* Affichage : décor, voile gris percé par les couleurs, puis héros et effets par-dessus. */
+const cv=$('g'),X=cv.getContext('2d'),cam={x:0,y:0};
+const gris=document.createElement('canvas'),GX=gris.getContext('2d');
+const ETOILES=Array.from({length:50},()=>[Math.random(),Math.random()]);let VW=1040,VH=585;
+function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(900,500/r):585;VW=Math.round(VH*r);VH=Math.round(VH);const s=Math.min(2,Math.max(1,innerHeight*Math.min(devicePixelRatio||1,2)/VH));cv.width=VW*s;cv.height=VH*s;cv.s=s;gris.width=Math.ceil(VW/8);gris.height=Math.ceil(VH/8)}
+addEventListener('resize',taille);taille();
+function repete(img,k,y){const w=img.width*3;for(let x=-((cam.x*k)%w);x<VW;x+=w)X.drawImage(img,Math.round(x),Math.round(y),w,img.height*3)}
+const spr=(im,x,y,d=1,k=3)=>{X.save();X.translate(Math.round(x),Math.round(y));X.scale(d,1);X.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k);X.restore()};
+function dessineFond(){
+  const[c1,c2]=N.ciel,n=12;for(let i=0;i<n;i++){const k=i/(n-1);X.fillStyle=`rgb(${c1.map((v,j)=>Math.round(v+(c2[j]-v)*k))})`;X.fillRect(0,Math.floor(i*VH/n),VW,Math.ceil(VH/n)+1)}
+  X.fillStyle='#fff4dc';for(const[a,b]of ETOILES)X.fillRect(((a*VW-cam.x*.05)%VW+VW)%VW|0,b*VH*.55|0,3,3);
+  const oy=VH-600-cam.y*.15;repete(F1,.15,oy+30);repete(F2,.3,oy+60);repete(VIL,.45,VH-600-cam.y*.3+90)}
+function dessineNiveau(){
+  const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
+  X.fillStyle='#2e1830';for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
+  for(let x=x0;x<=x1;x++)for(let y=0;y<H+5;y++){const c=y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
+    const v=(x*7+y*3)%4,im=c==1?(y&&at(x,y-1)!=1&&y<H?TS.herbe[v]:TS.terre[v]):c==2?TS.plat:TS.fiss;X.drawImage(im,x*T,y*T,T,T);
+    if(c==1&&y<H){X.fillStyle='#2b101c';if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
+  for(const m of mobiles)for(let x=0;x<m.w;x+=T){const w=Math.min(T,m.w-x);X.drawImage(TS.plat,0,0,w/3,16,m.x+x,m.y,w,T)}
+  for(const d of N.drapeaux)spr(cp>=d?S.drap1:S.drap0,d*T+24,solEn(d)*T);
+  spr(S.mortier,N.fin*T+80,solEn(N.fin)*T+3);
+  for(const e of ennemis){const im=ENNEMIS[e.k].image(e),ec=e.k=='goutte'?1+Math.sin(e.t*9)*.07:1;X.save();X.translate(Math.round(e.x),Math.round(e.y)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';X.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3);X.restore()}}
+function dessineVoile(){
+  GX.globalCompositeOperation='source-over';GX.clearRect(0,0,gris.width,gris.height);GX.fillStyle='#777';GX.fillRect(0,0,gris.width,gris.height);GX.globalCompositeOperation='destination-out';
+  for(const t of taches){const x=(t.x-cam.x)/8,y=(t.y-cam.y)/8,r=t.r/8;if(r<.5||x+r<0||x-r>gris.width)continue;const g=GX.createRadialGradient(x,y,r*.6,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'transparent');GX.fillStyle=g;GX.fillRect(x-r,y-r,r*2,r*2)}
+  X.globalCompositeOperation='saturation';X.globalAlpha=.88;X.imageSmoothingEnabled=true;X.drawImage(gris,0,0,gris.width*8,gris.height*8);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+function rendu(){
+  const bas=innerWidth<innerHeight?VH*.16:0,cx=clamp(h.x+h.d*70-VW/2,0,W*T-VW),cy=clamp(h.y-VH*.62,-300,H*T-VH+bas);cam.x+=(cx-cam.x)*.12;cam.y+=(cy-cam.y)*.1;
+  X.setTransform(cv.s,0,0,cv.s,0,0);X.imageSmoothingEnabled=false;
+  const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
+  dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();dessineVoile();
+  X.save();X.translate(ox,oy);
+  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;spr(S.caisse,c.x,c.y+27)}X.globalAlpha=1;
+  for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)spr(S.etinc,e.x,e.y+18+Math.sin(temps*4+e.x)*4);
+  const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
+    const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
+    X.save();X.translate(Math.round(p.x),Math.round(p.y)+2);X.scale(p.d*(2-ec),ec);dessineHeros(X,p.def,choisitImage(p));X.restore()}
+  for(const t of tirs)spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
+  for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
+  X.restore();X.globalAlpha=1}

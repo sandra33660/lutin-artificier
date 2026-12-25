@@ -2,7 +2,7 @@
 
 Jeu de plateforme 2D rétro : un lutin artificier rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
-Prototype : un niveau, jouable au clavier ou au doigt.
+Un niveau, deux héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
 
 ## Jouer
 
@@ -11,23 +11,35 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Action | Touche |
 |---|---|
 | Courir | ← → |
-| Sauter | Espace |
-| Saut-fusée | Espace une 2e fois en l'air (utilise une fusée) |
-| Coup de bâton | X |
-| Tirer une fusée | C |
+| Sauter, puis encore une fois en l'air | Espace |
+| Attaquer | X |
+| Pouvoir | C |
+| Changer de héros | E |
 
 ## Fichiers
 
-- `index.html` : tout le jeu (niveau, règles, dessins des décors et ennemis, sons)
-- `lutin.png` : les animations du lutin, cases de 184 × 124
-- `heros.png` : le grand lutin de l'écran titre
-- `outils/decoupe.py` : fabrique les deux images à partir des planches d'origine (Python, Pillow, NumPy, SciPy)
-- `outils/robot.js` : termine le niveau tout seul, invincible, pour vérifier qu'il reste faisable (Node, Playwright)
+| Fichier | Rôle |
+|---|---|
+| `js/heros.js` | fiches des héros et choix des animations |
+| `js/pouvoirs.js` | sauts spéciaux, attaques et tirs, réutilisables |
+| `js/ennemis.js` | types d'ennemis et comportements |
+| `js/niveaux.js` | plans des niveaux |
+| `js/moteur.js` | règles et déplacement communs |
+| `js/actions.js` | actions du joueur, indépendantes de l'appareil |
+| `js/clavier.js`, `js/tactile.js` | traduisent touches et boutons en actions |
+| `js/effets.js`, `js/rendu.js` | particules, retour des couleurs, affichage |
+| `js/sauvegarde.js` | sauvegarde locale |
+| `js/dessins.js`, `js/son.js` | images provisoires et bruitages |
+| `js/main.js` | écrans et boucle du jeu |
+| `outils/decoupe.py` | fabrique les images à partir des planches |
+| `outils/robot.js` | tests : parcours complet avec chaque héros, règles, sauvegarde |
+
+Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut du fichier correspondant.
 
 ## À faire
 
-- [ ] Course plus fluide
-- [ ] Ennemis et décors au niveau du lutin
-- [ ] Musique
-- [ ] 2e niveau et boss (éteignoir géant)
+- [x] Base modulaire, changement de héros, sauvegarde, course en boucle
+- [ ] Vraie planche du biscuit ninja et niveau 2
+- [ ] Bonhomme de neige, niveau 3, combinaison glace + explosion
+- [ ] Boss sapin, secrets, améliorations, galerie
 - [ ] Version itch.io, puis Android

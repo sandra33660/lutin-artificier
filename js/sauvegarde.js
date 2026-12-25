@@ -1,0 +1,6 @@
+/* Sauvegarde locale, sur l'appareil. Si le navigateur la refuse, le jeu marche quand même. */
+const CLE='lutin-artificier';
+const VIDE={v:1,son:true,partie:null,niveaux:{}}; // partie : reprise au drapeau ; niveaux : meilleurs résultats
+let sauve={...VIDE};
+try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.v===1)sauve={...VIDE,...d}}catch{}
+function enregistre(){try{localStorage.setItem(CLE,JSON.stringify(sauve))}catch{}}
