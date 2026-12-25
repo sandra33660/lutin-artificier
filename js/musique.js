@@ -5,6 +5,10 @@ const COUCHES={nappe:0,basse:0,melodie:0,percussions:8,arpege:18,echo:35,cloches
 const NOTES={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const hz=n=>440*2**((NOTES[n[0]]+12*(+n.at(-1)+1)-69)/12);
 const MORCEAUX={
+ refuge:{tempo:84,doux:true, // berceuse : jamais de percussions
+  accords:['C3 E3 G3','G3 B3 D4','A3 C4 E4','F3 A3 C4','C3 E3 G3','G3 B3 D4','F3 A3 C4','G3 B3 D4','A3 C4 E4','E3 G3 B3','F3 A3 C4','C3 E3 G3','D3 F3 A3','G3 B3 D4','C3 E3 G3','C3 E3 G3'].map(a=>a.split(' ')),
+  melodie:['E5 . . G5 . . E5 .','D5 . . B4 . . . .','C5 . . E5 . . C5 .','A4 . . . . . . .','G4 . C5 . E5 . G5 .','G5 . . D5 . . . .','F5 . E5 . C5 . A4 .','B4 . . . D5 . . .',
+   'E5 . . A5 . . G5 .','G5 . . E5 . . B4 .','A4 . C5 . F5 . E5 .','E5 . . C5 . . . .','D5 . . F5 . . A5 .','G5 . . F5 . . D5 .','C5 . E5 . G5 . E5 .','C5 . . . . . . .'].map(m=>m.split(' '))},
  foret:{tempo:100,
   accords:['E3 G3 B3','C3 E3 G3','G3 B3 D4','D3 F3 A3','E3 G3 B3','C3 E3 G3','A3 C4 E4','B3 D4 F4','C3 E3 G3','G3 B3 D4','A3 C4 E4','E3 G3 B3','C3 E3 G3','D3 F3 A3','E3 G3 B3','E3 G3 B3'].map(a=>a.split(' ')),
   melodie:['B4 . E5 . . G5 . .','E5 . . C5 . . G4 .','B4 . D5 . . G5 . .','F5 . . D5 . . A4 .','B4 . E5 . G5 . B5 .','G5 . E5 . C5 . . .','A4 . C5 . E5 . C5 .','D5 . . B4 . . . .',
@@ -35,7 +39,7 @@ const Musique={
   const b=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();b.buffer=this.grain;q.type='highpass';q.frequency.value=haut;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(q).connect(g).connect(s);b.start(t);b.stop(t+d)},
  // joue une croche du morceau m, à l'instant t, pour un monde restauré à pc %
  croche(c,s,m,n,t,pc){
-  const D=30/m.tempo,mes=Math.floor(n/8)%m.accords.length,k=n%8,acc=m.accords[mes],a=i=>pc>=COUCHES[i];
+  const D=30/m.tempo,mes=Math.floor(n/8)%m.accords.length,k=n%8,acc=m.accords[mes],a=i=>pc>=COUCHES[i]&&!(m.doux&&i=='percussions');
   if(!k)for(const x of acc)this.note(c,s,hz(x),t,D*7.8,.05,'triangle');
   const f=hz(acc[0]);if(k%2==0||k==7)this.note(c,s,(k==4||k==7?1.5:1)*f/(f>150?2:1),t,D*.95,.13,'triangle',900);
   const ligne=m.melodie[mes],x=ligne[k];

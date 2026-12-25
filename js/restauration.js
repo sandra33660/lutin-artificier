@@ -21,7 +21,7 @@ function colore(x,y,R,f='rond',a=0){
 function detail(){const part=(n,t)=>t?n/t:1;return{
   couleurs:part(zones.filter(z=>z.ok).length,zones.length),etincelles:part(pris.length,totaux.etincelles),
   creatures:part(sauves.length,totaux.creatures),secrets:part(secretsVus.length,totaux.secrets)}}
-function pourcent(){const d=detail();let s=0;for(const k in POIDS)s+=POIDS[k]*d[k];return Math.floor(s+1e-6)}
+function pourcent(){if(N.paisible)return Math.floor(lumiere()*100+1e-6);const d=detail();let s=0;for(const k in POIDS)s+=POIDS[k]*d[k];return Math.floor(s+1e-6)}
 function trouveSecret(i,p){const[a,b,c,d]=N.secrets[i],x=(a+b+1)/2*T,y=(d+1)*T;secretsVus.push(i);score+=5;p.vie=Math.min(vieMax(),p.vie+1);annonce('Secret découvert ! +5');
   colore(x,(c+d+1)/2*T,(b-a+3)*T*.6);if(N.theme=='foret')petales.push({x,y:y-30,t:0});
   for(let k=0;k<18;k++)parts.push({x,y:y-24,vx:rnd(-150,150),vy:rnd(-360,-120),t:rnd(.6,1.1),T:1.1,c:k%2?'#facc32':'#fff4dc',s:6,g:520,f:1});[523,659,784,1046].forEach((f,k)=>bip(f,f,.16,'square',.05,k*.09))}
