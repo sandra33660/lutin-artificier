@@ -1,6 +1,6 @@
 /* Les créatures corrompues. Elles ne meurent pas : on les libère, et elles repartent joyeuses.
    Pour en ajouter un : une entrée ici, une image dans S (dessins.js) et sa version libérée, et son nom dans un niveau.
-   pv : coups à encaisser   h : hauteur   planche et ligne : où sont ses images (PLANCHES, dessins.js), avec cas(e) pour choisir la pose
+   pv : coups à encaisser   h : hauteur   planche et ligne : où sont ses images (PLANCHES, dessins.js), avec cas(e) pour choisir la pose ; special(t) : quand, une fois libérée, elle prend sa pose spéciale (case 7)
    vol : flotte   bouge : son comportement */
 const marche=(e,v,dt)=>{e.x+=e.d*v*dt;if(e.x<e.a){e.x=e.a;e.d=1}if(e.x>e.b){e.x=e.b;e.d=-1}};
 const ENNEMIS={

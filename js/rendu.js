@@ -60,7 +60,7 @@ function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux ye
   for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0)continue;e.roule=d.roule?.(e)?e.t*14:0;
     pose([e.f&&!e.meche?4:d.cas(e),d.ligne+PLANCHES[d.planche][4]],e,e.k=='guimauve'&&e.t>.95&&e.y>=e.sol||e.k=='automate'&&e.t>1.25&&e.y>=e.sol?.86:1);
     if(e.gel>0&&CAV.blocs.complete){const l=(d.l||26)+10,t=d.h+6;X.globalAlpha=e.gel<1.5&&Math.floor(temps*10)%2?.2:.42;X.drawImage(CAV.blocs,480,0,48,48,Math.round(e.x-l),Math.round(e.y-t+4),l*2,t);X.globalAlpha=1}}
-  for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);const l=ENNEMIS[e.k].ligne;e.roule=0;pose([5+(Math.floor(e.t*4)&1),l],e,1+Math.sin(e.t*12)*.08,-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
+  for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);const l=ENNEMIS[e.k].ligne;const s=ENNEMIS[e.k].special?.(e.t);e.roule=0;pose([s?7:5+(Math.floor(e.t*4)&1),l],e,s?1:1+Math.sin(e.t*12)*.08,s?0:-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
 function dessineGraines(){N.secrets.forEach(([a,,,d,graine],i)=>{if(!graine)return;const x=(a+.5)*T,y=(d+1)*T+3; // endormie elle respire doucement ; réveillée elle fleurit
   if(secretsVus.includes(i)){obj('buisson',x-30,y,.9);obj('buisson',x+34,y,.8);obj('graine',x,y-22+(calme?0:Math.sin(temps*2)*4),1.15)}else obj('graineDort',x,y,1+(calme?0:Math.sin(temps*1.6)*.05))})}
 function dessineVoile(){

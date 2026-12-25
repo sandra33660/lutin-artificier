@@ -20,7 +20,7 @@ def poses(f,seuil,rangs): # chaque pose, rangee par rangee ; le halo flou autour
         yy,xx=np.where(m);p=a[ys,xs].copy();p[...,3]=np.where(m,255,0);p=p[yy.min():yy.max()+1,xx.min():xx.max()+1]
         r.append((ys.start+yy.min(),ys.start+yy.max()+1,xs.start+xx.min(),p))
     H=a.shape[0];r.sort(key=lambda q:(int((q[0]+q[1])/2*rangs/H),q[2]));return r
-h,v=poses(sys.argv[1],236,4),poses(sys.argv[2],246,2);assert len(h)==28 and len(v)==8,(len(h),len(v))
+h,v=poses(sys.argv[1],200,4),poses(sys.argv[2],200,2);assert len(h)==28 and len(v)==8,(len(h),len(v))
 def pose(case,p,k,museau,bas):
     r=reduit(p,k);x=round((case%8)*C+C/2+museau-r.shape[1]);y=(case//8)*L+PIED+round(bas)-r.shape[0]
     assert x>=(case%8)*C and x+r.shape[1]<=(case%8)*C+C and y>=(case//8)*L,(case,x,y,r.shape);o.alpha_composite(Image.fromarray(r),(x,y))

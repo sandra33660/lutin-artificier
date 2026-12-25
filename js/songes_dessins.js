@@ -1,17 +1,10 @@
-/* PROTOTYPE du royaume des Songes. Le renard a sa vraie planche ; le reste est provisoire, dessiné par le code. */
+/* PROTOTYPE du royaume des Songes. Le renard et les créatures ont leurs vraies planches ; le reste est provisoire, dessiné par le code. */
 const toile=(l,hh,fn)=>{const c=document.createElement('canvas');c.width=l;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g);c.complete=true;return c}; // "complete" : utilisable partout où l'on attend une image
 const grandit=(im,k)=>toile(im.width*k,im.height*k,g=>g.drawImage(im,0,0,im.width*k,im.height*k));
 /* ---------- le renard : vraie planche (outils/decoupe_renard.py) ; cases 0 à 27 jouables, 32 à 39 le réveil ---------- */
 const RENARD=image('renard');
-/* ---------- les créatures : cases de 130 x 110, pieds à 107 ; lignes 0 à 3 libérées, 4 à 7 corrompues ---------- */
-const BETES_SONGES=[
- (p,c,mal)=>{const s=[0,1,0,-1,0,0,0,2][c],b=mal?'#6f6590':'#fff4fb',o=mal?'#544a74':'#e6cdf0',j=[5,6].includes(c)?-1:0; // mouton-nuage
-   for(const x of[15,20,25])p('#4a3a50',x+(x%2?s:-s),30,2,5);rond(p,o,21,24+j,10,6);for(const[x,y]of[[14,22],[20,18],[26,20],[28,25],[18,26]])rond(p,b,x,y+j,5,4);rond(p,mal?'#3a3050':'#f3c9b0',31,21+j,4,4);yeux(p,31,20+j,mal,c)},
- (p,c,mal)=>{const a=c%2?0:4;rond(p,mal?'#5c5478':'#bfe8ff',14,14-a/2,6,2+a/2|0);rond(p,mal?'#5c5478':'#bfe8ff',27,14-a/2,6,2+a/2|0);rond(p,mal?'#3b3355':'#5a4a80',20,17,5,5);rond(p,mal?'#6a5a78':'#ffe27a',20,26,5,5);p(mal?'#4a4262':'#fff8d0',18,24,4,4);yeux(p,21,16,mal,c)}, // luciole-lanterne
- (p,c,mal)=>{const b=mal?'#5d5480':'#f1ecff';rond(p,b,21,16,9,9);p(b,12,16,19,12);for(let i=0;i<4;i++)p(b,12+i*5,28,4,2+((i+c)%2)*2);p(mal?'#463d68':'#ffc4dc',14,20,3,2);yeux(p,24,16,mal,c)}, // petit fantôme
- (p,c,mal)=>{const b=mal?'#2c1f4a':'#b9a2f2',s=c%2;for(let i=0;i<5;i++)p(b,11+i*4,13-(i+s)%2*3,3,6);rond(p,b,21,24,11,9);p(b,11,31,21,4);if(!mal)p('#ffd0e6',14,26,3,2);yeux(p,25,22,mal,c)}]; // petit cauchemar
-function yeux(p,x,y,mal,c){if(mal){p('#ff4a5a',x-2,y,2,2);p('#ff4a5a',x+2,y,2,2)}else if(c>4){p('#2b101c',x-3,y,3,1);p('#2b101c',x+1,y,3,1)}else{p('#2b101c',x-2,y,2,2);p('#2b101c',x+2,y,2,2)}}
-PLANCHES.songes=[toile(1040,880,g=>{for(let l=0;l<8;l++)for(let c=0;c<8;c++)g.drawImage(dessin(43,36,p=>BETES_SONGES[l%4](p,c,l>3)),c*130,l*110+1,129,108)}),130,110,107,4];
+/* ---------- les créatures : vraie planche (outils/decoupe_songes.py) ; lignes 0 à 3 libérées, 4 à 7 corrompues ; case 7 : la pose spéciale ---------- */
+PLANCHES.songes=[image('songes_ennemis'),130,110,107,4];
 /* ---------- le grand cauchemar : de plus en plus doux ---------- */
 const CAUCHEMARS=[['#1d1236','#3a2560'],['#38296a','#5a4596'],['#7462ba','#9a88dc'],['#d8c4ff','#fff0fb']].map(([a,b],n)=>grandit(dessin(74,56,p=>{
   for(let i=0;i<9;i++){const x=9+i*7;rond(p,a,x,40+(i%2)*5,5,7-n)}rond(p,a,37,28,30-n*2,17);rond(p,b,33,23,20,9);

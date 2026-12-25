@@ -34,10 +34,10 @@ ATTAQUES.queue={duree:.3,portee:92,y:30,degats:1,son(){bip(420,240,.12,'triangle
 TIRS.lueur={cout:0,attente:.9,pose(p){revele(p.x,p.y-34)}};
 /* ---------- les créatures (pas encore dans la galerie ni au refuge) ---------- */
 Object.assign(ENNEMIS,{
- mouton:{pv:1,h:54,l:28,planche:'songes',ligne:0,rebond:-900,cas:e=>Math.floor(e.x/14)&3,bouge(e,dt){marche(e,42,dt)}}, // sauter dessus propulse très haut
- luciole:{pv:1,h:50,vol:140,planche:'songes',ligne:1,cas:e=>Math.floor(e.t*10)&3,bouge(e){e.x=e.x0+Math.sin(e.t*.8)*110;e.y=e.y0+Math.sin(e.t*1.9)*44;e.d=Math.cos(e.t*.8)>0?1:-1}},
- fantome:{pv:1,h:66,vol:70,planche:'songes',ligne:2,cas:e=>Math.floor(e.t*4)&3,bouge(e,dt){const vu=Math.abs(h.x-e.x)<250&&Math.abs(h.y-e.y)<220,bx=vu?h.x:e.x0+Math.sin(e.t*.6)*90,q=bx-e.x;if(Math.abs(q)>6){e.d=Math.sign(q);e.x+=e.d*Math.min(58*dt,Math.abs(q))}e.y=e.y0+Math.sin(e.t*2)*30}}, // glisse doucement vers le héros
- ombre:{pv:2,h:60,l:28,planche:'songes',ligne:3,cas:e=>Math.floor(e.t*7)&3,bouge(e,dt){const vu=Math.abs(h.y-e.y)<80&&Math.abs(h.x-e.x)<230;if(vu&&Math.abs(h.x-e.x)>24)e.d=Math.sign(h.x-e.x);marche(e,vu?105:50,dt)}}
+ mouton:{pv:1,h:54,l:28,planche:'songes',ligne:0,rebond:-900,special:t=>t<.3,cas:e=>Math.floor(e.x/14)&3,bouge(e,dt){marche(e,42,dt)}}, // sauter dessus l'aplatit et propulse très haut
+ luciole:{pv:1,h:50,vol:140,planche:'songes',ligne:1,special:t=>t%.8<.4,cas:e=>e.t%3>2.3?7:Math.floor(e.t*10)&3,bouge(e){e.x=e.x0+Math.sin(e.t*.8)*110;e.y=e.y0+Math.sin(e.t*1.9)*44;e.d=Math.cos(e.t*.8)>0?1:-1}},
+ fantome:{pv:1,h:66,vol:70,planche:'songes',ligne:2,special:t=>t<.5,cas:e=>Math.abs(h.x-e.x)<130&&Math.abs(h.y-e.y)<130&&h.d==Math.sign(e.x-h.x)?7:Math.floor(e.t*4)&3,bouge(e,dt){const vu=Math.abs(h.x-e.x)<250&&Math.abs(h.y-e.y)<220,bx=vu?h.x:e.x0+Math.sin(e.t*.6)*90,q=bx-e.x;if(Math.abs(q)>6){e.d=Math.sign(q);e.x+=e.d*Math.min(58*dt,Math.abs(q))}e.y=e.y0+Math.sin(e.t*2)*30}}, // glisse doucement vers le héros ; timide, il se cache les yeux quand on le regarde de près
+ ombre:{pv:2,h:60,l:28,planche:'songes',ligne:3,special:t=>t>1.5,cas:e=>Math.floor(e.t*7)&3,bouge(e,dt){const vu=Math.abs(h.y-e.y)<80&&Math.abs(h.x-e.x)<230;if(vu&&Math.abs(h.x-e.x)>24)e.d=Math.sign(h.x-e.x);marche(e,vu?105:50,dt)}}
 });
 /* ---------- le réveil du renard : on ne frappe rien, on rallume les étoiles autour de lui ---------- */
 RENCONTRES.renard={id:'songes',x:44,l:150,h:330,doux:true,mur:54.6,vue:560,tache:'rond',teintes:['#fff8d8','#ffd84a','#ffb6d8'],loin:62,
