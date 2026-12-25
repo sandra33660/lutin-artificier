@@ -15,7 +15,11 @@ const FICHES_CREATURES={
  ronce:{caractere:'Grincheuse dehors, fleur bleue dedans.',habitudes:'Se hérisse dès qu’on s’approche trop.',anecdote:'Libérée, elle fleurit d’un coup. Elle prétend que c’est le pollen.'},
  papillon:{caractere:'Paisible et un peu mystérieux.',habitudes:'Danse la nuit dans les rayons de lune.',anecdote:'Les croissants sur ses ailes changent avec la lune. Personne ne sait lequel des deux copie l’autre.'},
  champignon:{caractere:'Curieux, serviable, toujours partant.',habitudes:'Se promène à petits pas et prête son chapeau comme tremplin.',anecdote:'Il soulève son chapeau pour saluer. Il y range aussi son goûter.'},
- herisson:{caractere:'Timide, tendre, très rapide quand il faut.',habitudes:'Trottine, puis détale au moindre craquement.',anecdote:'Une framboise a poussé sur son dos. Il la garde pour une grande occasion.'}
+ herisson:{caractere:'Timide, tendre, très rapide quand il faut.',habitudes:'Trottine, puis détale au moindre craquement.',anecdote:'Une framboise a poussé sur son dos. Il la garde pour une grande occasion.'},
+ mouton:{caractere:'Moelleux, placide, toujours à moitié endormi.',habitudes:'Se laisse rebondir dessus sans se réveiller tout à fait.',anecdote:'Pour s’endormir, il compte les gens. Il n’est jamais arrivé à trois.'},
+ luciole:{caractere:'Attentionnée, discrète, un peu insomniaque.',habitudes:'Fait sa ronde chaque nuit et laisse toujours une lumière allumée.',anecdote:'Elle connaît tous les rêves par leur prénom. Elle ne répète rien.'},
+ fantome:{caractere:'Très timide, encore plus gentil.',habitudes:'Suit les visiteurs de loin et se cache les yeux dès qu’on se retourne.',anecdote:'Il a essayé de faire « bouh » une fois. Il s’est fait peur tout seul.'},
+ ombre:{caractere:'Il grogne, mais surtout parce qu’il a peur.',habitudes:'Libéré, il fait enfin la sieste. Avec une veilleuse, c’est non négociable.',anecdote:'On croyait qu’il donnait des cauchemars. En fait, il en faisait.'}
 };
 PAGES.fiche={titre:'',html(){const k=bete,f=FICHES_CREATURES[k],id=ORDRE.find(id=>creaturesDe(id).includes(k));this.titre=NOMS_CREATURES[k];
   return`<div class="fiche"><figure><canvas data-bete="${k}" data-forme="corrompue" width="130" height="110"></canvas><figcaption>Corrompue</figcaption></figure><figure><button id="coucou" aria-label="Dire bonjour"><canvas data-bete="${k}" width="130" height="110"></canvas></button><figcaption>Libérée : touche-la !</figcaption></figure></div>

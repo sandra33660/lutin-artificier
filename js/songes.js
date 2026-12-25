@@ -1,10 +1,10 @@
-/* PROTOTYPE du royaume des Songes. Il n'est pas dans ORDRE : la carte et l'aventure n'y mènent pas encore.
+/* Le royaume des Songes, le cinquième : tout ce qui lui est propre est ici.
    reves      plateformes de rêve [de, à, ligne] : n'importe quel héros les fait apparaître en rendant ses couleurs à l'endroit ; elles restent
    illusions  seule la lueur du renard les révèle, quelques secondes [genre, de, à, ligne haute, ligne basse]
      chemin   invisible ; porte les héros tant qu'il est révélé        mur   semble plein ; s'ouvre tant qu'il est révélé
      faux     semble être un sol, mais on passe toujours au travers
    etoiles    à rallumer autour du renard endormi pour le réveiller    cauchemar : [colonne, début, fin de la salle], veilleuses : lampes cachées qui l'apaisent */
-const DUREE_LUEUR=7,PORTEE_LUEUR=430;
+const PORTEE_LUEUR=430,dureeLueur=()=>amelioree('lueur')?12:7;
 NIVEAUX.songes={
  nom:'Le royaume des Songes',musique:'songes',theme:'songes',l:190,h:18,depart:3,fin:181,
  sol:[[0,16,12],[25,54,12],[61,64,12],[74,79,11],[89,93,10],[94,117,12],[130,189,12]],
@@ -32,7 +32,7 @@ const FICHE_RENARD={rumeur:'Quelqu’un dort sous la lune, plus loin que la for�
 AIR.bond=p=>{const d=Actions.tenue('droite')-Actions.tenue('gauche')||p.d;p.d=d;p.vx=d*650;p.vy=-430;bip(520,1040,.22,'sine',.09);colore(p.x,p.y-26,115);for(let i=0;i<10;i++)parts.push({x:p.x-d*i*4,y:p.y-rnd(6,46),vx:-d*rnd(30,130),vy:rnd(-30,30),t:.5,T:.5,c:i%2?'#ffe88a':'#ffc6e6',s:6,g:0,f:2});return true};
 ATTAQUES.queue={duree:.3,portee:92,y:30,degats:1,son(){bip(420,240,.12,'triangle',.07);bruit(.1,.04,4000)},couleur(p){colore(p.x+p.d*55,p.y-34,125)}};
 TIRS.lueur={cout:0,attente:.9,pose(p){revele(p.x,p.y-34)}};
-/* ---------- les créatures (pas encore dans la galerie ni au refuge) ---------- */
+/* ---------- les créatures (fiches dans fiches.js, vie au refuge dans refuge.js) ---------- */
 Object.assign(ENNEMIS,{
  mouton:{pv:1,h:54,l:28,planche:'songes',ligne:0,rebond:-900,special:t=>t<.3,cas:e=>Math.floor(e.x/14)&3,bouge(e,dt){marche(e,42,dt)}}, // sauter dessus l'aplatit et propulse très haut
  luciole:{pv:1,h:50,vol:140,planche:'songes',ligne:1,special:t=>t%.8<.4,cas:e=>e.t%3>2.3?7:Math.floor(e.t*10)&3,bouge(e){e.x=e.x0+Math.sin(e.t*.8)*110;e.y=e.y0+Math.sin(e.t*1.9)*44;e.d=Math.cos(e.t*.8)>0?1:-1}},
@@ -49,7 +49,8 @@ Object.assign(DIALOGUES,{
  'songes-arrivee':{id:'songes',x:4,dit:[['artificier','Où sommes-nous ? On dirait que tout le monde dort.'],['neige','Même les nuages ronflent.'],['ninja','Ne me réveillez pas, je crois que je vole.']]},
  'songes-nuages':{id:'songes',x:62,dit:[['renard','Les nuages gardent les rêves oubliés. Un peu de couleur, et ils reviennent.']]},
  'songes-labyrinthe':{id:'songes',x:95,dit:[['ninja','Je n’aime pas cet endroit. Les ombres me regardent.'],['renard','Ce sont des cauchemars. Ils mentent, mais ils ont surtout très peur.']]},
- 'songes-sol':{id:'songes',x:107,dit:[['renard','Attention : ici, même le sol peut mentir.']]}
+ 'songes-sol':{id:'songes',x:107,dit:[['renard','Attention : ici, même le sol peut mentir.']]},
+ 'songes-sortie':{id:'songes',x:175,dit:[['neige','Je me sens tout léger. C’est grave ?'],['renard','Non. C’est ce qu’on appelle une bonne nuit.'],['gardien','Rentrons. Au refuge, il y a de la place pour ceux qui ont eu peur.']]}
 });
 MORCEAUX.songes={tempo:76,doux:true,
  accords:['F3 A3 C4','C3 E3 G3','D3 F3 A3','A3 C4 E4','F3 A3 C4','G3 B3 D4','C3 E3 G3','C3 E3 G3','D3 F3 A3','A3 C4 E4','F3 A3 C4','C3 E3 G3','D3 F3 A3','G3 B3 D4','F3 A3 C4','F3 A3 C4'].map(a=>a.split(' ')),
@@ -70,8 +71,8 @@ const allumees=()=>veilleuses.filter(v=>v.ok).length;
 const limiteSonges=L=>cauchemar&&!cauchemar.paix?cauchemar.b-L:Infinity; // la brume barre la sortie tant qu'il n'est pas apaisé
 function paillettes(x,y,n,l=30){for(let i=0;i<n;i++)parts.push({x:x+rnd(-l,l),y:y+rnd(-16,16),vx:rnd(-50,50),vy:rnd(-110,-10),t:rnd(.5,1.1),T:1.1,c:['#fff8d8','#ffd84a','#ffc6e6','#c79cff'][i%4],s:6,g:40,f:1})}
 function revele(x,y){halos.push({x,y,t:0});[660,880,1320].forEach((f,i)=>bip(f,f*1.02,.4,'sine',.06,i*.07));
-  let n=0;for(const i of illusions){const dx=x-clamp(x,i.a*T,(i.b+1)*T),dy=y-clamp(y,i.c*T,(i.d+1)*T);if(Math.hypot(dx,dy)<PORTEE_LUEUR){if(i.t<=0)n++;i.t=DUREE_LUEUR;if(i.k!='faux')remplit(i,i.k=='mur'?0:2)}}
-  for(const v of veilleuses)if(!v.ok&&Math.hypot(v.x-x,v.y-y)<PORTEE_LUEUR)v.vue=DUREE_LUEUR;
+  let n=0;for(const i of illusions){const dx=x-clamp(x,i.a*T,(i.b+1)*T),dy=y-clamp(y,i.c*T,(i.d+1)*T);if(Math.hypot(dx,dy)<PORTEE_LUEUR){if(i.t<=0)n++;i.t=dureeLueur();if(i.k!='faux')remplit(i,i.k=='mur'?0:2)}}
+  for(const v of veilleuses)if(!v.ok&&Math.hypot(v.x-x,v.y-y)<PORTEE_LUEUR)v.vue=dureeLueur();
   if(n)bip(990,1980,.3,'triangle',.05,.2)}
 function discute(dit){const l=dit.filter(([q])=>EQUIPE.includes(q));if(l.length){parle={dit:l,i:0,t:0};voix()}}
 function pasSonges(dt){if(N.theme!='songes')return;

@@ -90,7 +90,7 @@ const etincelles=async()=>{const p=await ouvre();await p.evaluate(()=>lance(null
  const vue=async(n,x,y,c,q,fn)=>{await p.evaluate(([x,y,c,q,fn])=>{commence('village');annonceT=0;for(let i=0;i<9&&h.qui!=q;i++){h.change=0;changeHeros()}h.x=x*T;h.y=y*T;h.inv=0;h.vie=3;temps=1;cam.x=clamp(h.x+70-VW/2,0,W*T-VW);cam.y=clamp(h.y-VH*.62,-300,H*T-VH);for(const t of c)colore(t[0]*T,t[1]*T,t[2],'gerbe');if(fn)eval(fn)},[x,y,c,q,fn]);await p.waitForTimeout(700);if(shots)await p.screenshot({path:shots+'/e_'+n+'.png'})};
  await vue('depart',6,11,[],'artificier');await vue('milieu',58,11,[[58,8,520]],'artificier');await vue('ressort',84,10,[[86,5,1100]],'ninja');await vue('mobile',120,10,[[122,7,900]],'neige');await vue('lave',144.5,11,[[145,8,1100]],'artificier');await vue('fin',165,10,[[164,7,1100]],'ninja');await p.close()};
 const ecrans=async()=>{const p=await ouvre();if(shots)await p.screenshot({path:shots+'/x_titre.png'});dit('menu',await p.isVisible('#menu')&&await p.isHidden('#panneau')&&await p.isHidden('#pause'));
- await p.click('[data-page=carte]');dit('royaumes à débloquer',await p.evaluate(()=>[...document.querySelectorAll('[data-niveau]')].map(b=>b.disabled).join())=='false,true,true,true');await p.click('[data-niveau=village]');
+ await p.click('[data-page=carte]');dit('royaumes à débloquer',await p.evaluate(()=>[...document.querySelectorAll('[data-niveau]')].map(b=>b.disabled).join())=='false,true,true,true,true');await p.click('[data-niveau=village]');
  dit('départ depuis la carte',await p.evaluate(()=>etat=='jeu'&&N.id=='village'));await p.waitForTimeout(300);await p.keyboard.press('Escape');const x=await p.evaluate(()=>temps);await p.waitForTimeout(300);if(shots)await p.screenshot({path:shots+'/x_pause.png'});dit('pause',await p.evaluate(x=>etat=='pause'&&temps==x,x));await p.click('[data-page=heros]');await p.click('#retour');await p.click('#suite');dit('reprendre',await p.evaluate(()=>etat=='jeu'));
  // ancienne sauvegarde, sans bourse ni créatures
  await p.evaluate(()=>localStorage.setItem(CLE,'{"v":1,"son":true,"niveaux":{"village":{"fini":true,"meilleur":80,"restauration":88},"confiseries":{"fini":true,"meilleur":70,"restauration":40}}}'));await p.reload();await p.waitForTimeout(500);
@@ -146,7 +146,7 @@ const etape5=async()=>{const p=await ouvre();
   const a=essai();sauve.ameliorations.push('racines','feuillage');const b=essai();o.mieux=b.every((v,i)=>v>a[i]*1.25);o.mesures=[a,b].join(' | ');
   // 100 % : fêté une seule fois
   sauve.niveaux={village:{fini:true,restauration:100,meilleur:80,reste:{secrets:0,etincelles:0,creatures:0,couleurs:false}}};sauve.bourse=7;sauve.fetes=[];ouvre('carte');o.fete=sauve.bourse==107&&$('bourse').textContent=='107'&&!!document.querySelector('.fete .etoile');ouvre('carte');o.feteUneFois=sauve.bourse==107&&!document.querySelector('.fete')&&!!document.querySelector('.parfait .etoile');
-  o.fiches=Object.keys(ENNEMIS).filter(k=>ENNEMIS[k].planche!='songes').every(k=>NOMS_CREATURES[k]&&['caractere','habitudes','anecdote'].every(c=>FICHES_CREATURES[k]?.[c]));return o});
+  o.fiches=Object.keys(ENNEMIS).every(k=>NOMS_CREATURES[k]&&['caractere','habitudes','anecdote'].every(c=>FICHES_CREATURES[k]?.[c]));return o});
  dit('étape 5',r.graines=='true,true,true'&&Object.values(r).every(v=>v),JSON.stringify(r));await p.close();
  const {devices}=require('playwright');for(const[n,d]of[['o',null],['t',devices['iPhone 13']]]){const m=await ouvre(d);
   await m.evaluate(()=>{sauve.gardien=true;rejoint();sauve.creatures=Object.keys(ENNEMIS).slice(0,-1);sauve.niveaux={village:{fini:true,restauration:100,meilleur:80},confiseries:{fini:true,restauration:70,meilleur:60}}});
@@ -163,7 +163,7 @@ const rencontres=async()=>{const p=await ouvre({neuf:true});
   Object.assign(a,await p.evaluate(q=>{if(q=='ninja'){h.fus=3;tire()}else frappe();for(let i=0;i<40&&!scene;i++)pas(1/60);const o={scene:!!scene,garde:JSON.parse(localStorage.getItem(CLE)).heros.includes(q)};changeHeros();o.verrou=h.qui!=q;for(let i=0;i<165&&scene;i++)pas(1/60);return o},q));if(shots)await p.screenshot({path:shots+'/renc_'+n+'2.png'});
   a.ecran=await p.evaluate(()=>{for(let i=0;i<60*30&&!page;i++)pas(1/60);return page=='nouveau'&&etat=='pause'});await p.waitForTimeout(300);if(shots)await p.screenshot({path:shots+'/renc_'+n+'3.png'});await p.click('[data-suite]');a.joue=await p.evaluate(q=>h.qui==q&&etat=='jeu'&&!prison&&!scene&&!!lecon&&!page,q);await p.waitForTimeout(500);if(shots)await p.screenshot({path:shots+'/renc_'+n+'4.png'});return a};
  dit('partie neuve',await p.evaluate(()=>EQUIPE.join()=='artificier'&&document.body.classList.contains('seul'))&&await p.isHidden('#qui'));
- await p.click('[data-page=heros]');dit('silhouettes',await p.evaluate(()=>document.querySelectorAll('.mystere').length==3));await p.waitForTimeout(200);if(shots)await p.screenshot({path:shots+'/renc_menu.png'});await p.click('#retour');
+ await p.click('[data-page=heros]');dit('silhouettes',await p.evaluate(()=>document.querySelectorAll('.mystere').length==4));await p.waitForTimeout(200);if(shots)await p.screenshot({path:shots+'/renc_menu.png'});await p.click('#retour');
  const c=await joue('confiseries','ninja');dit('jusqu’au ninja',c.seul=='artificier'&&c.vu&&c.bloque&&!c.morts,JSON.stringify(c));const s=await suite('ninja','n');dit('ninja libéré',Object.values(s).every(v=>v),JSON.stringify(s));
  dit('leçons du ninja',await p.evaluate(()=>{const av=n=>{for(let i=0;i<n;i++)pas(1/60)};av(20);appui('s');av(12);K.s=0;appui('s');av(3);K.s=0;const a=lecon.faits.includes(0);av(60);tire();av(3);const b=lecon.faits.includes(1);h.x=52*T;K.d=1;appui('s');av(50);K.s=0;const c=lecon.faits.includes(2);h.y=14*T;h.x=52.2*T;h.vy=0;av(60);K.d=0;const d=lecon.faits.includes(3);av(200);return a&&b&&c&&d&&!lecon}));
  const v=await joue('cavernes','neige');dit('jusqu’au bonhomme de neige',v.seul=='artificier,ninja'&&v.vu&&v.bloque&&!v.morts,JSON.stringify(v));const w=await suite('neige','b');dit('bonhomme de neige libéré',Object.values(w).every(v=>v),JSON.stringify(w));
@@ -196,13 +196,13 @@ const vivant=async()=>{const p=await ouvre();
 const refuge=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o',null],['t',devices['iPhone 13']]]){const p=await ouvre(o);
  await p.click('[data-page=carte]');const ferme=await p.evaluate(()=>!$('ile'));await p.click('#retour');
  const r=await p.evaluate(()=>{const o={},av=(n,f)=>{for(let i=0;i<n;i++){f?.();pas(1/60)}};sauve.gardien=true;rejoint();sauve.dialogues=Object.keys(DIALOGUES);sauve.partie={id:'village',cp:52,score:4,pris:[],sauves:[],qui:'ninja',monde:null};const partie=JSON.stringify(sauve.partie);
-  sauve.creatures=['flamme','macaron','herisson'];ouvre('carte');document.querySelector('#ile').click();o.ouvert=N.id=='refuge'&&etat=='jeu'&&residents.length==3;o.arrivee=nouvelles.length==1&&sauve.refuge.length==3;o.lumiere=pourcent()==18;
+  sauve.creatures=['flamme','macaron','herisson'];ouvre('carte');document.querySelector('#ile').click();o.ouvert=N.id=='refuge'&&etat=='jeu'&&residents.length==3;o.arrivee=nouvelles.length==1&&sauve.refuge.length==3;o.lumiere=pourcent()==15;
   o.foyers=Object.keys(NOMS_CREATURES).every(k=>FOYERS[k])&&Object.values(FOYERS).every(f=>f.de<f.a&&f.a<W);
-  sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==16&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
+  sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==20&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
   const e=residents.find(r=>r.k=='crabe');h.x=e.x-40;const q=h.qui;frappe();o.salut=!!ami&&h.att==0;av(2);o.bouton=!$('connaitre').hidden;const k=ami.k;$('connaitre').click();o.fiche=page=='fiche'&&bete==k&&etat=='pause';$('retour').click();o.revient=N.id=='refuge'&&etat=='jeu'&&page==null&&$('ecran').hidden;
   h.x=30*T;for(const r of residents)r.x=140*T;tire();frappe();av(30);o.sansDanger=h.vie==vieMax()&&!tirs.length&&h.att==0;
   h.x=4*T;K.g=1;av(60);K.g=0;o.porte=page=='carte'&&etat=='pause';$('retour').click();av(5);o.porteRetour=etat=='jeu'&&h.x>5*T;
-  h.x=155*T;K.d=1;av(60);K.d=0;o.porte2=page=='carte';$('retour').click();
+  h.x=189*T;K.d=1;av(60);K.d=0;o.porte2=page=='carte';$('retour').click();
   ecranPause();o.pause=$('go').hidden;$('suite').click();o.partieGardee=JSON.stringify(sauve.partie)==partie;o.sansScore=!sauve.niveaux.refuge;
   const t=performance.now();for(let i=0;i<200;i++){h.x=(60+i*.2)*T;pas(1/60);rendu()}o.ms=+((performance.now()-t)/200).toFixed(1);o.vite=o.ms<30;
   lance(null,'village');o.quitte=!document.body.classList.contains('paisible')&&!N.paisible;return o});
@@ -275,7 +275,18 @@ const songesParcours=async()=>{const p=await songesPret();
    pas(1/60)}
   return{fini:!!finT,morts,x:+(h.x/T).toFixed(1),y:+(h.y/T).toFixed(1),s:Math.round(f/60),pc:bilan?.total,veil:allumees(),reves:reves.filter(r=>r.ok).length}});
  dit('songes : parcours',r.fini&&r.morts.length<4,JSON.stringify(r));await p.close()};
+// une partie d'avant les Songes : la carte s'ouvre, le refuge l'annonce, tout le monde trouve sa place
+const songesCarte=async()=>{const p=await ouvre();await p.evaluate(()=>localStorage.setItem(CLE,JSON.stringify({v:1,gardien:true,heros:['ninja','neige'],bourse:80,creatures:Object.keys(NOMS_CREATURES).slice(0,16),refuge:Object.keys(NOMS_CREATURES).slice(0,16),dialogues:Object.keys(DIALOGUES),niveaux:Object.fromEntries(['village','confiseries','cavernes','foret'].map(id=>[id,{fini:true,meilleur:20,restauration:70}]))})));await p.reload();await p.waitForTimeout(300);
+ const r=await p.evaluate(()=>{const o={},av=n=>{for(let i=0;i<n;i++)pas(1/60)};const prend=q=>{for(let i=0;i<9&&h.qui!=q;i++){h.change=0;changeHeros()}};o.equipe=EQUIPE.join()=='artificier,ninja,neige,gardien';
+  lance(null,'refuge');o.annonce=nouvelles.some(t=>t.includes('Un nouveau royaume'))&&residents.length==16&&!nouvelles.some(t=>t.includes('habitant'));
+  ouvre('heros');o.mystere=document.querySelectorAll('.mystere').length==1;ouvre('carte');o.ile=!!document.querySelector('.ile.songes.neuve')&&!document.querySelector('[data-niveau=songes]').disabled;document.querySelector('[data-niveau=songes]').click();o.part=N.id=='songes'&&etat=='jeu';
+  for(const e of[...ennemis])libere(e);o.rencontrees=sauve.creatures.length==20;rejoint('renard');
+  lance(null,'songes');prend('renard');revele(h.x,h.y);const a=dureeLueur();sauve.bourse=60;ouvre('heros');document.querySelector('[data-achat=lueur]').click();o.lueur=dureeLueur()>a&&sauve.bourse==0;fermePanneau();
+  for(const[id,t]of[['foret','Aller au refuge'],['songes','Aller au refuge'],['village','Niveau suivant']]){lance(null,id);bilan={total:80,couleurs:1,etincelles:1,creatures:1,secrets:0};sauve.niveaux[id]={fini:true,meilleur:1,restauration:80};ecranFin();o['suite_'+id]=$('suite').textContent==t}
+  lance(null,'refuge');o.nouveaux=nouvelles[0]=='4 nouveaux habitants !'&&nouvelles.every(t=>!t.includes('royaume'));for(const q of['artificier','renard']){prend(q);h.x=170*T;cam.x=h.x-VW/2;av(60);rendu()}o.maison=['mouton','luciole','fantome','ombre'].every(k=>trouve(k).x>158*T);
+  sauve.niveaux.songes.restauration=100;ouvre('carte');o.carte100=+document.querySelector('.ile.songes img:last-child').style.opacity==1&&!document.querySelector('.ile.neuve');return o});
+ dit('Songes reliés',Object.values(r).every(v=>v),JSON.stringify(r));await p.close()};
 // SEUL=foret,ecrans node outils/robot.js : seulement certains tests
-const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours},seul=process.env.SEUL?.split(',');
+const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours,songesCarte},seul=process.env.SEUL?.split(',');
 await Promise.all(Object.keys(tous).filter(k=>!seul||seul.includes(k)).map(k=>tous[k]()));if(!seul||seul.includes('vie'))await vie();// seul, pour mesurer la vitesse correctement
 await b.close();console.log(rate?rate+' problème(s)':'Tout est bon');process.exit(rate?1:0)})()

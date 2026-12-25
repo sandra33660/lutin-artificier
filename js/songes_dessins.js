@@ -1,4 +1,4 @@
-/* PROTOTYPE du royaume des Songes. Les images viennent de vraies planches ; étoiles et veilleuses sont dessinées par le code. */
+/* Le royaume des Songes. Les images viennent de vraies planches ; étoiles et veilleuses sont dessinées par le code. */
 const toile=(l,hh,fn)=>{const c=document.createElement('canvas');c.width=l;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g);c.complete=true;return c}; // "complete" : utilisable partout où l'on attend une image
 /* ---------- le renard : vraie planche (outils/decoupe_renard.py) ; cases 0 à 27 jouables, 32 à 39 le réveil ---------- */
 const RENARD=image('renard');
