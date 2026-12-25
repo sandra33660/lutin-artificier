@@ -27,11 +27,13 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/moteur.js` | règles et déplacement communs |
 | `js/actions.js` | actions du joueur, indépendantes de l'appareil |
 | `js/clavier.js`, `js/tactile.js` | traduisent touches et boutons en actions |
-| `js/effets.js`, `js/rendu.js` | particules, retour des couleurs, affichage |
+| `js/restauration.js` | couleurs rendues au monde, pourcentage, secrets |
+| `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
+| `js/effets.js`, `js/rendu.js` | particules, affichage |
 | `js/sauvegarde.js` | sauvegarde locale |
 | `js/dessins.js`, `js/son.js` | images provisoires et bruitages |
 | `js/main.js` | écrans et boucle du jeu |
-| `outils/decoupe.py` | fabrique les images à partir des planches |
+| `outils/decoupe_*.py` | fabriquent les images à partir des planches |
 | `outils/robot.js` | tests : parcours complet avec chaque héros, règles, sauvegarde |
 
 Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut du fichier correspondant.
@@ -39,7 +41,8 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 ## À faire
 
 - [x] Base modulaire, changement de héros, sauvegarde, course en boucle
-- [ ] Vraie planche du biscuit ninja et niveau 2
+- [x] Restauration en pourcentage, créatures libérées, musique évolutive, vraie planche du ninja
+- [ ] Niveau 2 : le royaume des confiseries
 - [ ] Bonhomme de neige, niveau 3, combinaison glace + explosion
 - [ ] Boss sapin, secrets, améliorations, galerie
 - [ ] Version itch.io, puis Android

@@ -7,9 +7,9 @@ const HEROS={
  artificier:{nom:'Artificier',l:19,h:82,vitesse:310,saut:790,air:'sautFusee',attaque:'baton',tir:'fusee',
   image:planche('images/lutin.png'),c:184,hc:124,pied:120,foulee:{marche:62,course:112},
   anims:{idle:[0,1,2,3,4],marche:[5,6,7,8,9],course:[10,11,12,13,14],monte:[15],haut:[16],apex:[17],chute:[18],pose:[19],att:[20,21,22,22],tir:[24,23],mal:[25,26],ko:[27,28]}},
- ninja:{nom:'Biscuit ninja',provisoire:true,l:15,h:42,vitesse:350,saut:740,air:'doubleSaut',mur:true,attaque:'coup',tir:'shuriken',
-  cases:NINJA,foulee:{marche:40,course:62},
-  anims:{idle:[0,0,0,1],marche:[2,0,3,0],course:[2,0,3,0],monte:[4],haut:[4],apex:[4],chute:[5],pose:[1],att:[6,6,7],tir:[7,6],mal:[5],ko:[8],mur:[9]}}
+ ninja:{nom:'Biscuit ninja',l:15,h:42,vitesse:350,saut:740,air:'doubleSaut',mur:true,attaque:'coup',tir:'shuriken',
+  image:planche('images/ninja.png'),c:100,hc:75,pied:72,foulee:{marche:56,course:104},
+  anims:{idle:[0,0,0,0,0,0,1,1,1,2],marche:[5,9,7,9],course:[4,5,9,7,8],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[24,25],ko:[26,27],mur:[22,23]}}
 };
 const EQUIPE=['artificier','ninja'];
 function choisitImage(p){ // quelle case montrer maintenant
@@ -19,12 +19,11 @@ function choisitImage(p){ // quelle case montrer maintenant
   if(finT)return boucle(A.tir,temps*3);
   if(p.att>0){const k=1-p.att/ATTAQUES[p.def.attaque].duree;return A.att[Math.min(A.att.length-1,Math.floor(k*A.att.length))]}
   if(p.pose>0)return A.tir[0];
-  if(p.accroche&&A.mur)return A.mur[0];
+  if(p.accroche&&A.mur)return boucle(A.mur,Math.abs(p.y)/30);
   if(!p.sol)return(p.vy<-420?A.monte:p.vy<-120?A.haut:p.vy<160?A.apex:A.chute)[0];
   if(p.land>0&&v<60)return A.pose[0];
   if(v>200)return boucle(A.course,p.phase/p.def.foulee.course*A.course.length);
   if(v>20)return boucle(A.marche,p.phase/p.def.foulee.marche*A.marche.length);
   return boucle(A.idle,temps*5)}
 function dessineHeros(g,def,i){ // pieds en (0,0), tourné vers la droite
-  if(def.cases){const c=def.cases[i];g.drawImage(c,-c.width*1.5,-c.height*3+3,c.width*3,c.height*3)}
-  else if(def.image.complete)g.drawImage(def.image,(i%8)*def.c,(i>>3)*def.hc,def.c,def.hc,-def.c/2,-def.pied,def.c,def.hc)}
+  if(def.image.complete)g.drawImage(def.image,(i%8)*def.c,(i>>3)*def.hc,def.c,def.hc,-def.c/2,-def.pied,def.c,def.hc)}
