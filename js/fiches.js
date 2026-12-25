@@ -1,0 +1,23 @@
+/* Les fiches des créatures, ouvertes depuis la galerie. Pour en ajouter une : la même clé que dans ENNEMIS. */
+const FICHES_CREATURES={
+ flamme:{caractere:'Vive, chaleureuse, incapable de tenir en place.',habitudes:'Sautille de lanterne en lanterne pour dire bonsoir.',anecdote:'Elle a peur du noir. C’est elle qui l’éclaire, mais ne le lui dis pas.'},
+ scarabee:{caractere:'Ponctuel, sérieux, un peu bougon.',habitudes:'Se remonte tout seul chaque matin, puis roule en boule dans les descentes.',anecdote:'Sa clé n’ouvre aucune porte. Il les essaie toutes quand même.'},
+ fusee:{caractere:'Rêveuse et tête en l’air.',habitudes:'Fait des boucles au-dessus des toits.',anecdote:'Elle envoie des cartes postales de la Lune. Elle n’y est jamais allée.'},
+ automate:{caractere:'Poli, appliqué, très à cheval sur les règles.',habitudes:'S’accroupit, compte jusqu’à trois, puis bondit.',anecdote:'Il dit bonjour à tous les réverbères. Certains lui répondent.'},
+ bombe:{caractere:'Émotive : elle éclate pour un rien.',habitudes:'Allume sa mèche dès qu’on s’approche, par timidité.',anecdote:'Libérée, elle n’explose plus qu’en bouquets de fleurs.'},
+ lave:{caractere:'Calme, généreux, le cœur vraiment brûlant.',habitudes:'Marche lentement pour ne pas roussir la pelouse.',anecdote:'En hiver, tout le quartier vient se chauffer les mains contre lui.'},
+ bonbon:{caractere:'Farceur, malin, collant.',habitudes:'Cache tout ce qui brille dans ses cachettes.',anecdote:'Il a déjà volé son propre emballage. Il le cherche encore.'},
+ macaron:{caractere:'Joyeux, gourmand, curieux.',habitudes:'Virevolte autour des visiteurs dans les jardins sucrés.',anecdote:'Il rêve de voler plus haut que les oiseaux, mais il se fatigue vite.'},
+ guimauve:{caractere:'Douce, moelleuse, très câline.',habitudes:'Organise des concours de rebond. Elle gagne toujours.',anecdote:'Quand elle s’assoit quelque part, elle garde la forme toute la journée.'},
+ chauve:{caractere:'Discrète et élégante.',habitudes:'Se repère grâce aux reflets, au fond des grottes les plus lumineuses.',anecdote:'Elle dort la tête en bas pour admirer son reflet dans le lac.'},
+ crabe:{caractere:'Pressé, puis plus du tout, puis pressé de nouveau.',habitudes:'Collectionne les glaçons aux formes bizarres.',anecdote:'Sa plus belle pièce a fondu un mardi. On évite d’en parler.'},
+ golem:{caractere:'Impressionnant, mais doux comme la neige.',habitudes:'Protège les petites créatures du froid.',anecdote:'Il essaie de chuchoter. Ça déclenche quand même des avalanches.'},
+ ronce:{caractere:'Grincheuse dehors, fleur bleue dedans.',habitudes:'Se hérisse dès qu’on s’approche trop.',anecdote:'Libérée, elle fleurit d’un coup. Elle prétend que c’est le pollen.'},
+ papillon:{caractere:'Paisible et un peu mystérieux.',habitudes:'Danse la nuit dans les rayons de lune.',anecdote:'Les croissants sur ses ailes changent avec la lune. Personne ne sait lequel des deux copie l’autre.'},
+ champignon:{caractere:'Curieux, serviable, toujours partant.',habitudes:'Se promène à petits pas et prête son chapeau comme tremplin.',anecdote:'Il soulève son chapeau pour saluer. Il y range aussi son goûter.'},
+ herisson:{caractere:'Timide, tendre, très rapide quand il faut.',habitudes:'Trottine, puis détale au moindre craquement.',anecdote:'Une framboise a poussé sur son dos. Il la garde pour une grande occasion.'}
+};
+PAGES.fiche={titre:'',html(){const k=bete,f=FICHES_CREATURES[k],id=ORDRE.find(id=>creaturesDe(id).includes(k));this.titre=NOMS_CREATURES[k];
+  return`<div class="fiche"><figure><canvas data-bete="${k}" data-forme="corrompue" width="130" height="110"></canvas><figcaption>Corrompue</figcaption></figure><figure><button id="coucou" aria-label="Dire bonjour"><canvas data-bete="${k}" width="130" height="110"></canvas></button><figcaption>Libérée : touche-la !</figcaption></figure></div>
+   <dl class="traits"><dt>Vient de</dt><dd>${NIVEAUX[id].nom}</dd><dt>Caractère</dt><dd>${f.caractere}</dd><dt>Habitudes</dt><dd>${f.habitudes}</dd><dt>On raconte que…</dt><dd>${f.anecdote}</dd></dl>`},
+ apres(){$('coucou').onclick=e=>{const c=e.currentTarget;c.classList.remove('saute');void c.offsetWidth;c.classList.add('saute');[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}}};

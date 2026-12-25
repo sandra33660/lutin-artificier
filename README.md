@@ -29,6 +29,8 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/clavier.js`, `js/tactile.js` | traduisent touches et boutons en actions |
 | `js/restauration.js` | couleurs rendues au monde, pourcentage, secrets |
 | `js/glace.js` | eau, cascades et créatures gelées, stalactites |
+| `js/dialogues.js` | petites conversations entre héros |
+| `js/fiches.js` | textes des fiches de créatures |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
@@ -53,6 +55,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Carte du monde, héros et améliorations, galerie, pause
 - [x] La forêt enchantée, son gardien corrompu, qui devient le quatrième héros
 - [x] Vrais décors de la forêt, champignon marcheur et hérisson feuillu
+- [x] Étape 5 : améliorations du Gardien, graines endormies, fête à 100 %, fiches des créatures, dialogues entre héros
 - [ ] Version itch.io, puis Android
 
 ## Droits

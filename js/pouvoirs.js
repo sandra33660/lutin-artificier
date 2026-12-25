@@ -21,10 +21,10 @@ function explose(x,y){boum(x,y,120);for(const e of ennemis)if(!e.mort&&Math.hypo
 function eclat(x,y,a,l){for(let i=-6;i<=6;i++)parts.push({x:x+Math.cos(a)*l*i/6,y:y+Math.sin(a)*l*i/6,vx:0,vy:0,t:.22-Math.abs(i)*.015,T:.22,c:i%2?'#fff':'#9ff0dc',s:9-Math.abs(i),g:0,f:0})}
 const TIRS={
  racines:{cout:0,attente:.9,pose(p){ // un pont de racines devant soi : au-dessus d'un trou il est à plat, sinon c'est une marche
-   const x=p.x+p.d*118,c=Math.floor(x/T),l=Math.floor((p.y+6)/T);let vide=true;for(let y=l;y<=l+1;y++)if(at(c,y)&&at(c,y)<EAU)vide=false;
-   const y=vide?p.y:p.y-74;if(solide(x,y-8)||solide(x,y-40)){bip(140,90,.12);return}
-   mobiles=mobiles.filter(m=>!m.pont);mobiles.push({x:x-88,x0:x-88,y,w:176,c:0,dx:0,pont:6,d:p.d});
-   bruit(.3,.12,700);bip(120,300,.3,'triangle',.09);for(let i=0;i<5;i++)pouf(x-70+i*35,y+70,3,'#a98a5c');colore(x,y,150);petales.push({x,y:y-26,t:0})}},
+   if(eveilleGraine(p))return;const long=amelioree('racines'),w=long?264:176,x=p.x+p.d*(30+w/2),c=Math.floor((p.x+p.d*118)/T),l=Math.floor((p.y+6)/T);let vide=true;for(let y=l;y<=l+1;y++)if(at(c,y)&&at(c,y)<EAU)vide=false;
+   const y=vide?p.y:p.y-74;if(solide(p.x+p.d*118,y-8)||solide(p.x+p.d*118,y-40)){bip(140,90,.12);return}
+   mobiles=mobiles.filter(m=>!m.pont);mobiles.push({x:x-w/2,x0:x-w/2,y,w,c:0,dx:0,pont:long?10:6,age:0,d:p.d});
+   bruit(.3,.12,700);bip(120,300,.3,'triangle',.09);for(let i=0;i<5;i++)pouf(x+(i-2)*w/5,y+70,3,'#a98a5c');colore(x,y,long?200:150);petales.push({x,y:y-26,t:0})}},
  souffle:{cout:0,attente:.5,vitesse:470,duree:.62,y:46,x:40,objet:t=>t.t>.45?'souffle1':t.t>.28?'souffle2':'souffle3',son(){bruit(.45,.09,2200);bip(900,1500,.3,'sine',.04)},
   trainee(t){const x=Math.floor(t.x/T),y=Math.floor(t.y/T);for(let j=y;j<=y+3;j++){const c=at(x,j);if(c==EAU||c==GELEE_EAU){geleEau(x,j);break}if(c&&c!=2)break}
    if(Math.random()<.5)parts.push({x:t.x-t.d*30,y:t.y+rnd(-16,16),vx:t.vx*.3,vy:rnd(-20,40),t:.4,T:.4,c:Math.random()>.5?'#fff':'#8fdcff',s:6,g:0,f:2})},

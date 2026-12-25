@@ -2,6 +2,7 @@
    sol : [de, à, ligne du dessus]     plat : plateformes traversables [de, à, ligne]
    creux : trous dans le sol [de, à, ligne haute, ligne basse]     fissures : [colonne, ligne]
    secrets : zones à découvrir [de, à, ligne haute, ligne basse]
+     avec 'graine' en 5e : graine endormie, que seules les racines du Gardien réveillent
    gelees : gelée qui fait rebondir [de, à, ligne]     decor : [objet, colonne]     theme : habillage (rendu.js)
    plafond : roche au-dessus [de, à, dernière ligne]     glissant : sols de glace [de, à]     (voir aussi glace.js)
    eau : bassins [de, à, surface, fond]     cascades : [colonne, de, à]     stalactites : [colonne, ligne du dessus]
@@ -19,9 +20,9 @@ const NIVEAUX={
   caisses:[[8,10],[34,10],[57,7],[78,9],[93,9],[110,6],[131,10],[153,9]],
   drapeaux:[52,105,130],
   etincelles:[[5,10],[6,10],[7,10],[23.5,7],[24.5,7],[40,8],[41,8],[42,8],[41,10],[42,10],[43,10],[44,10],[47.5,7],[48.5,7],[76,9],[77,9],[98,9],[99,9],[100,9],[101,9],[97,5],[99,5],[101,5],[103,5],[122,7],[124,7],[126,7],[145,10],[146,10],[158,9],[159,9],[160,9]],
-  secrets:[[39,44,10,10],[97,101,8,9],[87,90,1,2]],
+  secrets:[[39,44,10,10],[97,101,8,9],[87,90,1,2],[88,88,9,9,'graine']],
   decor:[['lampe',1],['panneau',4.5],['tonneau',9],['fusees',10.4],['lampe',18],['engrenage',21],['banniere',27],['fourneau',29.5],['lampe',34.5],['torche',45.6],['corde',51.5],['chaudiere',54],['lampe',59],['engrenage',61.5],['wagon',63.5],['banniere',76],['torche',79],['fourneau',82],['lampe',90.5],['torche',97],['torche',102],['engrenage',106],['lampe',109],['tonneau',112],['tonneau',113.4],['manche',118],['panneau',130.5],['chaudiere',134],['lampe',137],['fourneau',142],['engrenage',145],['banniere',149],['corde',152],['lampe',155],['fusees',158.5],['engrenage',161],['torche',164],['lampe',171.5],['fourneau',174]],
-  mots:[[37.6,7.2,'Un petit trou... pour un petit héros ?'],[92.5,7.6,'Ce mur est fissuré.'],[82,5,'Ce ressort va très haut...']]
+  mots:[[37.6,7.2,'Un petit trou... pour un petit héros ?'],[92.5,7.6,'Ce mur est fissuré.'],[82,5,'Ce ressort va très haut...'],[89,8.3,'Zzz...']]
  },
  confiseries:{
   nom:'Le royaume des confiseries',musique:'confiseries',theme:'confiseries',l:196,h:22,depart:3,fin:186,
@@ -35,9 +36,9 @@ const NIVEAUX={
   caisses:[[7,16],[31,8],[69,13],[81,13],[95,13],[125,11],[141,1],[168,11],[176,11]],
   drapeaux:[41,94,126,140],
   etincelles:[[5,16],[6,16],[21,13],[22,13],[21.5,11],[37.5,10],[38.5,10],[55,13],[57,13],[59,13],[61,13],[63,13],[65,13],[57,2],[59,2],[61,2],[63,2],[86,13],[88,13],[90,13],[92,13],[87,4],[90,4],[106,12],[110.5,10],[115.5,9],[121,9],[122,9],[136,9],[136,7],[136,5],[136,3],[145,11],[146,11],[147,11],[148,11],[172,9],[173,9]],
-  secrets:[[54,65,1,2],[86,92,12,13],[144,149,11,11]],
+  secrets:[[54,65,1,2],[86,92,12,13],[144,149,11,11],[155,155,11,11,'graine']],
   decor:[['sucette',1],['maison',8],['barriere',14.5],['sucette',28],['maison',44],['sucette',51],['barriere',70],['sucette',76],['sapin',82],['sucette',96],['barriere',99.5],['maison',130],['sucette',127],['sucette',142],['barriere',146],['maison',158],['sucette',164],['sucette',178],['maison',183]],
-  mots:[[21.5,9.4,'Garde Sauter appuyé sur la gelée !'],[48.5,9.2,'Trop petit pour un lutin...'],[81,8,'Encore un mur fissuré.'],[131.5,6.4,'Un ninja, ça grimpe aux murs.']]
+  mots:[[21.5,9.4,'Garde Sauter appuyé sur la gelée !'],[48.5,9.2,'Trop petit pour un lutin...'],[81,8,'Encore un mur fissuré.'],[131.5,6.4,'Un ninja, ça grimpe aux murs.'],[156,10.3,'Zzz...']]
  },
  cavernes:{
   nom:'Les cavernes de cristal',musique:'cavernes',theme:'cavernes',l:200,h:20,depart:3,fin:189,
@@ -54,9 +55,9 @@ const NIVEAUX={
   caisses:[[8,14],[34,14],[42,14],[51,12],[75,11],[107,11],[133,11],[151,9],[161,9],[179,11]],
   drapeaux:[33,75,104,151,178],
   etincelles:[[5,14],[6,14],[7,14],[24.5,12],[26.5,12],[28.5,12],[46,14],[47,14],[60,11],[60,9],[63,6],[65,6],[69,6],[87,10],[90,10],[93,10],[96,10],[99,10],[120,11],[123,9],[124,9],[125,9],[128,11],[121,4],[125,4],[129,4],[133,11],[137,11],[144,11],[147,9],[148,9],[166,9],[168,9],[169,9],[170,9],[171,9],[166,4],[170,4],[174,4]],
-  secrets:[[122,126,9,11],[165,172,8,9],[120,129,3,4]],
+  secrets:[[122,126,9,11],[165,172,8,9],[120,129,3,4],[156,156,9,9,'graine']],
   decor:[['cristalBleu',1],['arche',9],['champignon',16],['lanterne',21],['cristalViolet',32],['champignon',40],['lanterne',47],['cristalBleu',50],['champignon',59],['cristalViolet',64],['cristalBleu',71],['lanterne',83],['champignon',74],['lanterne',103],['cristalViolet',108],['champignon',116],['cristalBleu',121],['champignon',127],['cristalBleu',132],['cristalViolet',145],['champignon',153],['lanterne',162],['cristalBleu',168],['cristalViolet',175],['arche',184],['champignon',193],['cristalBleu',196]],
-  mots:[[20,10,'Le souffle du bonhomme de neige gèle l\u2019eau.'],[41,8.6,'Gèle la cascade, puis fais-la éclater !'],[57.5,6.2,'Une créature gelée fait une bonne marche.'],[83,8,'La glace finit par fondre...'],[160,6.4,'Et derrière cette cascade ?']]
+  mots:[[20,10,'Le souffle du bonhomme de neige gèle l\u2019eau.'],[41,8.6,'Gèle la cascade, puis fais-la éclater !'],[57.5,6.2,'Une créature gelée fait une bonne marche.'],[83,8,'La glace finit par fondre...'],[160,6.4,'Et derrière cette cascade ?'],[157,8.3,'Zzz...']]
  },
  foret:{ // boss : [colonne du gardien, première et dernière colonne de la clairière]
   nom:'La forêt enchantée',musique:'foret',theme:'foret',l:78,h:14,depart:3,fin:68,boss:[55,41,60],
