@@ -5,12 +5,12 @@ function compteurs(){const pc=finT&&bilan?bilan.total:pourcent(),k=[h.vie,h.fus,
   $('vie').innerHTML=Array.from({length:vieMax()},(_,i)=>i+1).map(i=>coeur(h.vie>=i)).join('');$('nf').textContent=h.fus;$('ne').textContent=score;$('qui').textContent=h.def.nom;$('pc').textContent=pc;$('jauge').style.width=pc+'%'}
 function boutonSon(){$('ondes').style.display=son?'':'none';$('son').setAttribute('aria-pressed',son);$('zik').classList.toggle('coupe',!Musique.active);$('zik').setAttribute('aria-pressed',Musique.active)}
 function lance(reprise,id='village'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}
-  commence(reprise?reprise.id:id,reprise);etat='jeu';fermePanneau();$('pause').hidden=false;if(!reprise)annonce(N.nom);Musique.depuisLeDebut();$('ecran').hidden=true;document.activeElement?.blur()}
+  commence(reprise?reprise.id:id,reprise);etat='jeu';fermePanneau();$('pause').hidden=false;if(!reprise&&!N.ecole)annonce(N.nom,ORDRE.includes(N.id)&&!sauve.niveaux[N.id]?.fini?['Rends les couleurs, libère les créatures','et rejoins le grand mortier, tout à droite']:[]);Musique.depuisLeDebut();$('ecran').hidden=true;document.activeElement?.blur()}
 const texteTitre=$('txt').textContent;
 function menu(titre,txt,aide){$('titre').textContent=titre;$('txt').textContent=txt;$('bilan').hidden=$('record').hidden=true;document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=!aide);$('ecran').hidden=false;$('pause').hidden=true}
-function ecranTitre(){etat='titre';suivant=null;menu('Le lutin artificier',texteTitre,true);$('suite').hidden=!repriseValide(sauve.partie);$('suite').textContent='Continuer';$('go').hidden=true}
-function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici.':N.nom+' : '+pourcent()+' % restauré. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
-function ecranFin(){const b=bilan,rec=sauve.niveaux[N.id].restauration;
+function ecranTitre(){etat='titre';suivant=null;menu('Le lutin artificier',texteTitre,false);$('suite').hidden=false;$('suite').textContent=repriseValide(sauve.partie)?'Continuer l’aventure':'Jouer';$('go').hidden=true}
+function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici.':N.ecole?'Prends ton temps : ici, tu ne risques rien.':N.nom+' : '+pourcent()+' % restauré. Libère les créatures, ramasse les étincelles et va jusqu’au grand mortier, tout à droite. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
+function ecranFin(){if(N.ecole){finEcole();return}const b=bilan,rec=sauve.niveaux[N.id].restauration;
   $('titre').textContent=b.total>=100?'Monde restauré\u00a0!':'Bouquet final\u00a0!';
   $('txt').textContent=`${N.nom} : ${b.total} % restauré.`+(b.total>=100?sauve.fetes.includes(N.id)?' Il ne manque plus rien.':' Une surprise t\u2019attend sur la carte !':' Tu peux revenir chercher le reste.');
   $('bilan').innerHTML=[['Couleurs',b.couleurs],['Étincelles',b.etincelles],['Créatures',b.creatures],['Secrets',b.secrets]].map(([n,v])=>`<dt>${n}</dt><dd><i><b style="width:${v*100}%"></b></i></dd><dd>${Math.floor(v*100+1e-6)} %</dd>`).join('');
@@ -18,15 +18,15 @@ function ecranFin(){const b=bilan,rec=sauve.niveaux[N.id].restauration;
   document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=true);$('pause').hidden=true;suivant=N.id!='foret'&&ORDRE.includes(N.id)&&ORDRE[ORDRE.indexOf(N.id)+1]||(sauve.gardien?'refuge':null);$('suite').hidden=!suivant;$('suite').textContent=suivant=='refuge'?'Aller au refuge':'Niveau suivant';$('go').textContent='Rejouer';$('go').hidden=false;$('ecran').hidden=false}
 let suivant=null;
 $('go').onclick=()=>lance(null,N.id);
-$('menu').onclick=e=>{const p=e.target.closest('button')?.dataset.page;if(p)ouvre(p,etat=='pause'?ecranPause:etat=='fin'?()=>{$('ecran').hidden=false}:ecranTitre)};
+$('menu').onclick=e=>{if(e.target.closest('[data-ecole]')){lance(null,'ecole');return}const p=e.target.closest('button')?.dataset.page;if(p)ouvre(p,etat=='pause'?ecranPause:etat=='fin'?()=>{$('ecran').hidden=false}:ecranTitre)};
 $('pause').onclick=e=>{e.currentTarget.blur();if(etat=='jeu'&&!finT)ecranPause()};
 addEventListener('keydown',e=>{if(e.code=='Escape'&&!e.repeat){if(page)$('retour').click();else if(etat=='pause')$('suite').click();else $('pause').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&etat=='jeu'&&!finT)ecranPause()});
-$('suite').onclick=()=>etat=='pause'?(etat='jeu',$('ecran').hidden=true,$('pause').hidden=false,document.activeElement?.blur()):suivant?lance(null,suivant):lance(repriseValide(sauve.partie)?sauve.partie:null);
+$('suite').onclick=()=>etat=='pause'?(etat='jeu',$('ecran').hidden=true,$('pause').hidden=false,document.activeElement?.blur()):suivant?lance(null,suivant):repriseValide(sauve.partie)?lance(sauve.partie):commenceAventure();
 $('son').onclick=e=>{son=!son;sauve.son=son;enregistre();boutonSon();e.currentTarget.blur()};
 $('zik').onclick=e=>{Musique.active=sauve.musique=!Musique.active;enregistre();boutonSon();e.currentTarget.blur()};
 $('qui').onclick=e=>{if(etat=='jeu')changeHeros();e.currentTarget.blur()};
 son=sauve.son;Musique.active=sauve.musique!==false;boutonSon();commence('village');ecranTitre();
 let der=0,acc=0;
-function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause')pas(1/60);acc-=1/60}if(page)animePanneau();else rendu();compteurs()}
+function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause')pas(1/60);acc-=1/60}if(page)animePanneau();else rendu();compteurs();animeEcole()}
 requestAnimationFrame(boucle);
