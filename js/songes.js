@@ -109,12 +109,13 @@ const estReve=(x,y)=>reves.some(r=>r.r==y&&x>=r.a&&x<=r.b)||illusions.some(i=>i.
 const poseReve=(a,b,y)=>{for(let x=a;x<=b;x++)X.drawImage(BLOCS_SONGES,(x==a?0:x==b?2:1)*48,144,48,30,x*T,y,T,30)};
 function trampoline(x,y,q){if(at(x-1,y)==4)return;let n=1;while(at(x+n,y)==4)n++;X.drawImage(BLOCS_SONGES,144,144,144,48,x*T-9-q,y*T-3+q,n*T+18+q*2,T+3-q)} // un seul nuage, quelle que soit la largeur
 const voisin=(a,b,m)=>{const x=(cam.x+VW/2)/T;return clamp(Math.min((x-a)/m,(b-x)/m),0,1)}; // 1 au milieu du secteur, 0 en dehors
-function fondSonges(){const cy=cam.y-(H*T-VH);X.fillStyle='#173562';X.fillRect(0,0,VW,VH);couche(CIEL_SONGES,.05,0,VH*1.02/363);
+function fondSonges(){const cy=cam.y-(H*T-VH);X.fillStyle='#bb7088';X.fillRect(0,0,VW,VH);couche(CIEL_SONGES,.05,0,VH*.8/362);
   const lx=VW/2+(41*T-cam.x-VW/2)*.3;if(lx>-200&&lx<VW+200)X.drawImage(ARBRE_LUNE,620,0,368,368,Math.round(lx-184),Math.round(5.4*T-cam.y*.9-204),368,368);
-  const b=VH*.86-cy*.2;const sous=(im,v,y,k,c)=>{if(!X.globalAlpha)return;couche(im,v,y,k);X.fillStyle=c;X.fillRect(0,Math.round(y+im.height*k)-2,VW,VH)};X.globalAlpha=voisin(-60,64,8);sous(BOIS_SONGES,.3,b-360*1.3,1.3,'#5a3440');X.globalAlpha=1-voisin(-60,60,8);sous(NUAGES_SONGES,.35,b-240*1.5+60,1.5,'#bf7f9e');X.globalAlpha=1;
+  const c=cauchemar;if(c?.paix){X.globalAlpha=clamp((c.paix-1)/3,0,1);X.drawImage(CROISSANT,Math.round(VW/2+(c.x-cam.x-VW/2)*.3-300),Math.round(VH*.07-cam.y*.1),230,230);X.globalAlpha=1}
+  const b=VH*.86-cy*.2;const sous=(im,v,y,k,c)=>{if(!X.globalAlpha)return;couche(im,v,y,k);X.fillStyle=c;X.fillRect(0,Math.round(y+im.height*k)-2,VW,VH)};X.globalAlpha=voisin(-60,64,8);sous(BOIS_SONGES,.3,b-150-192*1.5,1.5,'#6b4540');X.globalAlpha=1-voisin(-60,60,8);sous(NUAGES_SONGES,.35,b-156*1.9-14,1.9,'#80618c');X.globalAlpha=1;
   const n=voisin(92,143,5);if(n){X.globalAlpha=n*.78;X.fillStyle='#150c2e';X.fillRect(0,0,VW,VH);X.globalAlpha=1}}
 const aLEcran=(x,m)=>x>cam.x-m&&x<cam.x+VW+m;
-function arbreSonges(){if(aLEcran(45*T,420))X.drawImage(ARBRE_LUNE,0,0,616,496,44*T-276,12*T-492,616,496)} // derrière les plateformes
+function arbreSonges(){if(aLEcran(45*T,420)){X.drawImage(ARBRE_LUNE,0,0,616,496,44*T-276,12*T-492,616,496);X.drawImage(ARBRE_LUNE,620,380,92,48,44*T-56,12*T-190-42,92,48)}} // derrière les plateformes
 function songesNiveau(){ // sous le voile gris
   for(const i of illusions){if(!aLEcran(i.a*T,500))continue;const fin=i.t>0&&i.t<1.8&&Math.floor(temps*8)%2;
     if(i.k=='mur'){if(i.t>0){X.globalAlpha=fin?.6:.22;for(let x=i.a;x<=i.b;x++)for(let y=i.c;y<=i.d;y++)bloc(1,x,y,x*T,y*T);X.globalAlpha=1}}
@@ -129,7 +130,7 @@ function songesDessus(){ // par-dessus le voile
   for(const i of illusions){if(!aLEcran(i.a*T,500))continue;
     if(i.t>0){if(i.k=='chemin'){X.globalAlpha=i.t<1.8&&Math.floor(temps*8)%2?.35:.9;poseReve(i.a,i.b,i.c*T);X.fillStyle='#8fe8ff';X.fillRect(i.a*T,i.c*T-3,(i.b-i.a+1)*T,6);X.globalAlpha=1}else contour(i.a,i.b,i.c,i.d,'#8fe8ff')}
     else if(i.k!='faux')scintille((i.a+i.b+1)/2*T+(alea(i.a)-.5)*40,(i.c+i.d)/2*T+20,i.a)}
-  const c=cauchemar;if(c&&aLEcran(c.x,200)){const n=allumees(),im=CAUCHEMARS[n],k=c.paix?Math.max(.6,.85-c.paix*.1):.85+Math.sin(c.t*2)*.02,tr=c.choc>0&&!calme?Math.sin(temps*60)*5:0;X.drawImage(im,Math.round(c.x-148*k+tr),Math.round(c.y-112*k+(c.paix?Math.sin(temps*1.5)*6:0)),296*k,224*k);
+  const c=cauchemar;if(c&&aLEcran(c.x,200)){const n=allumees(),k=c.paix?Math.max(.6,.85-c.paix*.1):.85+Math.sin(c.t*2)*.02,tr=c.choc>0&&!calme?Math.sin(temps*60)*5:0;X.drawImage(CAUCHEMARS,n*300,0,300,256,Math.round(c.x-150*k+tr),Math.round(c.y-136*k+(c.paix?Math.sin(temps*1.5)*6:0)),300*k,256*k);
     if(c.paix>1){X.font='24px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';X.fillText('Zzz…',c.x+70,c.y-70*k+Math.sin(temps*2)*4)}}
   for(const v of veilleuses){if(!aLEcran(v.x,60))continue;const y=v.y+(calme?0:Math.sin(temps*2+v.x)*4);
     if(v.ok){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,v.x-95,y-95,190,190);X.globalCompositeOperation='source-over';spr(S.veilleuse,v.x,y+33)}

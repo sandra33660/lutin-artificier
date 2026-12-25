@@ -35,7 +35,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/rencontres.js` | libération du Biscuit ninja et du Bonhomme de neige, apprentissage de leurs pouvoirs |
 | `js/refuge_vie.js` | bancs, jeux entre créatures, fête du refuge |
 | `js/songes.js` | PROTOTYPE du royaume des Songes : plateformes de rêve, illusions, renard, cauchemar (pas encore relié à la carte) |
-| `js/songes_dessins.js` | ses images : vraies planches du renard, des créatures, de l'arbre et des sols, le reste provisoire et dessiné par le code |
+| `js/songes_dessins.js` | ses images : vraies planches ; étoiles et veilleuses dessinées par le code |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
