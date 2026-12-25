@@ -1,0 +1,37 @@
+/* Le cœur du jeu : rendre ses couleurs au monde.
+   Une "tache" perce le voile gris. Chaque héros a sa forme :
+     rond     tache simple
+     gerbe    étoile de feu d'artifice (artificier)
+     entaille longue coupure (ninja), centrée en x,y, d'angle a
+   Le pourcentage d'un niveau compte les couleurs, les étincelles, les créatures sauvées et les secrets. */
+const POIDS={couleurs:50,etincelles:20,creatures:15,secrets:15};
+let taches=[],zones=[],totaux={},secretsVus=[];
+function prepareRestauration(){ // à appeler une fois le niveau chargé, avant de retirer ce qui est déjà pris
+  taches=[];secretsVus=[];zones=[];
+  for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(at(x,y)&&!at(x,y-1)&&!N.creux.some(([a,b,c,d])=>x>=a&&x<=b&&y-1>=c&&y-1<=d))zones.push({x:x*T+24,y:y*T-20,ok:false});
+  totaux={etincelles:etinc.length,creatures:ennemis.length,secrets:N.secrets.length}}
+function couvre(t,x,y){const dx=x-t.x,dy=y-t.y;
+  if(t.f!='entaille')return dx*dx+dy*dy<(t.R*.85)**2;
+  const c=Math.cos(t.a),s=Math.sin(t.a);return Math.abs(dx*c+dy*s)<t.R*.9&&Math.abs(dy*c-dx*s)<t.R*.24+26}
+function colore(x,y,R,f='rond',a=0){
+  if(taches.some(t=>t.f==f&&t.R>=R&&Math.abs(t.a-a)<.2&&Math.hypot(t.x-x,t.y-y)<R*(f=='entaille'?.18:.3)))return; // déjà coloré ici
+  const t={f,x:Math.round(x),y:Math.round(y),r:0,R:Math.round(R),a};taches.push(t);
+  if(!finT)for(const z of zones)if(!z.ok&&couvre(t,z.x,z.y))z.ok=true}
+function detail(){const part=(n,t)=>t?n/t:1;return{
+  couleurs:part(zones.filter(z=>z.ok).length,zones.length),etincelles:part(pris.length,totaux.etincelles),
+  creatures:part(sauves.length,totaux.creatures),secrets:part(secretsVus.length,totaux.secrets)}}
+function pourcent(){const d=detail();let s=0;for(const k in POIDS)s+=POIDS[k]*d[k];return Math.floor(s+1e-6)}
+function chercheSecrets(p){N.secrets.forEach(([a,b,c,d],i)=>{const x=p.x/T,y=(p.y-10)/T;
+  if(!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1){secretsVus.push(i);colore((a+b+1)/2*T,(c+d+1)/2*T,(b-a+3)*T*.6);annonce('Secret découvert !');[523,659,784,1046].forEach((f,i)=>bip(f,f,.16,'square',.05,i*.09))}})}
+/* sauvegarde compacte */
+const plieRestauration=()=>({taches:taches.slice(-500).map(t=>[t.f,t.x,t.y,t.R,+t.a.toFixed(2)]),zones:zones.map(z=>z.ok?1:0).join(''),secrets:[...secretsVus]});
+function deplieRestauration(r){if(!r||!Array.isArray(r.taches)||typeof r.zones!='string'||!Array.isArray(r.secrets))return;
+  taches=r.taches.filter(t=>Array.isArray(t)&&t.slice(1).every(Number.isFinite)).map(([f,x,y,R,a])=>({f,x,y,R,a,r:R}));
+  if(r.zones.length==zones.length)zones.forEach((z,i)=>z.ok=r.zones[i]=='1');secretsVus=r.secrets.filter(i=>N.secrets[i])}
+/* dessin d'une tache dans le masque (x, y, r en pixels du masque) */
+function perce(g,t,x,y,r){
+  if(t.f=='entaille'){g.save();g.translate(x,y);g.rotate(t.a);
+    for(const[k,o]of[[.34,.45],[.25,1]]){g.globalAlpha=o;g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*k*2,r,0);g.quadraticCurveTo(0,r*k*2,-r,0);g.fill()}g.restore();return}
+  if(t.f=='gerbe'){g.save();g.translate(x,y);
+    for(const[k,o]of[[1,.45],[.86,1]]){g.globalAlpha=o;g.beginPath();for(let i=0;i<28;i++){const q=i*Math.PI/14+t.x%7,R=r*k*(i%2?.66:i%4?1.12:.98);g.lineTo(Math.cos(q)*R,Math.sin(q)*R)}g.fill()}g.restore();return}
+  const d=g.createRadialGradient(x,y,r*.6,x,y,r);d.addColorStop(0,'#000');d.addColorStop(1,'transparent');g.fillStyle=d;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='#000'}

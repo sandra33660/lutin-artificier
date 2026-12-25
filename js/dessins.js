@@ -28,14 +28,17 @@ const F1=colline('#4b3f8c','#6655ad',70,26,2),F2=colline('#38306f','#4c4290',105
 const VIL=fond(480,200,(g,w,hh)=>{for(let x=4;x<w-34;){const l=20+(al()*16|0),t=34+(al()*46|0),y=hh-t;g.fillStyle='#2a2358';g.fillRect(x,y,l,t);g.fillStyle='#8e2f5c';for(let i=0;i<l/2+3;i++)g.fillRect(x-3+i,y-i-1,l+6-2*i,1);g.fillStyle='#ffb23a';for(let a=y+6;a<hh-8;a+=12)for(let b=x+4;b<x+l-5;b+=9)if(al()>.4)g.fillRect(b,a,4,6);x+=l+6+(al()*26|0)}});
 S.shuriken=dessin(11,11,p=>{p('#c8ccd8',5,1,1,9);p('#c8ccd8',1,5,9,1);p('#8e95ad',4,3,3,5);p('#8e95ad',3,4,5,3);p('#2b101c',5,5)});
 S.shuriken2=dessin(11,11,p=>{for(let i=2;i<9;i++){p('#c8ccd8',i,i);p('#c8ccd8',i,10-i)}p('#8e95ad',4,4,3,3);p('#2b101c',5,5)});
-/* Biscuit ninja provisoire : [bras gauche, bras droit, pied gauche, pied droit], décalages en pixels */
-const biscuit=(bg,bd,pg,pd,b=0,couche)=>dessin(26,23,p=>{
-  const C='#d99a3c',O='#b5752a';
-  if(couche){rond(p,C,7,16,5,5);p(C,11,14,11,6);p('#d02630',5,11,2,10);p('#fff4dc',13,14,1,6);p('#2b101c',8,14);p('#2b101c',8,18);return}
-  p(O,9+pg[0],18+pg[1],4,4);p(C,14+pd[0],18+pd[1],4,4);
-  p(O,5+bg[0],13+bg[1]+b,5,3);p(C,17+bd[0],13+bd[1]+b,5,3);
-  p(C,9,12+b,9,7);p('#fff4dc',9,17+b,9,1);p('#fff4dc',14,14+b,2,2);
-  rond(p,C,14,7+b,6,5);p(O,8,8+b,2,3);p('#d02630',8,4+b,13,3);p('#8e1838',4,3+b,4,2);p('#d02630',3,6+b,4,2);
-  p('#fff',13,8+b,3,3);p('#fff',18,8+b,2,3);p('#2b101c',15,9+b,1,2);p('#2b101c',19,9+b,1,2);p('#2b101c',12,7+b,3,1);p('#2b101c',18,7+b,3,1)});
-const NINJA=[biscuit([0,0],[0,0],[0,0],[0,0]),biscuit([0,0],[0,0],[0,0],[0,0],1),biscuit([-1,-2],[1,1],[-4,-2],[4,-1]),biscuit([1,2],[-1,-2],[3,-1],[-3,-3]),
- biscuit([-1,-3],[0,-4],[0,-1],[1,-3]),biscuit([-2,-4],[1,-4],[-1,-1],[2,-1]),biscuit([-1,1],[3,0],[-3,0],[2,0]),biscuit([-1,1],[4,-1],[-3,0],[3,0]),biscuit(0,0,0,0,0,true),biscuit([2,-3],[2,-3],[3,-3],[3,0])];
+/* Vraies planches : objets [position, largeur, hauteur] et royaume des confiseries (outils/decoupe_confiseries.py) */
+const image=n=>{const i=new Image();i.src='images/'+n+'.png';return i};
+const OBJ=image('objets'),OBJETS={sucette:[0,78,120],sapin:[82,118,170],maison:[204,226,215],barriere:[434,166,92],etincelle:[604,38,38],coeur:[646,32,30],drapeau:[682,116,112],caisse:[802,67,64],drapeauEteint:[873,116,112]};
+const CONF={ennemis:image('confiseries_ennemis'),blocs:image('confiseries_blocs'),ciel:image('confiseries_ciel'),montagnes:image('confiseries_montagnes'),collines:image('confiseries_collines')};
+/* Créatures : version corrompue calculée (sombre, yeux rouges), version libérée dessinée. */
+const COR=new Map;
+function corrompt(im){if(COR.has(im))return COR.get(im);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),o=d.data;
+  for(let i=0;i<o.length;i+=4){if(!o[i+3])continue;const l=(o[i]*.3+o[i+1]*.6+o[i+2]*.1)/255,oeil=l>.97||(o[i]==250&&o[i+1]==204)||(o[i]==255&&o[i+1]==90);
+    if(o[i]==43&&o[i+1]==16){o[i]=168;o[i+1]=58;o[i+2]=140}else if(oeil){o[i]=255;o[i+1]=64;o[i+2]=72}else{o[i]=40+l*105;o[i+1]=24+l*75;o[i+2]=66+l*130}}
+  g.putImageData(d,0,0);COR.set(im,c);return c}
+const oeilGai=(p,x,y)=>{p('#2b101c',x,y+1);p('#2b101c',x+1,y);p('#2b101c',x+2,y+1)};
+S.goutteLibre=dessin(20,20,p=>{rond(p,'#3fb4f2',10,12,7,6);p('#3fb4f2',8,4,5,4);p('#3fb4f2',10,1,2,4);rond(p,'#7ad4ff',8,11,4,4);p('#fff',5,8,2,2);oeilGai(p,8,10);oeilGai(p,13,10);p('#ff8ab0',6,13,2,1);p('#ff8ab0',16,13,1,1);p('#d02630',10,14,4,1);p('#d02630',11,15,2,1)});
+S.clocheLibre=dessin(28,20,p=>{p('#b48cff',1,3,6,3);p('#b48cff',3,6,6,3);p('#b48cff',21,3,6,3);p('#b48cff',19,6,6,3);rond(p,'#ffd84a',14,9,5,6);p('#ffd84a',7,14,15,2);p('#fff4dc',10,5,2,7);oeilGai(p,10,8);oeilGai(p,16,8);p('#ff8ab0',10,11,2,1);p('#ff8ab0',18,11,2,1);p('#d02630',13,12,3,1);p('#f48020',13,17,3,2)});
+S.eteignoirLibre=dessin(26,38,p=>{p('#fff4dc',12,1,3,3);p('#facc32',11,3,5,6);p('#f48020',12,6,3,3);p('#2b101c',13,9,1,3);p('#ffe9c0',7,12,13,17);p('#fff',8,12,3,17);p('#f4c890',17,12,3,17);oeilGai(p,9,17);oeilGai(p,15,17);p('#ff8ab0',8,20,2,1);p('#ff8ab0',18,20,1,1);p('#d02630',12,21,4,1);p('#d02630',13,22,2,1);p('#d8b060',4,28,19,4);p('#9a7434',4,31,19,1);p('#9a7434',7,33,4,3);p('#9a7434',16,33,4,3)});

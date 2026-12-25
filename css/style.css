@@ -3,8 +3,14 @@ html,body{height:100%}
 body{margin:0;background:#1d1a3d;color:#fff4dc;font:23px/1.2 'VT323',ui-monospace,monospace;font-variant-ligatures:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #g{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 #hud{position:fixed;inset:12px 14px auto;display:flex;gap:18px;align-items:center;font-size:30px;text-shadow:0 2px 0 #1d1a3d,2px 0 0 #1d1a3d,-2px 0 0 #1d1a3d,0 -2px 0 #1d1a3d;pointer-events:none}
+#hud{align-items:center}#hud>*{white-space:nowrap}
+#monde i{display:inline-block;width:110px;height:14px;border:3px solid #2b101c;background:#4a4560;vertical-align:2px;margin-right:6px}
+#jauge{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5a8a,#f48020,#facc32,#4fe0c0,#7ab4ff) 0/104px 100%}
+#bilan{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:0 0 18px}#bilan dt,#bilan dd{margin:0}#bilan i{display:block;height:14px;background:#4a4560;border:3px solid #2b101c}#bilan b{display:block;height:100%;background:#4fe0c0}
+#son svg{margin:0}
 #hud svg{width:24px;height:24px;vertical-align:-5px;margin-right:3px}
-#son{margin-left:auto;pointer-events:auto}
+#sons{margin-left:auto;pointer-events:auto;display:flex;gap:8px;align-self:flex-start}#sons button{width:48px;padding:0}.coupe svg{opacity:.3}
+@media(max-width:640px){#sons{flex-direction:column;position:absolute;right:0;top:0}}
 button{font:inherit;color:#fff4dc;background:#8e1838;border:3px solid #2b101c;box-shadow:inset 0 3px 0 #d02630;min-height:44px;padding:6px 16px;cursor:pointer}
 button:focus-visible{outline:3px solid #facc32;outline-offset:2px}
 #ecran{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;padding:20px;background:rgba(29,26,61,.86);overflow:auto;touch-action:auto}
@@ -25,5 +31,8 @@ kbd{font:inherit;background:#fff4dc;color:#2b101c;padding:0 7px}
 #qui{pointer-events:auto;font-size:24px}.touch #qui{display:none}
 [hidden]{display:none!important}
 .touch #pad{display:block}.touch .kb{display:none}body:not(.touch) .tc{display:none}
-@media(max-width:640px){#ecran{flex-direction:column;gap:8px}#ecran img{height:34vh}#hud{gap:12px;font-size:26px}}
+@media(max-width:640px){#ecran{flex-direction:column;gap:8px}#ecran img{height:34vh}#hud{gap:10px;font-size:26px}#monde i{display:none}}
 @media(max-height:460px){#ecran{font-size:19px;line-height:1.1}h1{font-size:38px}ul,p{margin-bottom:8px}}
+#niveaux{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px}#niveaux button{text-align:left}#niveaux b{font-weight:400;opacity:.75;margin-left:6px}
+/* téléphone tenu debout : tout l'écran titre doit tenir sans défiler */
+@media(max-width:640px) and (orientation:portrait){#ecran img{max-height:22vh}#ecran h1{margin:4px 0 8px}#ecran p{margin:0 0 10px;line-height:1.2}#ecran ul{margin:0 0 10px}#ecran li{margin:3px 0;line-height:1.15}#niveaux{margin-top:8px;gap:8px}}
