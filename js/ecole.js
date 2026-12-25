@@ -1,5 +1,5 @@
 /* L'entraînement : un petit chemin sans danger, avant le tout premier niveau. Un geste à la fois ; la suite n'arrive qu'une fois le geste réussi.
-   On ne peut pas y perdre de cœur, et les fusées reviennent toutes seules. À revoir quand on veut avec « Apprendre à jouer ». */
+   On ne peut pas y perdre de cœur, et les fusées reviennent toutes seules. Obligatoire la première fois ; à revoir quand on veut avec « Revoir l'entraînement ». */
 NIVEAUX.ecole={
  nom:'La première étincelle',ecole:true,musique:'village',theme:'etincelles',l:86,h:14,depart:5,fin:72,
  sol:[[0,13,11],[14,18,9],[19,27,11],[28,32,7],[33,85,11]],plafond:[[50,50,7]],fissures:[[50,8],[50,9],[50,10]],
@@ -19,26 +19,34 @@ const FLEUR=48.4; // la grande fleur grise, au pied du mur : elle s'ouvre quand 
 let ouverture=0;
 function dessineFleurEcole(){if(!N.ecole)return;const ok=zones.some(z=>z.ok&&Math.floor(z.x/T)==48);ouverture=ok?Math.min(1,ouverture+(calme?1:.03)):0;caseVie(ROSE(5)[ok?2+Math.round(ouverture*3):2],FLEUR*T,11*T+2,1,2)}
 const TOUCHE_DE={gauche:['←','bg'],droite:['→','bd'],sauter:['Espace','bs'],attaquer:['X','ba'],pouvoir:['C','bf']};
-let geste=0,bravo=0,geste_vu='';
-function prepareEcole(){geste=bravo=0;if(N.ecole)for(const e of ennemis){e.a=41.5*T;e.b=43.5*T}}
+const BLOCAGE=60; // secondes sur un même geste avant de proposer de passer
+let geste=0,bravo=0,depuis=0,geste_vu='';
+function prepareEcole(){geste=bravo=depuis=0;if(N.ecole)for(const e of ennemis){e.a=41.5*T;e.b=43.5*T}}
 const limiteEcole=L=>N.ecole&&GESTES[geste]?.mur?GESTES[geste].mur*T-L:Infinity;
 function pasEcole(dt){if(h.fus<2)h.fus=fuseesMax();
-  if(bravo>0){bravo-=dt;if(bravo<=0)geste++;return}
+  if(bravo>0){bravo-=dt;depuis=0;if(bravo<=0)geste++;return}
+  depuis+=dt;
   if(GESTES[geste]?.ok()){if(geste==GESTES.length-1){geste++;return}bravo=1.1;[523,659,784].forEach((f,i)=>bip(f,f,.14,'triangle',.07,i*.08))}}
 function animeEcole(){ // le panneau et les boutons à toucher ; ne redessine que si quelque chose a changé
-  const vu=N.ecole&&etat=='jeu'&&!page&&GESTES[geste],tactile=document.body.classList.contains('touch'),k=vu?[geste,bravo>0,tactile].join():'';if(k==geste_vu)return;geste_vu=k;
+  const vu=N.ecole&&etat=='jeu'&&!page&&GESTES[geste],tactile=document.body.classList.contains('touch'),aide=sauve.appris||depuis>BLOCAGE,k=vu?[geste,bravo>0,tactile,aide].join():'';if(k==geste_vu)return;geste_vu=k;
   $('ecole').hidden=!vu;document.querySelectorAll('.montre').forEach(b=>b.classList.remove('montre'));if(!vu)return;
+  const b=$('ecole').querySelector('button');b.hidden=!aide;b.textContent=sauve.appris?'Quitter l’entraînement':'Je n’y arrive pas : passer';
   const image=a=>tactile?`<span class="touche">${($(TOUCHE_DE[a][1]).querySelector('.baton')||$(TOUCHE_DE[a][1]).querySelector('svg')).outerHTML}</span>`:`<kbd class="touche">${TOUCHE_DE[a][0]}</kbd>`;
   $('lecon').innerHTML=bravo>0?'<b class="bien">Bravo !</b>':`<b>${vu.dit}</b><div class="touches">${vu.touches.map(image).join('')}</div><p>${vu.aide}</p>`;
   $('pasapas').innerHTML=GESTES.map((_,i)=>`<i class="${i<geste||i==geste&&bravo>0?'fait':i==geste?'ici':''}"></i>`).join('');
   if(bravo<=0){for(const a of vu.touches)$(TOUCHE_DE[a][1]).classList.add('montre');if(vu.but)$('monde').classList.add('montre')}}
-// où aller ensuite : le premier royaume pour une nouvelle partie, sinon là où on en était
-const debute=()=>!repriseValide(sauve.partie)&&!sauve.niveaux.village?.fini;
-function passeEcole(){sauve.ecole=true;enregistre();if(debute())lance(null,'village');else{commence('village');ecranTitre()}}
-function finEcole(){sauve.ecole=true;enregistre();menu('Bravo !','Tu sais tout ce qu’il faut savoir. Les royaumes ont perdu leurs couleurs, et les créatures attendent leur lumière…',false);
-  suivant=debute()?'village':null;$('suite').hidden=!debute()&&!repriseValide(sauve.partie);$('suite').textContent=suivant?'Commencer l’aventure':'Continuer';$('go').hidden=true}
-$('ecole').querySelector('button').onclick=passeEcole;
-/* Tous les départs passent par ici. Première partie : l'introduction, puis l'entraînement, puis le royaume choisi. */
-function demarre(id){const neuf=!Object.keys(sauve.niveaux).length&&!sauve.partie,va=()=>lance(null,neuf&&!sauve.ecole?'ecole':id);if(jamaisJoue())introduction(va);else va()}
+/* L'entraînement est obligatoire une fois, quel que soit le bouton touché, même si une partie est en cours (elle est gardée).
+   ensuite : ce qu'on voulait faire en touchant le bouton ; on y va dès que l'entraînement est fini.
+   Tous les départs passent par dabord : l'introduction, puis l'entraînement, puis le jeu. */
+let ensuite=null;
+function dabord(va){const suite=()=>{if(sauve.appris)va();else{ensuite=va;lance(null,'ecole')}};if(jamaisJoue())introduction(suite);else suite()}
+function vaEnsuite(){const va=ensuite;ensuite=null;va()}
+const demarre=id=>dabord(()=>lance(null,id));
 const aFaire=()=>ORDRE.find(id=>ouvert(id)&&!sauve.niveaux[id]?.fini);
-function commenceAventure(){const id=aFaire();if(id)demarre(id);else ouvre('carte',ecranTitre)}
+function commenceAventure(){if(repriseValide(sauve.partie)){dabord(()=>lance(sauve.partie));return}const id=aFaire();if(id)demarre(id);else dabord(()=>ouvre('carte',ecranTitre))}
+function finEcole(){sauve.appris=true;enregistre();const neuf=!sauve.partie&&!Object.keys(sauve.niveaux).length;
+  menu('Bravo !','Tu sais tout ce qu’il faut savoir. Les royaumes ont perdu leurs couleurs, et les créatures attendent leur lumière…',false);
+  suivant=null;$('suite').hidden=false;$('suite').textContent=neuf?'Commencer l’aventure':'Continuer l’aventure';$('go').hidden=true}
+// le bouton n'est là que pour revoir l'entraînement, ou si quelqu'un reste vraiment bloqué sur un geste
+function quitteEcole(){sauve.appris=true;enregistre();if(ensuite)vaEnsuite();else{commence('village');ecranTitre()}}
+$('ecole').querySelector('button').onclick=quitteEcole;
