@@ -71,9 +71,9 @@ function rendu(){
   const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();if(!N.paisible)dessineVoile();
   X.save();X.translate(ox,oy);
-  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i)))continue;X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
+  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i))||prison&&Math.abs(x*T-prison.x)<200)continue;X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
   dessineLueurs();dessineFleurs();dessineGraines();
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessinePrison();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
@@ -83,5 +83,5 @@ function rendu(){
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineDialogue();
+  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();dessineLecon();dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.globalAlpha=1}}

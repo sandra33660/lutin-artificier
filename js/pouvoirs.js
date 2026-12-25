@@ -40,4 +40,5 @@ let tirs=[],petales=[]; // petales : bouffées de fleurs, affichées par rendu.j
 function pasTirs(dt){for(const q of petales)q.t+=dt;petales=petales.filter(q=>q.t<.6);tirs=tirs.filter(t=>{const d=TIRS[t.k];t.t-=dt;t.x+=t.vx*dt;d.trainee(t);
   const e=ennemis.find(e=>!e.mort&&Math.abs(e.x-t.x)<36&&t.y>e.y-ENNEMIS[e.k].h-6&&t.y<e.y+10&&!(t.k=='souffle'&&e.gel>0));
   if(toucheBoss(t.x,t.y,t.k=='fusee'?2:.5)){d.fin(t);return false}
+  if(prison&&touchePrison(t.x,t.y)){d.fin(t);return false}
   if(e||t.t<=0||solide(t.x+t.d*16,t.y)){d.fin(t,e);return false}return true})}

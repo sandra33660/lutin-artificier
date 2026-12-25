@@ -1,7 +1,10 @@
 /* Les petites conversations entre héros. Elles n'arrêtent pas le jeu, et chacune n'est jouée qu'une fois.
-   x : colonne où elle commence     dit : [héros, phrase], ... Tous ceux qui parlent doivent être dans l'équipe. */
+   x : colonne où elle commence     dit : [héros, phrase], ... Tous ceux qui parlent doivent être dans l'équipe.
+   sans : seulement tant que ce héros n'est pas encore là */
 const DIALOGUES={
  'refuge-arrivee':{id:'refuge',x:66,dit:[['gardien','Voici le refuge. Toutes les créatures libérées peuvent s’y reposer.'],['artificier','Je peux tirer un feu d’artifice de bienvenue ?'],['neige','Chut ! Il y en a qui dorment.'],['ninja','Dis-leur que je ne suis pas un goûter.']]},
+ 'village-seul':{id:'village',x:6,sans:'ninja',dit:[['artificier','Toutes ces lanternes éteintes… Bon. Une étincelle après l’autre !']]},
+ 'confiseries-seul':{id:'confiseries',x:26,sans:'ninja',dit:[['artificier','Chut… On dirait que quelqu’un renifle, un peu plus loin.']]},
  'village-lanternes':{id:'village',x:28,dit:[['artificier','Regardez ces lanternes éteintes ! Une petite explosion, et…'],['neige','Et tu vas encore tout faire sauter.'],['artificier','…et tout se rallume. C’est pareil !']]},
  'village-graine':{id:'village',x:79,dit:[['gardien','Chut… Une graine dort, juste là.'],['artificier','Je la réveille à la fusée ?'],['gardien','Surtout pas. Mes racines sauront lui parler.']]},
  'confiseries-maison':{id:'confiseries',x:10,dit:[['ninja','Ah, ça sent la maison !'],['neige','Ça sent surtout le sucre brûlé.'],['artificier','Ce n’était pas moi. Pas cette fois.']]},
@@ -17,8 +20,8 @@ const dureeLigne=t=>1.6+t.length*.045;
 function pasDialogues(dt){
   if(etat!='jeu'||finT||h.mort)return;
   if(parle){if(enCombat()){parle=null;return}parle.t-=dt;if(parle.t<=0){parle.i++;if(parle.i>=parle.dit.length)parle=null;else voix()}return}
-  if(annonceT>0||boss&&boss.etat!='dort'&&Math.abs(h.x-boss.x)<600)return;
-  const x=h.x/T;for(const k in DIALOGUES){const d=DIALOGUES[k];if(d.id==N.id&&x>=d.x&&x<d.x+14&&!(k.endsWith('graine')&&sauve.graines.includes(N.id))&&!sauve.dialogues.includes(k)&&d.dit.every(([q])=>EQUIPE.includes(q))){sauve.dialogues.push(k);enregistre();parle={dit:d.dit,i:0,t:0};voix();return}}}
+  if(annonceT>0||lecon||prison&&Math.abs(h.x-prison.x)<500||boss&&boss.etat!='dort'&&Math.abs(h.x-boss.x)<600)return;
+  const x=h.x/T;for(const k in DIALOGUES){const d=DIALOGUES[k];if(d.id==N.id&&x>=d.x&&x<d.x+14&&!(k.endsWith('graine')&&sauve.graines.includes(N.id))&&!sauve.dialogues.includes(k)&&!EQUIPE.includes(d.sans)&&d.dit.every(([q])=>EQUIPE.includes(q))){sauve.dialogues.push(k);enregistre();parle={dit:d.dit,i:0,t:0};voix();return}}}
 function voix(){const[q,t]=parle.dit[parle.i];parle.t=dureeLigne(t);for(let i=0;i<4;i++)bip(VOIX[q]*(1+(i%2)*.18),VOIX[q]*(1.1-(i%3)*.1),.07,'triangle',.05,i*.09)}
 function dessineDialogue(){if(!parle||etat!='jeu')return;const[q,t]=parle.dit[parle.i],l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=Math.round(VH*(VW<VH?.27:.11));
   X.font='28px VT323,monospace';const m=lignes(t,l-140),hh=Math.max(112,m.length*30+56);

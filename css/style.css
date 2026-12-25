@@ -79,3 +79,9 @@ h3{font-weight:400;font-size:29px;line-height:1.05;margin:8px 0 6px}button:disab
 .entiere #carte{--h:calc((100vw - 40px)/2)}.entiere .lieu{padding:0;gap:0}.entiere .lieu b{width:28px;height:28px;font-size:20px;border-width:3px;box-shadow:0 0 0 2px #fff4dc}.entiere .lieu span{font-size:15px;padding:1px 4px 2px}.entiere .lieu small{display:none}.entiere .etoile{width:26px;height:26px;top:-12px;margin-left:4px}.entiere #ile img{margin-bottom:-6px}
 /* assis sur un banc : l'écran se calme */
 #hud,#pad{transition:opacity .8s}.assis #hud,.assis #pad{opacity:.3}
+/* rencontres */
+.seul #qui,.seul #pad #bh,.seul .kb li:last-child,.seul .tc li:last-child{display:none}
+.mystere{align-items:center;text-align:center;border-style:dashed!important}.mystere canvas{filter:brightness(0) opacity(.55)}.mystere p{opacity:.85}
+.arrivee{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px 40px;min-height:100%}.arrivee canvas{width:min(330px,70vw);image-rendering:pixelated;background:radial-gradient(#facc3255,transparent 68%)}.arrivee>div{max-width:440px}.arrivee h3{font-size:38px;color:#facc32}.arrivee li{padding-left:18px;position:relative}.arrivee li:before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;background:#facc32}.arrivee button{background:#f48020;color:#2b101c;box-shadow:inset 0 3px 0 #ffb23a;font-size:30px}
+@media(max-height:460px){.arrivee canvas{width:200px}.arrivee h3{font-size:30px}}
+@media(max-width:640px) and (orientation:portrait){.arrivee{align-content:flex-start;gap:6px}.arrivee canvas{width:min(210px,24vh)}.arrivee h3{font-size:31px}.arrivee p,.arrivee ul{margin-bottom:8px}}
