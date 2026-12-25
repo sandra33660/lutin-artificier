@@ -1,4 +1,4 @@
-/* PROTOTYPE du royaume des Songes. Le renard et les créatures ont leurs vraies planches ; le reste est provisoire, dessiné par le code. */
+/* PROTOTYPE du royaume des Songes. Le renard, les créatures, l'arbre et les sols ont leurs vraies planches ; le reste est provisoire, dessiné par le code. */
 const toile=(l,hh,fn)=>{const c=document.createElement('canvas');c.width=l;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g);c.complete=true;return c}; // "complete" : utilisable partout où l'on attend une image
 const grandit=(im,k)=>toile(im.width*k,im.height*k,g=>g.drawImage(im,0,0,im.width*k,im.height*k));
 /* ---------- le renard : vraie planche (outils/decoupe_renard.py) ; cases 0 à 27 jouables, 32 à 39 le réveil ---------- */
@@ -18,22 +18,20 @@ const etoileP=(c,b)=>dessin(19,19,p=>{const s=Array.from({length:10},(_,i)=>{con
   for(let y=0;y<19;y++)for(let x=0;x<19;x++){let d=false;for(let i=0,j=9;i<10;j=i++){const[a,e]=s[i],[f,g]=s[j];if(e>y+.5!=g>y+.5&&x+.5<(f-a)*(y+.5-e)/(g-e)+a)d=!d}if(d)p(x+y<17?b:c,x,y)}});
 S.etoileOff=etoileP('#7d7a96','#a5a2bb');S.etoileOn=etoileP('#ffd84a','#fffbe0');
 S.veilleuseOff=dessin(16,22,p=>{p('#4a4262',7,1,2,3);p('#4a4262',3,4,10,2);p('#6d648a',4,6,8,10);p('#4a4262',3,16,10,3)});S.veilleuse=dessin(16,22,p=>{p('#8a5a34',7,1,2,3);p('#8a5a34',3,4,10,2);p('#ffd84a',4,6,8,10);p('#fffbe0',6,8,4,6);p('#8a5a34',3,16,10,3)});
-const ARBRE_LUNE=grandit(dessin(150,150,p=>{ // tronc à droite, longue branche à gauche, feuillage rose
-  const E='#5a3a5c',D='#7a5276';for(let y=40;y<150;y++){const l=8+Math.max(0,y-130)*.5|0;p(E,104-l,y,l*2,1);p(D,104-l+3,y,3,1)}
-  for(let x=22;x<104;x++){const y=76+Math.round(Math.sin(x*.07)*2),l=3+(x>>5);p(E,x,y,1,l+2);p(D,x,y,1,2)}
-  for(const[x,y,r]of[[100,34,24],[76,28,18],[124,38,20],[104,16,15],[58,38,11],[138,50,10],[22,72,6],[30,80,4]]){rond(p,'#a83e86',x,y,r,r*.8|0);rond(p,'#e077b4',x-2,y-3,r*.8|0,r*.55|0);rond(p,'#ffb6d8',x-4,y-6,r*.4|0,r*.25|0)}}),3);
-const LUNE=grandit(dessin(92,92,p=>{rond(p,'#ffe9b0',46,46,42,42);rond(p,'#fff6d8',42,42,36,36);for(const[x,y,r]of[[30,34,6],[56,28,4],[60,56,8],[36,62,4]])rond(p,'#f3d596',x,y,r,r)}),4);
-// trois sols : la forêt de nuit, les nuages, le cauchemar
-const solSonges=(haut,bord,corps,ombre,plat,forme)=>toile(528,48,g=>{for(let i=0;i<11;i++){const p=(c,x,y,a=1,b=1)=>{g.fillStyle=c;g.fillRect(i*48+x*3,y*3,a*3,b*3)};
-  if(i>5&&i<9){p(plat[0],0,0,16,3);p(plat[1],0,3,16,2);p(plat[2],i==6?1:0,5,i==7?16:15,1);continue}
-  if(i==10){p('#b48cff',0,3,16,13);p('#e6d2ff',1,1,14,4);p('#fff',3,2,4,1);continue}
-  p(corps,0,0,16,16);for(let k=0;k<7;k++){const a=(k*7+i*5)%14,b=(k*5+i*3)%13;p(ombre,a,b+1,forme,1)}
-  if(i<3||i==9){p(haut,0,0,16,4);for(let x=0;x<16;x+=2)p(haut,x,4,2,(x*3+i)%5>2?2:1);p(bord,0,0,16,1)}}});
-const SOLS_SONGES=[solSonges('#3f8f86','#8fe0c0','#4b3a78','#3a2c62',['#8a5f86','#6b4569','#452c48'],2),solSonges('#ffe2f2','#ffffff','#d9b3ea','#c39add',['#fff4fb','#f0c8e8','#c79ad8'],4),solSonges('#6d3a8c','#c05fd0','#2b1d4a','#3d2a66',['#6d3a8c','#4a2768','#2a1740'],3)];
-const REVE=toile(48,30,g=>{const p=(c,x,y,a,b=1)=>{g.fillStyle=c;g.fillRect(x*3,y*3,a*3,b*3)};p('#fff8d8',0,0,16,1);p('#ffc6e6',0,1,16,3);p('#c79cff',0,4,16,2);p('#9a78e8',1,6,13);p('#9a78e8',3,7,4,2);p('#9a78e8',10,7,3);p('#fff',3,2,2);p('#fff',11,3,2)});
+/* l'arbre, la lune, les sols et les plateformes : vraies planches (outils/decoupe_songes_decor.py) */
+const ARBRE_LUNE=image('songes_arbre'); // l'arbre en 0,0 (616 x 496), la lune en 620,0 (368 x 368)
+const BLOCS_SONGES=image('songes_blocs'); // lignes de 48 : forêt, nuages, cauchemar ; en bas, plateforme de rêve et nuage-trampoline
+const SOLS_SONGES=[0,1,2].map(()=>toile(528,48,()=>{}));BLOCS_SONGES.addEventListener('load',()=>SOLS_SONGES.forEach((c,n)=>c.getContext('2d').drawImage(BLOCS_SONGES,0,n*48,528,48,0,0,528,48)));
 const alea=i=>{const v=Math.sin(i*91.7+3.1)*24634.6;return v-Math.floor(v)};
-const CIEL_SONGES=toile(1023,363,g=>{const n=['#141448','#1c1a5a','#2a226e','#3f2c80','#5c388e','#7f4798','#a85a9e','#cf74a6','#ee96b0'];
+// paysages provisoires : ciel bleu, nuages roses et mauves au liseré blanc, sapins bruns
+const CIEL_SONGES=toile(1023,363,g=>{const n=['#173562','#1d4274','#245086','#2c5f97','#4a72a6','#7f86b4','#b48fb8','#d99aac','#eeb0a4'];
   for(let y=0;y<121;y++)for(let x=0;x<341;x++){const v=y/121*8.99,i=Math.floor(v);g.fillStyle=n[Math.min(8,v-i>[.2,.7,.95,.45][(x&1)+(y&1)*2]?i+1:i)];g.fillRect(x*3,y*3,3,3)}
-  for(let i=0;i<150;i++){g.fillStyle=i%4?'#cfd2ff':'#fff6c8';const s=i%9?3:6;g.fillRect((alea(i)*341|0)*3,(alea(i+400)*75|0)*3,s,s)}});
-const BOIS_SONGES=toile(1020,360,g=>{for(let k=0;k<2;k++)for(let i=0;i<12;i++){const x=(i*85+k*40+alea(i+k*20)*30)|0,y=360,hh=170+alea(i+50+k*9)*130-k*50|0,c=k?'#33266a':'#4c3888';g.fillStyle=c;for(const q of[0,-1020]){g.fillRect(x+q-6,y-hh,14,hh);for(let r=0;r<4;r++){const l=54-r*10;g.fillRect(x+q-l,y-hh+30-r*21,l*2,24)}}}g.fillStyle='#33266a';g.fillRect(0,318,1020,42)});
-const NUAGES_SONGES=toile(1020,240,g=>{for(let i=0;i<26;i++){const x=alea(i)*1020,y=70+alea(i+30)*130,r=34+alea(i+60)*40;g.fillStyle=['#8a68c0','#c98cc8','#f2b4d2'][i%3];for(const q of[-1020,0,1020])for(let j=-r;j<r;j+=6){const w=Math.sqrt(r*r-j*j)*1.5;g.fillRect(Math.round((x+q-w)/6)*6,Math.round((y+j*.6)/6)*6,Math.round(w/3)*6,6)}}g.fillStyle='#f2b4d2';g.fillRect(0,204,1020,36)});
+  for(let i=0;i<150;i++){g.fillStyle=i%4?'#e4ecff':'#fff6d8';const s=i%9?3:6,x=(alea(i)*341|0)*3,y=(alea(i+400)*75|0)*3;g.fillRect(x,y,s,s);if(i%13==0){g.fillRect(x-6,y,18,3);g.fillRect(x,y-6,3,18)}}});
+const boule=(g,c,x,y,r,l=1.5)=>{g.fillStyle=c;for(let j=-r;j<r;j+=3){const w=Math.sqrt(r*r-j*j)*l;g.fillRect(Math.round((x-w)/3)*3,Math.round((y+j)/3)*3,Math.round(w*2/3)*3,3)}};
+function bancNuages(g,l,lis,rangs){for(const[c,o,y0,n,g0]of rangs){const b=Array.from({length:n},(_,i)=>[(i+alea(i+g0)*.6)*l/n,y0+alea(i+g0+30)*44,30+alea(i+g0+60)*30]);
+  for(const[t,m]of[[lis,3],[c,0]])for(const[x,y,r]of b)for(const q of[-l,0,l])boule(g,t,x+q,y,r+m);
+  for(const[x,y,r]of b)for(const q of[-l,0,l])boule(g,o,x+q-r*.3,y-r*.25,r*.45);g.fillStyle=c;g.fillRect(0,y0+44,l,400)}}
+const BOIS_SONGES=toile(1020,360,g=>{bancNuages(g,1020,'#f6d4d2',[['#c97f92','#d78f9c',90,9,0],['#9a78b2','#aa88c0',150,8,7]]);
+  for(let k=0;k<2;k++)for(let i=0;i<12;i++){const x=Math.round((i*85+k*40+alea(i+k*20)*30)/3)*3,hh=Math.round((130+alea(i+50+k*9)*90-k*30)/3)*3,c=k?'#5a3440':'#7d4c50';
+    for(const q of[0,-1020,1020])for(let y=0;y<hh;y+=3){const e=y%42,w=Math.round((3+(y/hh)*34+e*.36)/3)*3;g.fillStyle=c;g.fillRect(x+q-w,360-hh+y,w*2,3);if(e>27&&y<hh-20){g.fillStyle=k?'#e8c4cc':'#d9aeb8';g.fillRect(x+q+w-6,360-hh+y,6,3)}}}g.fillStyle='#5a3440';g.fillRect(0,339,1020,21)});
+const NUAGES_SONGES=toile(1020,240,g=>bancNuages(g,1020,'#d8a4c0',[['#7d6cae','#8b7aba',70,9,3],['#9a74ae','#a983ba',120,8,11],['#bf7f9e','#cc8fa9',170,9,17]]));

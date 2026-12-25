@@ -30,6 +30,7 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   const v=(x*7+y*3)%4;
   const th=THEMES[N.theme];
   if(!th.blocs.complete)return;const B=N.theme=='songes'?blocsSonges(x):th.blocs;
+  if(c==2&&N.theme=='songes'&&estReve(x,y))return; // dessinée par songesDessus
   if(c==EAU){const q=Math.round(Math.sin(temps*2+x*.9)*3);X.fillStyle='#1a86dc';X.fillRect(px,py+24,T,24);X.drawImage(B,528,0,48,48,px,py+q,T,T-q);return}
   if(c==FOND_EAU){let p=1;while(at(x,y-p)==FOND_EAU)p++;X.fillStyle=['#0f63b8','#0d58a8','#0b4d98','#094388'][Math.min(3,p-1)];X.fillRect(px,py,T,T);
     if((x*7+y*5)%4==0){X.fillStyle='#4fb0f0';const o=(temps*22+x*31)%T;X.fillRect(px+18,py+T-o-6|0,6,6);X.fillRect(px+30,py+(T*1.5-o)%T|0,3,3)}return}
@@ -39,16 +40,16 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
     if(at(x,y+1)==1){X.fillStyle='#e8f8ff';for(let i=0;i<6;i++){const t=9+Math.sin(temps*9+i*2)*4|0;X.fillRect(px-6+i*10,py+T-t,10,t)}}return}
   if(c==GELEE_EAU){const g=geles.find(g=>g.x==x&&g.y==y);if(g&&g.t<1.8&&Math.floor(temps*10)%2)X.globalAlpha=.45;X.drawImage(B,480,0,48,48,px,py,T,T);X.globalAlpha=1;return}
   const i=c==1?(y>0&&y<H&&at(x,y-1)!=1&&at(x,y-1)!=3&&at(x,y-1)<EAU&&!(N.plafond&&y<=1)?(N.place&&x>=N.place[0]&&x<=N.place[1]?9:N.theme=='cavernes'?((N.glissant||[]).some(([a,b])=>x>=a&&x<=b)?1:x%5==3?2:0):seg[x]%3):(N.theme=='cavernes'?[4,4,3,4,4,3,4,5][Math.floor(hasard(x*13+y*57)*8)]:3+(x*5+y*7+(x*y>>1))%3)):c==2?(at(x-1,y)!=2?6:at(x+1,y)!=2?8:7):c==3?9:10;
-  if(c==4){const q=rebond.t>0&&Math.abs(rebond.x-x)<2&&rebond.y==y?Math.sin(rebond.t*40)*rebond.t*28:0;X.drawImage(B,480,0,48,48,px-q/2,py+q,T+q,T-q)}
+  if(c==4){if(N.theme=='songes'){trampoline(x,y,rebond.t>0&&Math.abs(rebond.x-x)<3&&rebond.y==y?Math.round(Math.sin(rebond.t*40)*rebond.t*28):0);return}const q=rebond.t>0&&Math.abs(rebond.x-x)<2&&rebond.y==y?Math.sin(rebond.t*40)*rebond.t*28:0;X.drawImage(B,480,0,48,48,px-q/2,py+q,T+q,T-q)}
   else X.drawImage(B,i*48,0,48,48,px,py,T,T)}
 function dessineNiveau(){
   const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
-  const D=THEMES[N.theme];if(N.paisible)dessineArbre();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  const D=THEMES[N.theme];if(N.paisible)dessineArbre();if(N.theme=='songes')arbreSonges();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
   for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
     bloc(c,x,y,x*T,y*T);
-    if(c==1&&y>=0&&y<H){X.fillStyle=D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
+    if(c==1&&y>=0&&y<H){X.fillStyle=N.theme=='songes'?bordSonges(x):D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
   if(N.theme=='songes')songesNiveau();
   N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine)return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
   for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
@@ -73,7 +74,7 @@ function rendu(){
   const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();if(!N.paisible)dessineVoile();
   X.save();X.translate(ox,oy);
-  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i))||prison&&Math.abs(x*T-prison.x)<200)continue;X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
+  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i))||prison&&Math.abs(x*T-prison.x)<200)continue;if(N.theme=='songes'){X.strokeStyle='#1d1a3d';X.lineWidth=5;X.lineJoin='round';X.strokeText(t,x*T,y*T)}X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
   dessineLueurs();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
   for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessinePrison();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);

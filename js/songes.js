@@ -21,7 +21,7 @@ NIVEAUX.songes={
  etincelles:[[6,11],[7,11],[8,11],[18,10],[19,10],[22,10],[23,10],[56,11],[57,11],[58,11],[59,11],[66,10],[70,9],[75,8],[78,6],[80,6],[82,9],[83,8],[86,8],[87,8],[105,16],[106,16],[107,16],[119,10],[123,9],[126,10],[154,9],[157,7],[159,7],[176,11],[177,11]],
  secrets:[[78,80,5,6],[102,104,14,16]],
  decor:[['archeBois',1.5],['lanterneBois',6],['champiBleu',9.5],['tronc',14],['buisson',26],['lanterneBois',31],['champiBleu',37],['buisson',53],['lanterneBois',64],['epine3',95],['epine5',101],['epine2',107],['epine4',113],['epine5',134],['epine1',138],['lanterneBois',142],['archePierre',148],['champiBleu',154],['buisson',162],['archePierre',169],['champiBleu',176],['lanterneBois',179],['archeBois',187]],
- mots:[[13.5,8.4,'Rends ses couleurs au vide…'],[69,7.6,'Ici aussi, ça rêve…'],[82.5,9.4,'Boing !'],[101.5,8.4,'Ce mur a l’air un peu… trop sage.'],[116,8.2,'Le chemin est là. Il se cache.']]
+ mots:[[13.5,8.4,'Rends ses couleurs au vide…'],[69,7.6,'Ici aussi, ça rêve…'],[82.5,11,'Boing !'],[101.5,8.4,'Ce mur a l’air un peu… trop sage.'],[116,8.2,'Le chemin est là. Il se cache.']]
 };
 /* ---------- le renard ---------- */
 HEROS.renard={nom:'Renard des Songes',l:18,h:54,vitesse:330,saut:770,air:'bond',attaque:'queue',tir:'lueur',
@@ -104,15 +104,18 @@ function pasCauchemar(dt){const c=cauchemar;if(!c)return;c.t+=dt;c.choc=Math.max
     if(Math.abs(h.x-g.x)<h.def.l+16&&g.y>h.y-h.def.h&&g.y<h.y+16){blesse(Math.sign(h.x-g.x)||1);pouf(g.x,g.y,8,'#5a4596');return false}
     if(g.y>g.sol){pouf(g.x,g.sol,8,'#5a4596');bruit(.1,.05,700);return false}return true})}
 /* ---------- dessin ---------- */
-const blocsSonges=x=>SOLS_SONGES[x<58?0:x<94?1:x<140?2:1];
+const secteurSonges=x=>x<58?0:x<94?1:x<140?2:1,blocsSonges=x=>SOLS_SONGES[secteurSonges(x)],bordSonges=x=>['#33202e','#a99ad8','#17122a'][secteurSonges(x)];
+const estReve=(x,y)=>reves.some(r=>r.r==y&&x>=r.a&&x<=r.b)||illusions.some(i=>i.k=='chemin'&&i.c==y&&x>=i.a&&x<=i.b);
+const poseReve=(a,b,y)=>{for(let x=a;x<=b;x++)X.drawImage(BLOCS_SONGES,(x==a?0:x==b?2:1)*48,144,48,30,x*T,y,T,30)};
+function trampoline(x,y,q){if(at(x-1,y)==4)return;let n=1;while(at(x+n,y)==4)n++;X.drawImage(BLOCS_SONGES,144,144,144,48,x*T-9-q,y*T-3+q,n*T+18+q*2,T+3-q)} // un seul nuage, quelle que soit la largeur
 const voisin=(a,b,m)=>{const x=(cam.x+VW/2)/T;return clamp(Math.min((x-a)/m,(b-x)/m),0,1)}; // 1 au milieu du secteur, 0 en dehors
-function fondSonges(){const cy=cam.y-(H*T-VH);X.fillStyle='#141448';X.fillRect(0,0,VW,VH);couche(CIEL_SONGES,.05,0,VH*1.02/363);
-  const lx=VW/2+(43.5*T-cam.x-VW/2)*.3,k=1;if(lx>-200&&lx<VW+200)X.drawImage(LUNE,Math.round(lx-184),Math.round(4.6*T-cam.y*.9-184-20),368*k,368*k);
-  const b=VH*.86-cy*.2;X.globalAlpha=voisin(-60,64,8);if(X.globalAlpha)couche(BOIS_SONGES,.3,b-360*1.3,1.3);X.globalAlpha=1-voisin(-60,60,8);if(X.globalAlpha)couche(NUAGES_SONGES,.35,b-240*1.5+60,1.5);X.globalAlpha=1;
+function fondSonges(){const cy=cam.y-(H*T-VH);X.fillStyle='#173562';X.fillRect(0,0,VW,VH);couche(CIEL_SONGES,.05,0,VH*1.02/363);
+  const lx=VW/2+(41*T-cam.x-VW/2)*.3;if(lx>-200&&lx<VW+200)X.drawImage(ARBRE_LUNE,620,0,368,368,Math.round(lx-184),Math.round(5.4*T-cam.y*.9-204),368,368);
+  const b=VH*.86-cy*.2;const sous=(im,v,y,k,c)=>{if(!X.globalAlpha)return;couche(im,v,y,k);X.fillStyle=c;X.fillRect(0,Math.round(y+im.height*k)-2,VW,VH)};X.globalAlpha=voisin(-60,64,8);sous(BOIS_SONGES,.3,b-360*1.3,1.3,'#5a3440');X.globalAlpha=1-voisin(-60,60,8);sous(NUAGES_SONGES,.35,b-240*1.5+60,1.5,'#bf7f9e');X.globalAlpha=1;
   const n=voisin(92,143,5);if(n){X.globalAlpha=n*.78;X.fillStyle='#150c2e';X.fillRect(0,0,VW,VH);X.globalAlpha=1}}
 const aLEcran=(x,m)=>x>cam.x-m&&x<cam.x+VW+m;
+function arbreSonges(){if(aLEcran(45*T,420))X.drawImage(ARBRE_LUNE,0,0,616,496,44*T-276,12*T-492,616,496)} // derrière les plateformes
 function songesNiveau(){ // sous le voile gris
-  if(aLEcran(46*T,320))X.drawImage(ARBRE_LUNE,Math.round(44*T+24-62*3),12*T-450+6);
   for(const i of illusions){if(!aLEcran(i.a*T,500))continue;const fin=i.t>0&&i.t<1.8&&Math.floor(temps*8)%2;
     if(i.k=='mur'){if(i.t>0){X.globalAlpha=fin?.6:.22;for(let x=i.a;x<=i.b;x++)for(let y=i.c;y<=i.d;y++)bloc(1,x,y,x*T,y*T);X.globalAlpha=1}}
     else if(i.k=='faux'){X.globalAlpha=i.t>0?fin?.6:.2:1;const o=calme?0:Math.round(Math.max(0,Math.sin(temps*1.1)-.9)*30);for(let x=i.a;x<=i.b;x++)for(let y=i.c;y<=i.d;y++)X.drawImage(blocsSonges(x),(y==i.c?x%3:3+(x+y)%3)*48,0,48,48,x*T,y*T+(y==i.c?o:0),T,T);X.globalAlpha=1}}
@@ -121,10 +124,10 @@ function contour(a,b,c,d,col){X.strokeStyle=col;X.lineWidth=3;X.setLineDash([12,
 const scintille=(x,y,g)=>{const q=(temps*.45+alea(g))%1;if(q<.16){const s=q<.05||q>.11?3:6;X.fillStyle='#fff8d8';X.fillRect(Math.round(x-s/2),Math.round(y-s*1.5),s,s*3);X.fillRect(Math.round(x-s*1.5),Math.round(y-s/2),s*3,s)}};
 function songesDessus(){ // par-dessus le voile
   for(const r of reves){if(!aLEcran(r.a*T,300))continue;
-    if(r.ok){X.globalAlpha=r.t;for(let x=r.a;x<=r.b;x++)X.drawImage(REVE,x*T,r.r*T-Math.round((1-r.t)*14));X.globalAlpha=1}
+    if(r.ok){X.globalAlpha=r.t;poseReve(r.a,r.b,r.r*T-Math.round((1-r.t)*14));X.globalAlpha=1}
     else{X.globalAlpha=.3+.12*Math.sin(temps*2+r.a);X.fillStyle='#b9b6cc';X.fillRect(r.a*T+3,r.r*T+3,(r.b-r.a+1)*T-6,15);X.globalAlpha=.75;contour(r.a,r.b,r.r,r.r-.62,'#e6e3f4');X.globalAlpha=1;for(let x=r.a;x<=r.b;x++)scintille(x*T+24,r.r*T-8,x)}}
   for(const i of illusions){if(!aLEcran(i.a*T,500))continue;
-    if(i.t>0){if(i.k=='chemin'){X.globalAlpha=i.t<1.8&&Math.floor(temps*8)%2?.35:.9;X.fillStyle='#8fe8ff';X.fillRect(i.a*T,i.c*T,(i.b-i.a+1)*T,6);X.fillStyle='#4a7fd0';X.fillRect(i.a*T+3,i.c*T+6,(i.b-i.a+1)*T-6,12);X.globalAlpha=1}else contour(i.a,i.b,i.c,i.d,'#8fe8ff')}
+    if(i.t>0){if(i.k=='chemin'){X.globalAlpha=i.t<1.8&&Math.floor(temps*8)%2?.35:.9;poseReve(i.a,i.b,i.c*T);X.fillStyle='#8fe8ff';X.fillRect(i.a*T,i.c*T-3,(i.b-i.a+1)*T,6);X.globalAlpha=1}else contour(i.a,i.b,i.c,i.d,'#8fe8ff')}
     else if(i.k!='faux')scintille((i.a+i.b+1)/2*T+(alea(i.a)-.5)*40,(i.c+i.d)/2*T+20,i.a)}
   const c=cauchemar;if(c&&aLEcran(c.x,200)){const n=allumees(),im=CAUCHEMARS[n],k=c.paix?Math.max(.6,.85-c.paix*.1):.85+Math.sin(c.t*2)*.02,tr=c.choc>0&&!calme?Math.sin(temps*60)*5:0;X.drawImage(im,Math.round(c.x-148*k+tr),Math.round(c.y-112*k+(c.paix?Math.sin(temps*1.5)*6:0)),296*k,224*k);
     if(c.paix>1){X.font='24px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';X.fillText('Zzz…',c.x+70,c.y-70*k+Math.sin(temps*2)*4)}}
@@ -135,7 +138,7 @@ function songesDessus(){ // par-dessus le voile
   for(const g of gouttes){X.fillStyle='#150c2e';X.globalAlpha=.55;const l=g.t>0?(1-g.t)*28+6:30;X.beginPath();X.ellipse(g.x,g.sol,l,7,0,0,7);X.fill();X.globalAlpha=1;if(g.t<=0){X.fillStyle='#5a4596';X.fillRect(Math.round(g.x)-9,Math.round(g.y)-24,18,24);X.fillRect(Math.round(g.x)-15,Math.round(g.y)-15,30,15);X.fillStyle='#9a88dc';X.fillRect(Math.round(g.x)-9,Math.round(g.y)-12,6,6)}}
   if(c&&!c.paix&&aLEcran(c.b,120))for(let i=0;i<7;i++){X.globalAlpha=.5;X.fillStyle=i%2?'#2c1f4a':'#4a3678';const y=12*T-i*78+Math.sin(temps*1.5+i)*8;X.beginPath();X.ellipse(c.b+34+Math.sin(temps+i*2)*10,y,44,52,0,0,7);X.fill();X.globalAlpha=1}
   for(const o of halos){X.globalAlpha=(1-o.t/.8)*.8;X.strokeStyle='#fff8d8';X.lineWidth=9;X.beginPath();X.arc(o.x,o.y,PORTEE_LUEUR*Math.min(1,o.t*1.9),0,7);X.stroke();X.strokeStyle='#8fe8ff';X.lineWidth=3;X.beginPath();X.arc(o.x,o.y,PORTEE_LUEUR*Math.min(1,o.t*1.6),0,7);X.stroke();X.globalAlpha=1}}
-function dessineDormeur(){const p=prison,s=scene,t=s?s.t:0,n=etoiles.filter(e=>e.ok).length/etoiles.length,branche=p.y-218;
+function dessineDormeur(){const p=prison,s=scene,t=s?s.t:0,n=etoiles.filter(e=>e.ok).length/etoiles.length,branche=p.y-190;
   for(const[i,e]of etoiles.entries()){const y=e.y+(calme?0:Math.sin(temps*1.6+i*2)*5);if(e.ok){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,e.x-80,y-80,160,160);X.globalCompositeOperation='source-over'}spr(e.ok?S.etoileOn:S.etoileOff,e.x,y+28,1,e.ok?3+Math.max(0,.4-e.t)*3:3)}
   // 32 endormi, 33 une oreille bouge, 34 à moitié recoloré, 35 en couleurs, 36 ouvre un œil, 37 s'étire, 38 étonné, 39 saute de joie
   const x=Math.round(p.x),i=!s?n>=.5?34:temps%4>3.6?33:32:t<.9?35:t<1.7?36:t<2.9?37:t<3.5?38:t<4.1?39:HEROS.renard.anims.idle[Math.floor(temps*5)%11],q=clamp((t-3.5)/.6,0,1),y=branche+(p.y-branche)*q*q-Math.sin(q*Math.PI)*40,souffle=!s&&!calme?1+Math.sin(temps*1.7)*.025:1;
