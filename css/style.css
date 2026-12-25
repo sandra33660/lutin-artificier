@@ -74,3 +74,6 @@ h3{font-weight:400;font-size:29px;line-height:1.05;margin:8px 0 6px}button:disab
 #ile img{width:calc(var(--h)*.27);image-rendering:pixelated;display:block;margin-bottom:-14px}#ile span{position:relative}#ile:hover img{filter:brightness(1.12)}
 @media(max-width:640px){#connaitre{top:calc(196px + env(safe-area-inset-top))}}
 @media(max-height:460px){#ile img{width:calc(var(--h)*.2);margin-bottom:-9px}}
+#ba .coeur,.paisible #ba .baton,.paisible #bf{display:none}.paisible #ba .coeur{display:block}#pad .pres{border-color:#ff8ab0;background:rgba(255,90,138,.35)}.pres svg{opacity:1}
+#zoom{display:block;margin-top:10px}
+.entiere #carte{--h:calc((100vw - 40px)/2)}.entiere .lieu{padding:0;gap:0}.entiere .lieu b{width:28px;height:28px;font-size:20px;border-width:3px;box-shadow:0 0 0 2px #fff4dc}.entiere .lieu span{font-size:15px;padding:1px 4px 2px}.entiere .lieu small{display:none}.entiere .etoile{width:26px;height:26px;top:-12px;margin-left:4px}.entiere #ile img{margin-bottom:-6px}

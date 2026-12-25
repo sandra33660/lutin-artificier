@@ -35,11 +35,12 @@ function pasRefuge(dt){
     else{if(r.fait=='jeu'||r.fait=='salut')r.saut=Math.abs(Math.sin(r.t*6))*(vol?14:26);if(r.fait=='pause'&&Math.abs(h.x-r.x)<150)r.d=Math.sign(h.x-r.x)||1;if(r.reste<=0)choisit(r)}
     r.y=11*T-(vol?125+Math.sin(r.t*1.1)*34+Math.sin(r.t*2.3)*10:0)-r.saut}
   if(amiT>0){amiT-=dt;if(amiT<=0||Math.abs(ami.x-h.x)>VW)amiT=0;if(!amiT)ami=null}
-  $('connaitre').hidden=!ami||etat!='jeu';
+  $('connaitre').hidden=!ami||etat!='jeu';$('ba').classList.toggle('pres',!!proche());
   const bord=h.x<2.6*T?5.8:h.x>(W-2.6)*T?W-5.8:0;if(bord&&etat=='jeu'){h.x=bord*T;h.vx=0;suspend('carte')}} // passer une porte : la carte
 function suspend(p){etat='pause';Actions.relacheTout();$('connaitre').hidden=true;const revient=()=>{etat='jeu';$('ecran').hidden=true;$('pause').hidden=false};quitteFiche=revient;ouvre(p,p=='carte'?revient:retour)}
 function salue(r){r.fait='salut';r.reste=1.7;r.t=0;r.d=Math.sign(h.x-r.x)||1;r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}
-function salueProche(){const r=residents.filter(r=>r.fait!='salut'&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];if(!r)return false;h.d=Math.sign(r.x-h.x)||h.d;salue(r);return true}
+const proche=()=>residents.filter(r=>r.fait!='salut'&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
+function salueProche(){const r=proche();if(!r)return false;h.d=Math.sign(r.x-h.x)||h.d;salue(r);return true} // le bouton d'attaque devient un bouton câlin
 $('g').addEventListener('pointerdown',e=>{if(!N.paisible||etat!='jeu')return;const x=e.clientX/innerWidth*VW+cam.x,y=e.clientY/innerHeight*VH+cam.y;
   const d=r=>Math.hypot(r.x-x,r.y-ENNEMIS[r.k].h/2-y),r=[...residents].sort((a,b)=>d(a)-d(b))[0];if(r&&d(r)<70)salue(r)});
 $('connaitre').onclick=()=>{if(ami){bete=ami.k;suspend('fiche')}};

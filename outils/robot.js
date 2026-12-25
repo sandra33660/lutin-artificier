@@ -161,12 +161,14 @@ const refuge=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
   o.foyers=Object.keys(ENNEMIS).every(k=>FOYERS[k])&&Object.values(FOYERS).every(f=>f.de<f.a&&f.a<W);
   sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==16&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
   const e=residents.find(r=>r.k=='crabe');h.x=e.x-40;const q=h.qui;frappe();o.salut=!!ami&&h.att==0;av(2);o.bouton=!$('connaitre').hidden;const k=ami.k;$('connaitre').click();o.fiche=page=='fiche'&&bete==k&&etat=='pause';$('retour').click();o.revient=N.id=='refuge'&&etat=='jeu'&&page==null&&$('ecran').hidden;
-  h.x=30*T;for(const r of residents)r.x=140*T;tire();av(30);o.sansDanger=h.vie==vieMax();
+  h.x=30*T;for(const r of residents)r.x=140*T;tire();frappe();av(30);o.sansDanger=h.vie==vieMax()&&!tirs.length&&h.att==0;
   h.x=4*T;K.g=1;av(60);K.g=0;o.porte=page=='carte'&&etat=='pause';$('retour').click();av(5);o.porteRetour=etat=='jeu'&&h.x>5*T;
   h.x=155*T;K.d=1;av(60);K.d=0;o.porte2=page=='carte';$('retour').click();
   ecranPause();o.pause=$('go').hidden;$('suite').click();o.partieGardee=JSON.stringify(sauve.partie)==partie;o.sansScore=!sauve.niveaux.refuge;
   const t=performance.now();for(let i=0;i<200;i++){h.x=(60+i*.2)*T;pas(1/60);rendu()}o.ms=+((performance.now()-t)/200).toFixed(1);o.vite=o.ms<30;
   lance(null,'village');o.quitte=!document.body.classList.contains('paisible')&&!N.paisible;return o});
+ if(n=='t'){r.boutons=await p.evaluate(()=>{lance(null,'refuge');return true})&&await p.isHidden('#bf')&&await p.isVisible('#ba .coeur')&&await p.isHidden('#ba .baton');await p.evaluate(()=>{residents[0].x=h.x+30;residents[0].fait='pause';residents[0].reste=9});await p.tap('#ba');r.calin=await p.evaluate(()=>!!ami);
+  await p.evaluate(()=>{ecranPause();ouvre('carte',ecranPause)});await p.tap('#zoom');r.carte=await p.evaluate(()=>{const d=document.querySelector('.defile');return d.scrollWidth<=d.clientWidth+1});if(shots)await p.screenshot({path:shots+'/zoom.png'});await p.tap('#zoom');r.carteRetour=await p.evaluate(()=>{const d=document.querySelector('.defile');return d.scrollWidth>d.clientWidth+50});await p.evaluate(()=>lance(null,'village'));r.boutonsVillage=await p.isVisible('#bf')&&await p.isVisible('#ba .baton')}
  // au doigt ou à la souris, sur la créature
  await p.evaluate(()=>{lance(null,'refuge');nouvelles=[];h.x=82*T;cam.x=h.x+70-VW/2;const m=residents.find(r=>r.k=='macaron');m.x=80*T;m.fait='pause';m.reste=9});await p.waitForTimeout(500);
  const c=await p.evaluate(()=>{const m=residents.find(r=>r.k=='macaron');return[(m.x-cam.x)/VW*innerWidth,(m.y-23-cam.y)/VH*innerHeight]});await p.mouse.click(...c);await p.waitForTimeout(350);r.doigt=await p.evaluate(()=>ami?.k=='macaron');if(shots)await p.screenshot({path:shots+'/refuge_'+n+'.png'});await p.click('#connaitre');r.doigtFiche=await p.evaluate(()=>$('ptitre').textContent=='Macaron volant');
