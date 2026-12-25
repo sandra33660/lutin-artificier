@@ -29,6 +29,11 @@ const ENNEMIS={
  guimauve:{pv:2,h:62,planche:'confiseries',ligne:2,cas:e=>e.y<e.sol-4?2:e.t>.95?1:0,bouge(e,dt){ // se tasse, puis bondit vers le héros
    if(e.y>=e.sol){if(e.t>1.25){e.t=0;e.vy=-760;e.d=Math.sign(h.x-e.x)||1}}else marche(e,170,dt);
    e.vy+=1700*dt;e.y=Math.min(e.sol,e.y+e.vy*dt);if(e.y>=e.sol){if(e.vy>300)pouf(e.x,e.y,5,'#ffe4d0');e.vy=0}}},
+ // forêt enchantée
+ ronce:{pv:1,h:54,l:26,planche:'foret',ligne:0,cas:e=>e.pique>.75?7:e.pique>.35?4:Math.floor(e.t*3)&1,bouge(e,dt){ // se hérisse quand on approche : on ne peut plus lui sauter dessus
+   const pres=Math.abs(h.x-e.x)<150&&Math.abs(h.y-e.y)<110;e.pique=clamp((e.pique||0)+(pres?1.6:-1.2)*dt,0,1);e.d=Math.sign(h.x-e.x)||1}},
+ papillon:{pv:1,h:44,vol:150,planche:'foret',ligne:1,cas:e=>Math.floor(e.t*9)&3,
+  bouge(e){e.x=e.x0+Math.sin(e.t*.7)*130;e.y=e.y0+Math.sin(e.t*2.1)*40+Math.sin(e.t*.9)*46;e.d=Math.cos(e.t*.7)>0?1:-1}},
  // cavernes de cristal
  chauve:{pv:1,h:50,vol:190,planche:'cavernes',ligne:0,cas:e=>Math.floor(e.t*8)&3,bouge(e,dt){ // plane, puis plonge vers le héros
    const pres=Math.abs(h.x-e.x)<190&&h.y>e.y-20;e.pl=clamp((e.pl||0)+(pres?1.3:-.8)*dt,0,1);
@@ -51,6 +56,6 @@ function pasEnnemis(dt){
     if(e.gel>0){e.gel-=dt;e.t-=dt;continue}
     d.bouge(e,dt);
     if(etat=='jeu'&&!finT&&!h.mort&&Math.abs(e.x-h.x)<h.def.l+(d.l||21)&&h.y>e.y-d.h&&h.y-h.def.h<e.y){
-      if(h.vy>60&&!h.pilon&&h.y<e.y-d.h+34){h.vy=Actions.tenue('sauter')?-760:-480;h.air=true;toucheEnnemi(e,1)}else if(h.att<=0&&!h.pilon)blesse(Math.sign(h.x-e.x)||1)}}
+      if(h.vy>60&&!h.pilon&&!(e.pique>.75)&&h.y<e.y-d.h+34){h.vy=Actions.tenue('sauter')?-760:-480;h.air=true;toucheEnnemi(e,1)}else if(h.att<=0&&!h.pilon)blesse(Math.sign(h.x-e.x)||1)}}
   ennemis=ennemis.filter(e=>!e.mort);
 }

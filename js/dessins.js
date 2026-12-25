@@ -23,4 +23,7 @@ for(const[n,x,w,hh]of[['lampeOff',0,109,150],['lampe',113,88,150],['torcheOff',2
 const ETI={blocs:image('etincelles_blocs'),ciel:image('etincelles_ciel'),village:image('etincelles_village'),ateliers:image('etincelles_ateliers')};
 const CONF={ennemis:image('confiseries_ennemis'),blocs:image('confiseries_blocs'),ciel:image('confiseries_ciel'),montagnes:image('confiseries_montagnes'),collines:image('confiseries_collines')};
 // planches d'ennemis : image, largeur et hauteur d'une case, ligne des pieds, première ligne des versions corrompues
-const PLANCHES={confiseries:[CONF.ennemis,100,90,87,3],cavernes:[image('cavernes_ennemis'),130,110,107,3],etincelles:[image('etincelles_ennemis'),130,110,107,6]};
+const OBJ4=image('foret_objets');
+for(const[n,x,w,hh]of[['arche1',0,228,117],['arche2',232,212,138],['arche3',448,201,147],['arche4',653,218,152],['pont',875,192,106],['cristal1',1071,88,83],['cristal2',1163,91,89],['cristal3',1258,88,93],['cristal4',1350,113,111],['orbe',1467,44,52],['epine1',1515,72,53],['epine2',1591,67,60],['epine3',1662,82,71],['epine4',1748,91,79],['epine5',1843,117,94],['rosace',1964,210,111],['visage0',2178,94,94],['visage1',2276,91,95],['visage2',2371,90,95],['visage3',2465,85,95],['visage4',2554,88,95],['visage5',2646,87,95]])OBJETS[n]=[x,w,hh,OBJ4];
+const FORET={blocs:image('foret_blocs'),ciel:image('foret_ciel'),loin:image('foret_loin'),pres:image('foret_pres'),boss:image('gardien_boss')};
+const PLANCHES={foret:[image('foret_ennemis'),130,110,107,2],confiseries:[CONF.ennemis,100,90,87,3],cavernes:[image('cavernes_ennemis'),130,110,107,3],etincelles:[image('etincelles_ennemis'),130,110,107,6]};

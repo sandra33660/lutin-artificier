@@ -5,7 +5,7 @@ const VIE=image('vie'); // cases de 64 x 56 : voir outils/decoupe_cavernes.py
 // une fleur = ses cases [colonne, ligne], de la pousse à la fleur ouverte
 const ROSE=l=>[0,1,2,3,4,5].map(c=>[c,l]),CRISTAL=l=>[0,1,2,3].map(c=>[c,l]);
 const FLEURS={village:[ROSE(5),ROSE(6),ROSE(7)],confiseries:[ROSE(5),ROSE(5),ROSE(6)],cavernes:[CRISTAL(8),CRISTAL(9),CRISTAL(8)]};
-const LUCIOLES={village:.45,confiseries:0,cavernes:.65}; // part de lucioles parmi les papillons
+const LUCIOLES={village:.45,confiseries:0,cavernes:.65,foret:.6}; // part de lucioles parmi les papillons
 const caseVie=([c,l],x,y,d=1,k=1)=>{if(!VIE.complete)return;X.save();X.translate(Math.round(x),Math.round(y));X.scale(d*k,k);X.drawImage(VIE,c*64,l*56,64,56,-32,-54,64,56);X.restore()};
 let oiseaux=[],palier=0;
 const PAPILLONS_MAX=16;
