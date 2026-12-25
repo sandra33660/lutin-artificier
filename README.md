@@ -29,6 +29,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/clavier.js`, `js/tactile.js` | traduisent touches et boutons en actions |
 | `js/restauration.js` | couleurs rendues au monde, pourcentage, secrets |
 | `js/glace.js` | eau, cascades et créatures gelées, stalactites |
+| `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
 | `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
 | `js/effets.js`, `js/rendu.js` | particules, affichage |
@@ -47,5 +48,11 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Niveau 2 : le royaume des confiseries (gelée qui rebondit, bonbons, macarons, guimauves)
 - [x] Vue plus large, boutons tactiles discrets, fleurs et papillons
 - [x] Bonhomme de neige, cavernes de cristal, combinaison glace + explosion
-- [ ] Boss sapin, secrets, améliorations, galerie
+- [x] Le royaume des Étincelles, coffres dans les secrets
+- [x] Carte du monde, héros et améliorations, galerie, pause
+- [ ] Boss sapin
 - [ ] Version itch.io, puis Android
+
+## Droits
+
+Dessins originaux, personnages et images © Sandra Brun, tous droits réservés.
