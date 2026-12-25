@@ -28,7 +28,7 @@ HEROS.renard={nom:'Renard des Songes',l:18,h:54,vitesse:330,saut:770,air:'bond',
  image:RENARD,c:140,hc:96,pied:92,foulee:{marche:64,course:125},
  anims:{idle:[0,0,0,0,1,1,1,1,0,0,2],marche:[3,4,5,6],course:[7,8,9,10,11],monte:[12],haut:[12],apex:[13],chute:[14],bond:[16,17],pose:[15],att:[18,19,20,20],tir:[22,21],mal:[23,24],ko:[25,26],assis:[27]}};
 VOIX.renard=430;
-const FICHE_RENARD={rumeur:'Quelqu’un dort sous la lune, plus loin que la forêt…',texte:'Doux, rêveur, et jamais pressé.',pouvoirs:['Lueur : révèle les illusions pendant quelques secondes','Coup de queue qui rend les couleurs','2ᵉ saut : un grand bond en avant']};
+const FICHE_RENARD={dessin:'songes',rumeur:'Quelqu’un dort sous la lune, plus loin que la forêt…',texte:'Doux, rêveur, et jamais pressé.',pouvoirs:['Lueur : révèle les illusions pendant quelques secondes','Coup de queue qui rend les couleurs','2ᵉ saut : un grand bond en avant']};
 AIR.bond=p=>{const d=Actions.tenue('droite')-Actions.tenue('gauche')||p.d;p.d=d;p.vx=d*650;p.vy=-430;bip(520,1040,.22,'sine',.09);colore(p.x,p.y-26,115);for(let i=0;i<10;i++)parts.push({x:p.x-d*i*4,y:p.y-rnd(6,46),vx:-d*rnd(30,130),vy:rnd(-30,30),t:.5,T:.5,c:i%2?'#ffe88a':'#ffc6e6',s:6,g:0,f:2});return true};
 ATTAQUES.queue={duree:.3,portee:92,y:30,degats:1,son(){bip(420,240,.12,'triangle',.07);bruit(.1,.04,4000)},couleur(p){colore(p.x+p.d*55,p.y-34,125)}};
 TIRS.lueur={cout:0,attente:.9,pose(p){revele(p.x,p.y-34)}};

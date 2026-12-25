@@ -284,6 +284,7 @@ const songesCarte=async()=>{const p=await ouvre();await p.evaluate(()=>localStor
   lance(null,'songes');prend('renard');revele(h.x,h.y);const a=dureeLueur();sauve.bourse=60;ouvre('heros');document.querySelector('[data-achat=lueur]').click();o.lueur=dureeLueur()>a&&sauve.bourse==0;fermePanneau();
   for(const[id,t]of[['foret','Aller au refuge'],['songes','Aller au refuge'],['village','Niveau suivant']]){lance(null,id);bilan={total:80,couleurs:1,etincelles:1,creatures:1,secrets:0};sauve.niveaux[id]={fini:true,meilleur:1,restauration:80};ecranFin();o['suite_'+id]=$('suite').textContent==t}
   lance(null,'refuge');o.nouveaux=nouvelles[0]=='4 nouveaux habitants !'&&nouvelles.every(t=>!t.includes('royaume'));for(const q of['artificier','renard']){prend(q);h.x=170*T;cam.x=h.x-VW/2;av(60);rendu()}o.maison=['mouton','luciole','fantome','ombre'].every(k=>trouve(k).x>158*T);
+  ouvre('galerie');o.tableau=!!document.querySelector('img[src*=dessin_renard]');delete sauve.niveaux.songes;ouvre('galerie');o.tableauCache=!document.querySelector('img[src*=dessin_renard]')&&$('contenu').textContent.includes('Termine « Le royaume des Songes »');sauve.niveaux.songes={fini:true,meilleur:1,restauration:80};
   sauve.niveaux.songes.restauration=100;ouvre('carte');o.carte100=+document.querySelector('.ile.songes img:last-child').style.opacity==1&&!document.querySelector('.ile.neuve');return o});
  dit('Songes reliés',Object.values(r).every(v=>v),JSON.stringify(r));await p.close()};
 // SEUL=foret,ecrans node outils/robot.js : seulement certains tests
