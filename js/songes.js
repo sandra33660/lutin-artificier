@@ -90,7 +90,7 @@ function pasSonges(dt){if(N.theme!='songes')return;
     if(etoiles.length&&etoiles.every(e=>e.ok)&&h.sol&&!h.mort)libereHeros()}
   pasCauchemar(dt)}
 function pasCauchemar(dt){const c=cauchemar;if(!c)return;c.t+=dt;c.choc=Math.max(0,c.choc-dt);
-  if(c.paix){c.paix+=dt;c.y+=(8.4*T-c.y)*Math.min(1,dt*.8);if(c.paix>1.6&&!c.dit){c.dit=true;discute([['renard','Voilà… Ce n’était qu’un mauvais rêve. Il dort, maintenant.'],['artificier','Mais ce n’était pas le tien ?'],['renard','Non. La brume est faite de cauchemars. Et ceux-là viennent de quelqu’un de très grand… et de très fatigué.']])}return}
+  if(c.paix){c.paix+=dt;c.y+=(8.4*T-c.y)*Math.min(1,dt*.8);if(c.paix>1.6&&!c.dit){c.dit=true;discute([['renard','Voilà… Il est enfin rassuré. Il peut dormir paisiblement.'],['artificier','Mais ces cauchemars… ce ne sont pas les tiens ?'],['renard','Non… La brume est faite de cauchemars. Je crois qu’ils viennent de quelqu’un de très grand… et de très fatigué.'],['artificier','Alors peut-être que lui aussi a besoin de nous…']])}return}
   for(const v of veilleuses){if(v.ok)continue;v.vue=Math.max(0,v.vue-dt);
     if(v.vue>0&&taches.some(t=>touchee(t,v.x,v.y,36))){v.ok=true;const n=allumees();c.choc=.6;gouttes=[];c.prochaine=3;paillettes(v.x,v.y,26);[523,659,784,1046].slice(0,n+1).forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.1));colore(v.x,v.y,300+n*60);
       if(n==veilleuses.length){c.paix=.01;colore(c.x,c.y+100,1300);paillettes(c.x,c.y+60,60,130);[523,659,784,1046,1318,1568].forEach((f,i)=>bip(f,f,.5,'sine',.08,i*.13));annonce('Le cauchemar s’apaise…')}
