@@ -38,7 +38,7 @@ const ENNEMIS={
 };
 function nouvelEnnemi(n,k,x,[a,b,r]){const d=ENNEMIS[k],y=r*T-(d.vol||0);return{n,k,x,y,x0:x,y0:y,a:a*T+26,b:(b+1)*T-26,d:-1,vy:0,sol:r*T,pv:d.pv,t:rnd(0,6),f:0}}
 let libres=[]; // créatures libérées, en train de fêter ça
-function libere(e){e.mort=1;sauves.push(e.n);score+=2;if(ENNEMIS[e.k].bouquet){boum(e.x,e.y-150,150,56);feux.push({x:e.x,y:e.y-150,t:0})}else libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
+function libere(e){e.mort=1;sauves.push(e.n);rencontre(e.k);score+=2;if(ENNEMIS[e.k].bouquet){boum(e.x,e.y-150,150,56);feux.push({x:e.x,y:e.y-150,t:0})}else libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
   colore(e.x,e.y-26,150);for(let i=0;i<16;i++)parts.push({x:e.x+rnd(-20,20),y:e.y-rnd(0,50),vx:rnd(-120,120),vy:rnd(-220,-60),t:rnd(.5,1),T:1,c:['#ff8ab0','#facc32','#fff4dc','#4fe0c0'][i%4],s:6,g:260,f:1});
   [660,880,1100].forEach((f,i)=>bip(f,f*1.1,.12,'triangle',.08,i*.07))}
 function pasLibres(dt){for(const e of libres){e.t+=dt;if(e.t>1.5){e.x+=e.d*(ENNEMIS[e.k].vol?150:230)*dt;if(ENNEMIS[e.k].vol)e.y-=170*dt}

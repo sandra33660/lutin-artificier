@@ -21,19 +21,39 @@ h1{font-size:clamp(42px,5.5vw,58px);line-height:.9;margin:0 0 14px;font-weight:4
 p{margin:0 0 14px}
 ul{list-style:none;padding:0;margin:0 0 18px}li{margin:4px 0}
 kbd{font:inherit;background:#fff4dc;color:#2b101c;padding:0 7px}
-#go{background:#f48020;color:#2b101c;box-shadow:inset 0 3px 0 #ffb23a;font-size:32px;padding:4px 30px}
+#suite{background:#f48020;color:#2b101c;box-shadow:inset 0 3px 0 #ffb23a;font-size:30px;padding:4px 24px}#go{background:#3a3470;box-shadow:inset 0 3px 0 #6655ad}
 #pad{display:none}
 #pad button{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));width:68px;height:68px;padding:0;touch-action:none;background:rgba(29,26,61,.3);border:2px solid rgba(255,244,220,.38);border-radius:12px;box-shadow:none;display:grid;place-items:center}
 #pad svg{width:30px;height:30px;pointer-events:none;opacity:.8;filter:drop-shadow(0 2px 0 rgba(29,26,61,.7))}
 #pad .appuye{background:rgba(250,204,50,.35);border-color:rgba(255,244,220,.8)}#pad .appuye svg{opacity:1}
 #bg{left:14px}#bd{left:94px}#bs{right:14px}#ba{right:94px}#pad #bf{right:54px;bottom:calc(96px + env(safe-area-inset-bottom))}
-.double{background:#3a3470;box-shadow:inset 0 3px 0 #6655ad;margin:0 6px 0 0;font-size:28px;padding:6px 18px}
 #pad #bh{left:54px;bottom:calc(96px + env(safe-area-inset-bottom))}
 #qui{pointer-events:auto;font-size:24px}.touch #qui{display:none}
 [hidden]{display:none!important}
 .touch #pad{display:block}.touch .kb{display:none}body:not(.touch) .tc{display:none}
 @media(max-width:640px){#ecran{flex-direction:column;gap:8px}#ecran img{height:34vh}#hud{gap:10px;font-size:26px}#monde i{display:none}}
 @media(max-height:460px){#ecran{font-size:19px;line-height:1.1}h1{font-size:38px}ul,p{margin-bottom:8px}}
-#niveaux{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px}#niveaux button{text-align:left}#niveaux b{font-weight:400;opacity:.75;margin-left:6px}
 /* téléphone tenu debout : tout l'écran titre doit tenir sans défiler */
-@media(max-width:640px) and (orientation:portrait){#ecran img{max-height:22vh}#ecran h1{margin:4px 0 8px}#ecran p{margin:0 0 10px;line-height:1.2}#ecran ul{margin:0 0 10px}#ecran li{margin:3px 0;line-height:1.15}#niveaux{margin-top:8px;gap:8px}}
+@media(max-width:640px) and (orientation:portrait){#ecran img{max-height:22vh}#ecran h1{margin:4px 0 8px}#ecran p{margin:0 0 10px;line-height:1.2}#ecran ul{margin:0 0 10px}#ecran li{margin:3px 0;line-height:1.15}#menu{margin-top:8px;gap:8px}}
+#menu{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#menu button:first-child{background:#f48020;color:#2b101c;box-shadow:inset 0 3px 0 #ffb23a}
+/* carte, héros, galerie */
+#panneau{position:fixed;inset:0;display:flex;flex-direction:column;background:#1d1a3d;touch-action:auto}
+#panneau header{display:flex;align-items:center;gap:16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:3px solid #4a4560}
+#panneau header h2{flex:1;margin:0;font-weight:400;font-size:38px;line-height:1}#panneau header svg{width:24px;height:24px;vertical-align:-4px;margin-right:6px}#panneau header>span{font-size:30px}
+#contenu{flex:1;overflow:auto;padding:18px 16px 30px;touch-action:pan-y}#contenu>*{max-width:1080px;margin-left:auto;margin-right:auto}
+h3{font-weight:400;font-size:29px;line-height:1.05;margin:8px 0 6px}button:disabled{opacity:.55;cursor:default}
+#carte{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;align-items:start;position:relative;padding-top:5vh}
+#carte:before{content:'';position:absolute;left:10%;right:10%;top:calc(5vh + 80px);border-top:8px dotted #facc32;opacity:.7}
+.royaume{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;box-shadow:none;padding:0;text-align:center;line-height:1.05}
+.royaume:nth-child(even){margin-top:46px}.ile{width:160px;height:160px;border-radius:50%;border:5px solid #facc32;background:#4a4560 center/auto 135%;margin-bottom:8px;image-rendering:pixelated}
+.royaume b{font-weight:400;font-size:26px}.royaume small{font-size:21px;color:#facc32}.royaume .manque{color:#d9cfe8}.royaume:disabled{opacity:1}.royaume:disabled .ile{border-color:#4a4560}
+.brume .ile{border-color:#4a4560;background:radial-gradient(circle at 40% 40%,#8f8ab0,#3a3560 70%)}.brume small{color:#d9cfe8}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cartes.deux{grid-template-columns:1fr 1fr}.cartes section{background:#2b2650;border:3px solid #4a4560;padding:14px;display:flex;flex-direction:column}
+.cartes canvas{align-self:center;width:225px;max-width:100%;image-rendering:pixelated}.cartes ul{margin-bottom:12px}.cartes li{padding-left:18px;position:relative}.cartes li:before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;background:#facc32}
+.achat{margin-top:auto}.cartes:not(.deux) .achat{border-top:3px solid #4a4560;padding-top:10px}.achat b{font-weight:400;color:#facc32}.achat p{margin:2px 0 8px}.achat em{font-style:normal;color:#4fe0c0}
+.oeuvre{align-items:center;text-align:center}.oeuvre img{width:100%;max-width:300px;height:auto;border:8px solid #fff4dc;-webkit-user-drag:none}.oeuvre canvas{margin-top:-34px;width:150px;filter:drop-shadow(0 0 5px #1d1a3d)}.secret{justify-content:center;min-height:240px}.secret span{font-size:110px;line-height:1;color:#6655ad}
+.betes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.betes figure{margin:0;background:#2b2650;border:3px solid #4a4560;text-align:center;padding:4px 4px 8px;line-height:1}.betes canvas{image-rendering:pixelated}.inconnue canvas{filter:brightness(0) opacity(.5)}.droits{margin-top:18px;opacity:.8}
+@media(max-width:640px),(max-width:760px) and (orientation:portrait){.cartes,.cartes.deux{grid-template-columns:1fr}.betes{grid-template-columns:1fr 1fr}
+ #carte{grid-template-columns:1fr;gap:18px;padding-top:0}#carte:before{left:60px;right:auto;top:60px;bottom:60px;border-top:0;border-left:8px dotted #facc32}
+ .royaume,.royaume:nth-child(even){margin:0;display:grid;grid-template-columns:120px 1fr;column-gap:16px;text-align:left;align-content:center}.ile{width:120px;height:120px;grid-row:1/5;margin:0}.royaume b{align-self:end}}
+@media(max-height:460px){#carte{padding-top:0;gap:14px}.royaume b{font-size:23px}.royaume small{font-size:19px}.ile{width:110px;height:110px}#carte:before{top:55px}.royaume:nth-child(even){margin-top:16px}#panneau header h2{font-size:30px}}

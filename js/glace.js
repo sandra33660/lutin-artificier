@@ -1,21 +1,21 @@
 /* La glace : tout ce que le souffle du bonhomme de neige transforme.
-   eau        se gèle en surface et porte les héros, puis fond au bout de DUREE_GLACE secondes
+   eau        se gèle en surface et porte les héros, puis fond au bout de dureeGlace() secondes
    cascade    barre le passage ; gelée, elle devient un mur fissuré que la fusée fait éclater
    créature   figée, elle sert de marche ; un coup la libère
    Et les stalactites, qui tremblent puis tombent quand on passe dessous. */
 const EAU=7,FOND_EAU=8,CASCADE=6,GELEE_EAU=5;
-const DUREE_GLACE=9,DUREE_FIGE=7;
+const dureeGlace=()=>amelioree('givre')?16:9,DUREE_FIGE=7;
 let geles=[],stalactites=[];
 function prepareGlace(){geles=[];
   for(const[a,b,r,f]of N.eau||[])for(let x=a;x<=b;x++)for(let y=r;y<=f;y++)map[y][x]=y==r?EAU:FOND_EAU;
   for(const[x,a,b]of N.cascades||[])for(let y=a;y<=b;y++)map[y][x]=CASCADE;
   stalactites=(N.stalactites||[]).map(([x,r])=>({x:x*T+24,y0:r*T,y:r*T,vy:0,t:0,etat:'attend'}))}
 function givre(x,y,n=8){for(let i=0;i<n;i++)parts.push({x:x+rnd(-20,20),y:y+rnd(-10,8),vx:rnd(-70,70),vy:rnd(-130,-20),t:rnd(.3,.7),T:.7,c:['#fff','#bdeeff','#6fc8ff'][i%3],s:6,g:180,f:2})}
-function geleEau(x,y){const g=geles.find(g=>g.x==x&&g.y==y);if(g){g.t=DUREE_GLACE;return}
-  if(at(x,y)!=EAU)return;map[y][x]=GELEE_EAU;geles.push({x,y,t:DUREE_GLACE});givre(x*T+24,y*T,5);bip(1500,900,.08,'triangle',.04)}
+function geleEau(x,y){const g=geles.find(g=>g.x==x&&g.y==y);if(g){g.t=dureeGlace();return}
+  if(at(x,y)!=EAU)return;map[y][x]=GELEE_EAU;geles.push({x,y,t:dureeGlace()});givre(x*T+24,y*T,5);bip(1500,900,.08,'triangle',.04)}
 function geleCascade(x,y){for(let j=y;at(x,j)==CASCADE;j--)map[j][x]=3;for(let j=y+1;at(x,j)==CASCADE;j++)map[j][x]=3;
   for(let j=0;j<H;j++)if(at(x,j)==3)givre(x*T+24,j*T+24,5);[1400,1100,1600].forEach((f,i)=>bip(f,f*.7,.18,'triangle',.06,i*.06))}
-function fige(e){e.gel=DUREE_FIGE;e.vy=0;givre(e.x,e.y-20,14);bip(1600,700,.2,'triangle',.07)}
+function fige(e){e.gel=DUREE_FIGE*(amelioree('givre')?1.7:1);e.vy=0;givre(e.x,e.y-20,14);bip(1600,700,.2,'triangle',.07)}
 const hautFige=e=>e.y-ENNEMIS[e.k].h+4;
 function onde(x,y,R=105){ // choc du bonhomme de neige qui retombe
   colore(x,y-30,R*2,'flocon');secoue=calme?0:7;bruit(.25,.2,500);bip(130,45,.3,'sine',.2);givre(x-40,y,8);givre(x+40,y,8);
