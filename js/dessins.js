@@ -28,6 +28,10 @@ const F1=colline('#4b3f8c','#6655ad',70,26,2),F2=colline('#38306f','#4c4290',105
 const VIL=fond(480,200,(g,w,hh)=>{for(let x=4;x<w-34;){const l=20+(al()*16|0),t=34+(al()*46|0),y=hh-t;g.fillStyle='#2a2358';g.fillRect(x,y,l,t);g.fillStyle='#8e2f5c';for(let i=0;i<l/2+3;i++)g.fillRect(x-3+i,y-i-1,l+6-2*i,1);g.fillStyle='#ffb23a';for(let a=y+6;a<hh-8;a+=12)for(let b=x+4;b<x+l-5;b+=9)if(al()>.4)g.fillRect(b,a,4,6);x+=l+6+(al()*26|0)}});
 S.shuriken=dessin(11,11,p=>{p('#c8ccd8',5,1,1,9);p('#c8ccd8',1,5,9,1);p('#8e95ad',4,3,3,5);p('#8e95ad',3,4,5,3);p('#2b101c',5,5)});
 S.shuriken2=dessin(11,11,p=>{for(let i=2;i<9;i++){p('#c8ccd8',i,i);p('#c8ccd8',i,10-i)}p('#8e95ad',4,4,3,3);p('#2b101c',5,5)});
+/* Vraies planches : objets [position, largeur, hauteur] et royaume des confiseries (outils/decoupe_confiseries.py) */
+const image=n=>{const i=new Image();i.src='images/'+n+'.png';return i};
+const OBJ=image('objets'),OBJETS={sucette:[0,78,120],sapin:[82,118,170],maison:[204,226,215],barriere:[434,166,92],etincelle:[604,38,38],coeur:[646,32,30],drapeau:[682,116,112],caisse:[802,67,64],drapeauEteint:[873,116,112]};
+const CONF={ennemis:image('confiseries_ennemis'),blocs:image('confiseries_blocs'),ciel:image('confiseries_ciel'),montagnes:image('confiseries_montagnes'),collines:image('confiseries_collines')};
 /* Créatures : version corrompue calculée (sombre, yeux rouges), version libérée dessinée. */
 const COR=new Map;
 function corrompt(im){if(COR.has(im))return COR.get(im);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),o=d.data;

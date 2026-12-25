@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 from scipy import ndimage as N
 import sys
-# depuis la racine du depot : python3 outils/decoupe.py planche2.png planche3.png
+# depuis la racine du depot : python3 outils/decoupe_lutin.py planche2.png planche3.png
 P2,P3=sys.argv[1:3]
 a=np.array(Image.open(P2).convert('RGBA'));m=a[...,3]>=215;m[:,:560]=False
 lab,n=N.label(m,np.ones((3,3)));ob=N.find_objects(lab)

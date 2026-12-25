@@ -7,7 +7,7 @@ function commence(id,reprise){
   placeHeros(qui)}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
-let annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
+let rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
 /* ---------- actions ---------- */
 function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
 function tire(){if(h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(h.fus<t.cout){bip(140,90,.12);return}
@@ -21,7 +21,7 @@ function blesse(dx){if(h.inv>0||h.mort)return;h.vie--;h.mal=.4;h.inv=1.5;h.accro
 function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
 /* ---------- un pas de temps ---------- */
 function pas(dt){
-  temps+=dt;annonceT=Math.max(0,annonceT-dt);
+  temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
   pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasEffets(dt)}
@@ -48,7 +48,8 @@ function pasHeros(dt){
   // vertical
   const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;
   if(p.vy>=0){
-    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==1||c==3||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
+    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==4&&choc>0){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':'gerbe');break}
+      if(c==1||c==3||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
     if(!p.sol)for(const m of mobiles)if(p.x>m.x-14&&p.x<m.x+m.w+14&&avant<=m.y+1&&p.y>=m.y){p.y=m.y;p.sol=true;p.mob=m}
     if(p.sol){p.vy=0;if(vol&&choc>420){p.land=.1;pouf(p.x,p.y,6)}}}
   else for(const o of[-L+3,L-3])if(solide(p.x+o,p.y-HH)){p.y=(Math.floor((p.y-HH)/T)+1)*T+HH+.01;p.vy=0}

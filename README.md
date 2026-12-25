@@ -2,7 +2,7 @@
 
 Jeu de plateforme 2D rétro : un lutin artificier rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
-Un niveau, deux héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
+Deux niveaux, deux héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
 
 ## Jouer
 
@@ -31,7 +31,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
 | `js/effets.js`, `js/rendu.js` | particules, affichage |
 | `js/sauvegarde.js` | sauvegarde locale |
-| `js/dessins.js`, `js/son.js` | images provisoires et bruitages |
+| `js/dessins.js`, `js/son.js` | images (découpées ou provisoires) et bruitages |
 | `js/main.js` | écrans et boucle du jeu |
 | `outils/decoupe_*.py` | fabriquent les images à partir des planches |
 | `outils/robot.js` | tests : parcours complet avec chaque héros, règles, sauvegarde |
@@ -42,7 +42,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 
 - [x] Base modulaire, changement de héros, sauvegarde, course en boucle
 - [x] Restauration en pourcentage, créatures libérées, musique évolutive, vraie planche du ninja
-- [ ] Niveau 2 : le royaume des confiseries
+- [x] Niveau 2 : le royaume des confiseries (gelée qui rebondit, bonbons, macarons, guimauves)
 - [ ] Bonhomme de neige, niveau 3, combinaison glace + explosion
 - [ ] Boss sapin, secrets, améliorations, galerie
 - [ ] Version itch.io, puis Android
