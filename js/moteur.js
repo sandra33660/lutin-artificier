@@ -2,21 +2,22 @@
 let etat='titre',temps=0,cp,score=0,pris=[],sauves=[],finT=0,bilan=null,h;
 function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:1,sol:true,coy:0,buf:0,att:0,tir:0,pose:0,mal:0,inv:0,bloc:0,change:0,fus:3,vie:3,air:true,accroche:0,land:0,mort:0,phase:0}}
 function commence(id,reprise){
-  chargeNiveau(id);parts=[];tirs=[];finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
+  chargeNiveau(id);feux=[];parts=[];tirs=[];finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
   placeHeros(qui);prepareVie()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
-let rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
+let feux=[],rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
 /* ---------- actions ---------- */
 function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
 function tire(){if(h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(h.fus<t.cout){bip(140,90,.12);return}
   h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree});t.son()}
 function changeHeros(){if(h.change>0||h.mort||h.mal>0||finT)return;
-  const qui=EQUIPE[(EQUIPE.indexOf(h.qui)+1)%EQUIPE.length],d=HEROS[qui];
-  // pas la place de grandir ou de s'élargir ici ?
-  for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1)){bip(140,90,.12);return}
-  h.qui=qui;h.def=d;h.change=.25;h.att=h.accroche=h.pose=0;pouf(h.x,h.y-10,14,'#fff4dc');bip(400,800,.1);bip(600,1200,.1,'square',.05,.07)}
+  // le suivant qui a la place de tenir ici
+  const place=d=>{for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1))return false;return true};
+  const i=EQUIPE.indexOf(h.qui),qui=[1,2,3,4].map(k=>EQUIPE[(i+k)%EQUIPE.length]).find(q=>q!=h.qui&&place(HEROS[q])),d=HEROS[qui];
+  if(!qui){bip(140,90,.12);return}
+  h.qui=qui;h.def=d;h.change=.25;h.att=h.accroche=h.pose=0;h.pilon=false;pouf(h.x,h.y-10,14,'#fff4dc');bip(400,800,.1);bip(600,1200,.1,'square',.05,.07)}
 function blesse(dx){if(h.inv>0||h.mort)return;h.vie--;h.mal=.4;h.inv=1.5;h.accroche=0;h.vx=dx*260;h.vy=-330;bip(400,90,.3,'sawtooth',.07);if(h.vie<=0)meurt()}
 function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
 /* ---------- un pas de temps ---------- */
@@ -24,12 +25,13 @@ function pas(dt){
   temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasVie(dt);pasEffets(dt)}
+  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasEffets(dt)}
+const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
   if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
   const libre=!p.mort&&p.mal<=0,dir=libre&&p.bloc<=0?Actions.tenue('droite')-Actions.tenue('gauche'):0;
-  if(libre&&p.bloc<=0){const acc=p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}
+  if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}
   for(const k of['att','tir','pose','mal','inv','buf','coy','land','bloc','change'])p[k]=Math.max(0,p[k]-dt);
   if(p.sol){p.coy=.1;p.air=true;p.phase+=Math.abs(p.vx)*dt}
   // accroché à un mur (héros grimpeurs)
@@ -40,19 +42,25 @@ function pasHeros(dt){
     else if(p.accroche){p.buf=0;p.vy=-D.saut*.95;p.vx=-p.accroche*210;p.bloc=.1;p.propulse=true;p.accroche=0;bip(340,700,.12);pouf(p.x,p.y-10,5);colore(p.x+dir*24,p.y-20,120,'entaille',1.5)}
     else if(p.air){p.buf=0;if(AIR[D.air](p)){p.air=false;p.propulse=true}}}
   if(!Actions.tenue('sauter')&&p.vy<-320&&!p.propulse)p.vy=-320;
-  p.vy=Math.min(p.vy+2150*dt,p.accroche?110:900);
+  p.vy=Math.min(p.vy+2150*dt,p.accroche?110:p.pilon?1250:900);
   // horizontal
   if(p.sol&&p.mob)p.x+=p.mob.dx;
   p.x=clamp(p.x+p.vx*dt,L+2,W*T-L-2);
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
-  const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;
+  const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;p.fige=false;
   if(p.vy>=0){
-    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==4&&choc>0){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':'gerbe');break}
-      if(c==1||c==3||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
+    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==4&&choc>0){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=p.pilon=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':p.qui=='neige'?'flocon':'gerbe');break}
+      if(c==1||c==3||c==5||c==6||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
     if(!p.sol)for(const m of mobiles)if(p.x>m.x-14&&p.x<m.x+m.w+14&&avant<=m.y+1&&p.y>=m.y){p.y=m.y;p.sol=true;p.mob=m}
+    if(!p.sol)for(const e of ennemis)if(e.gel>0&&Math.abs(e.x-p.x)<(ENNEMIS[e.k].l||26)+L&&avant<=hautFige(e)+2&&p.y>=hautFige(e)){p.y=hautFige(e);p.sol=p.fige=true}
+    if(p.sol&&p.pilon){p.pilon=false;p.vy=0;p.land=.16;onde(p.x,p.y)}
     if(p.sol){p.vy=0;if(vol&&choc>420){p.land=.1;pouf(p.x,p.y,6)}}}
   else for(const o of[-L+3,L-3])if(solide(p.x+o,p.y-HH)){p.y=(Math.floor((p.y-HH)/T)+1)*T+HH+.01;p.vy=0}
+  // l'eau glacée : un cœur en moins, et retour sur la dernière berge
+  const cx=Math.floor(p.x/T),cy=Math.floor(p.y/T);
+  if(p.sol&&at(cx,cy)==1&&at(cx-1,cy)==1&&at(cx+1,cy)==1)p.berge=[p.x,p.y];
+  if(at(cx,Math.floor((p.y-26)/T))>=EAU&&!p.mort){givre(p.x,p.y-30,20);bruit(.3,.15,900);p.pilon=false;if(p.inv<=0||p.vie>1){p.inv=0;blesse(0)}if(!p.mort&&p.berge){[p.x,p.y]=p.berge;p.vx=p.vy=0;p.sol=true}}
   if(p.y>H*T+160&&!p.mort){meurt();p.mort=.5}
   if(!p.mort){interactions(p);chercheSecrets(p)}}
 function interactions(p){
@@ -64,6 +72,6 @@ function interactions(p){
   if(p.x>N.fin*T-30){bilan={...detail(),total:pourcent()};finT=.01;p.vx=0;p.d=1;p.x=N.fin*T-30;p.att=0;Actions.relacheTout();
     const m=sauve.niveaux[N.id]||{};sauve.niveaux[N.id]={fini:true,meilleur:Math.max(m.meilleur||0,score),restauration:Math.max(m.restauration||0,bilan.total)};sauve.partie=null;enregistre()}}
 function pasFin(dt){
-  const a=finT;finT+=dt;h.sol=true;h.y=solEn(N.fin)*T;
-  if(Math.floor(a/.32)!=Math.floor(finT/.32)&&finT<6){boum(N.fin*T+rnd(-420,300),rnd(60,330),rnd(120,210),60);taches.push({f:'gerbe',a:0,x:N.fin*T+rnd(-300,200),y:rnd(100,400),r:0,R:1100});bip(200,1200,.2,'triangle',.05)}
+  const a=finT;finT+=dt;for(const f of feux)f.t+=dt;feux=feux.filter(f=>f.t<.7);h.sol=true;h.y=solEn(N.fin)*T;
+  if(Math.floor(a/.32)!=Math.floor(finT/.32)&&finT<6){{const x=N.fin*T+rnd(-420,300),y=h.y-rnd(200,440);boum(x,y,rnd(120,210),60);feux.push({x,y,t:0})}taches.push({f:'gerbe',a:0,x:N.fin*T+rnd(-300,200),y:h.y-rnd(100,350),r:0,R:1100});bip(200,1200,.2,'triangle',.05)}
   if(finT>4.6&&etat=='jeu'){etat='fin';ecranFin()}}

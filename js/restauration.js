@@ -2,13 +2,14 @@
    Une "tache" perce le voile gris. Chaque héros a sa forme :
      rond     tache simple
      gerbe    étoile de feu d'artifice (artificier)
+     flocon   étoile de givre à six branches (bonhomme de neige)
      entaille longue coupure (ninja), centrée en x,y, d'angle a
    Le pourcentage d'un niveau compte les couleurs, les étincelles, les créatures sauvées et les secrets. */
 const POIDS={couleurs:50,etincelles:20,creatures:15,secrets:15};
 let taches=[],zones=[],totaux={},secretsVus=[];
 function prepareRestauration(){ // à appeler une fois le niveau chargé, avant de retirer ce qui est déjà pris
   taches=[];secretsVus=[];zones=[];
-  for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(at(x,y)&&!at(x,y-1)&&!N.creux.some(([a,b,c,d])=>x>=a&&x<=b&&y-1>=c&&y-1<=d))zones.push({x:x*T+24,y:y*T-20,ok:false});
+  for(let x=0;x<W;x++)for(let y=1;y<H;y++)if(at(x,y)&&at(x,y)<5&&!at(x,y-1)&&!N.creux.some(([a,b,c,d])=>x>=a&&x<=b&&y-1>=c&&y-1<=d))zones.push({x:x*T+24,y:y*T-20,ok:false});
   totaux={etincelles:etinc.length,creatures:ennemis.length,secrets:N.secrets.length}}
 function couvre(t,x,y){const dx=x-t.x,dy=y-t.y;
   if(t.f!='entaille')return dx*dx+dy*dy<(t.R*.85)**2;
@@ -34,4 +35,6 @@ function perce(g,t,x,y,r){
     for(const[k,o]of[[.34,.45],[.25,1]]){g.globalAlpha=o;g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*k*2,r,0);g.quadraticCurveTo(0,r*k*2,-r,0);g.fill()}g.restore();return}
   if(t.f=='gerbe'){g.save();g.translate(x,y);
     for(const[k,o]of[[1,.45],[.86,1]]){g.globalAlpha=o;g.beginPath();for(let i=0;i<28;i++){const q=i*Math.PI/14+t.x%7,R=r*k*(i%2?.66:i%4?1.12:.98);g.lineTo(Math.cos(q)*R,Math.sin(q)*R)}g.fill()}g.restore();return}
+  if(t.f=='flocon'){g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r*.55,0,7);g.fill();
+    for(const[k,o]of[[1.1,.45],[.95,1]]){g.globalAlpha=o;for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3+Math.PI/6);g.beginPath();g.moveTo(r*.3,-r*.16);g.lineTo(r*.62,-r*.1);g.lineTo(r*.78,-r*.27);g.lineTo(r*.84,-r*.1);g.lineTo(r*k,0);g.lineTo(r*.84,r*.1);g.lineTo(r*.78,r*.27);g.lineTo(r*.62,r*.1);g.lineTo(r*.3,r*.16);g.fill();g.restore()}}g.restore();return}
   const d=g.createRadialGradient(x,y,r*.6,x,y,r);d.addColorStop(0,'#000');d.addColorStop(1,'transparent');g.fillStyle=d;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='#000'}
