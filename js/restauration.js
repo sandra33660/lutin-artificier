@@ -23,14 +23,20 @@ function detail(){const part=(n,t)=>t?n/t:1;return{
   creatures:part(sauves.length,totaux.creatures),secrets:part(secretsVus.length,totaux.secrets)}}
 function pourcent(){const d=detail();let s=0;for(const k in POIDS)s+=POIDS[k]*d[k];return Math.floor(s+1e-6)}
 function chercheSecrets(p){N.secrets.forEach(([a,b,c,d],i)=>{const x=p.x/T,y=(p.y-10)/T;
-  if(!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1){secretsVus.push(i);colore((a+b+1)/2*T,(c+d+1)/2*T,(b-a+3)*T*.6);annonce('Secret découvert !');[523,659,784,1046].forEach((f,i)=>bip(f,f,.16,'square',.05,i*.09))}})}
+  if(!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1){secretsVus.push(i);colore((a+b+1)/2*T,(c+d+1)/2*T,(b-a+3)*T*.6);annonce('Secret découvert ! +5');score+=5;p.vie=Math.min(3,p.vie+1);{const x=(a+b+1)/2*T,y=(d+1)*T;for(let i=0;i<18;i++)parts.push({x,y:y-24,vx:rnd(-150,150),vy:rnd(-360,-120),t:rnd(.6,1.1),T:1.1,c:i%2?'#facc32':'#fff4dc',s:6,g:520,f:1})}[523,659,784,1046].forEach((f,i)=>bip(f,f,.16,'square',.05,i*.09))}})}
 /* sauvegarde compacte */
 const plieRestauration=()=>({taches:taches.slice(-500).map(t=>[t.f,t.x,t.y,t.R,+t.a.toFixed(2)]),zones:zones.map(z=>z.ok?1:0).join(''),secrets:[...secretsVus]});
 function deplieRestauration(r){if(!r||!Array.isArray(r.taches)||typeof r.zones!='string'||!Array.isArray(r.secrets))return;
   taches=r.taches.filter(t=>Array.isArray(t)&&t.slice(1).every(Number.isFinite)).map(([f,x,y,R,a])=>({f,x,y,R,a,r:R}));
   if(r.zones.length==zones.length)zones.forEach((z,i)=>z.ok=r.zones[i]=='1');secretsVus=r.secrets.filter(i=>N.secrets[i])}
 /* dessin d'une tache dans le masque (x, y, r en pixels du masque) */
+const TAMPONS={}; // les étoiles et flocons sont dessinés une seule fois, puis copiés : bien plus léger sur téléphone
 function perce(g,t,x,y,r){
+  if(t.f!='gerbe'&&t.f!='flocon'){trace(g,t,x,y,r);return}
+  const v=t.f=='gerbe'?Math.abs(t.x)%4:0,k=t.f+v;
+  if(!TAMPONS[k]){const c=TAMPONS[k]=document.createElement('canvas');c.width=c.height=160;trace(c.getContext('2d'),{f:t.f,x:v*1.7},80,80,68)}
+  g.globalAlpha=1;const l=r*80/68;g.drawImage(TAMPONS[k],x-l,y-l,l*2,l*2)}
+function trace(g,t,x,y,r){
   if(t.f=='entaille'){g.save();g.translate(x,y);g.rotate(t.a);
     for(const[k,o]of[[.34,.45],[.25,1]]){g.globalAlpha=o;g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*k*2,r,0);g.quadraticCurveTo(0,r*k*2,-r,0);g.fill()}g.restore();return}
   if(t.f=='gerbe'){g.save();g.translate(x,y);

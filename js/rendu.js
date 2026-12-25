@@ -1,14 +1,13 @@
 /* Affichage : décor, voile gris percé par les couleurs, puis héros et effets par-dessus. */
 const cv=$('g'),X=cv.getContext('2d'),cam={x:0,y:0};
 const gris=document.createElement('canvas'),GX=gris.getContext('2d');
-const ETOILES=Array.from({length:50},()=>[Math.random(),Math.random()]);let VW=1040,VH=585;
+let VW=1040,VH=585;
 function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(1040,585/r):680; // hauteur de monde visible : plus grand = vue plus large
   VW=Math.round(VH*r);VH=Math.round(VH);const s=Math.min(2,Math.max(1,innerHeight*Math.min(devicePixelRatio||1,2)/VH));cv.width=VW*s;cv.height=VH*s;cv.s=s;gris.width=Math.ceil(VW/8);gris.height=Math.ceil(VH/8)}
 addEventListener('resize',taille);taille();
-function repete(img,k,y){const w=img.width*3;for(let x=-((cam.x*k)%w);x<VW;x+=w)X.drawImage(img,Math.round(x),Math.round(y),w,img.height*3)}
 const spr=(im,x,y,d=1,k=3)=>{X.save();X.translate(Math.round(x),Math.round(y));X.scale(d,1);X.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k);X.restore()};
 const obj=(n,x,y,k=1)=>{const[a,w,hh,im=OBJ]=OBJETS[n];if(im.complete)X.drawImage(im,a,0,w,hh,Math.round(x-w*k/2),Math.round(y-hh*k),w*k,hh*k)};
-const THEMES={confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs}},SANS_THEME={trou:'#2e1830',bord:'#2b101c'};
+const THEMES={etincelles:{trou:'#24123a',bord:'#2a0f14',blocs:ETI.blocs},confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs}};
 function couche(im,vitesse,y,k){if(!im.complete||!im.width)return;const w=im.width*k;for(let x=-((cam.x*vitesse)%w);x<VW;x+=w)X.drawImage(im,Math.floor(x),Math.round(y),Math.ceil(w)+1,im.height*k)}
 function dessineFond(){
   const cy=cam.y-(H*T-VH); // 0 tout en bas du niveau, négatif quand on grimpe
@@ -17,12 +16,13 @@ function dessineFond(){
     const m=VH-90-cy*.12;couche(CONF.montagnes,.3,m-259*1.4,1.4);X.fillStyle='#f3d3c4';X.fillRect(0,m-2,VW,VH);
     couche(CONF.collines,.6,VH-30-cy*.3-341*1.1,1.1);return}
   if(N.theme=='cavernes'){X.fillStyle='#1c1a4a';X.fillRect(0,0,VW,VH);const k=VH*1.12/362;couche(CAV.lointain,.1,-VH*.05-cy*.04,k);couche(CAV.colonnes,.3,-VH*.04-cy*.08,k);const b=VH*.8-cy*.3;couche(CAV.rochers,.6,b-362*1.5,1.5);X.fillStyle='#2a2758';X.fillRect(0,b-3,VW,VH);return}
-  const[c1,c2]=N.ciel,n=12;for(let i=0;i<n;i++){const k=i/(n-1);X.fillStyle=`rgb(${c1.map((v,j)=>Math.round(v+(c2[j]-v)*k))})`;X.fillRect(0,Math.floor(i*VH/n),VW,Math.ceil(VH/n)+1)}
-  X.fillStyle='#fff4dc';for(const[a,b]of ETOILES)X.fillRect(((a*VW-cam.x*.05)%VW+VW)%VW|0,b*VH*.55|0,3,3);
-  const oy=VH-613-cy*.15;repete(F1,.15,oy+30);repete(F2,.3,oy+60);repete(VIL,.45,VH-536-cy*.3)}
+  // royaume des Étincelles : ciel, village au loin, ateliers tout près
+  X.fillStyle='#5630a0';X.fillRect(0,0,VW,VH);couche(ETI.ciel,.1,-cy*.03,VH*.95/362);
+  couche(ETI.village,.3,VH*.7-cy*.15-245*1.6,1.6);const f=VH*.82-cy*.3;X.fillStyle='#4a2c80';X.fillRect(0,VH*.7-cy*.15-22,VW,VH);
+  couche(ETI.ateliers,.6,f-222*1.45,1.45);X.fillStyle='#2c1746';X.fillRect(0,f+138*1.45,VW,VH)}
 function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   const v=(x*7+y*3)%4;
-  const th=THEMES[N.theme];if(!th){X.drawImage(c==1?(y&&!solide(x*T+9,y*T-9)&&y<H?TS.herbe[v]:TS.terre[v]):c==2?TS.plat:TS.fiss,px,py,T,T);return}
+  const th=THEMES[N.theme];
   if(!th.blocs.complete)return;const B=th.blocs;
   if(c==EAU){const q=Math.round(Math.sin(temps*2+x*.9)*3);X.fillStyle='#1a86dc';X.fillRect(px,py+24,T,24);X.drawImage(B,528,0,48,48,px,py+q,T,T-q);return}
   if(c==FOND_EAU){let p=1;while(at(x,y-p)==FOND_EAU)p++;X.fillStyle=['#0f63b8','#0d58a8','#0b4d98','#094388'][Math.min(3,p-1)];X.fillRect(px,py,T,T);
@@ -37,20 +37,23 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   else X.drawImage(B,i*48,0,48,48,px,py,T,T)}
 function dessineNiveau(){
   const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
-  const D=THEMES[N.theme]||SANS_THEME;for(const[n,x]of N.decor||[])if(Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  const D=THEMES[N.theme];for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
     bloc(c,x,y,x*T,y*T);
     if(c==1&&y>=0&&y<H){X.fillStyle=D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
-  for(const m of mobiles)for(let x=0;x<m.w;x+=T){const w=Math.min(T,m.w-x);X.drawImage(TS.plat,0,0,w/3,16,m.x+x,m.y,w,T)}
+  N.secrets.forEach(([a,b,c,d],i)=>obj(secretsVus.includes(i)?'coffreOuvert':'coffre',(a+b+1)/2*T,(d+1)*T+2)); // un coffre par secret
+  for(const m of mobiles)X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168)
   for(const d of N.drapeaux)obj(cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
   for(const s of stalactites)if(s.etat!='absente'&&CAV.blocs.complete)X.drawImage(CAV.blocs,624,0,64,64,Math.round(s.x-32+(s.etat=='tremble'?Math.sin(temps*70)*3:0)),Math.round(s.y)-4,64,64);
   obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
 function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
-  const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(im.length){const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}else X.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3);X.restore()};
-  for(const e of ennemis){const d=ENNEMIS[e.k];if(d.cas)pose([e.f?4:d.cas(e),d.ligne+3],e,e.k=='guimauve'&&e.t>.95&&e.y>=e.sol?.86:1);else pose(corrompt(d.image(e)),e,e.k=='goutte'?1+Math.sin(e.t*9)*.07:1);
+  const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(e.roule){X.translate(0,-28);X.rotate(e.roule);X.translate(0,28)}{const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}X.restore()};
+  for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0)continue;e.roule=d.roule?.(e)?e.t*14:0;
+    pose([e.f&&!e.meche?4:d.cas(e),d.ligne+PLANCHES[d.planche][4]],e,e.k=='guimauve'&&e.t>.95&&e.y>=e.sol||e.k=='automate'&&e.t>1.25&&e.y>=e.sol?.86:1);
     if(e.gel>0&&CAV.blocs.complete){const l=(d.l||26)+10,t=d.h+6;X.globalAlpha=e.gel<1.5&&Math.floor(temps*10)%2?.2:.42;X.drawImage(CAV.blocs,480,0,48,48,Math.round(e.x-l),Math.round(e.y-t+4),l*2,t);X.globalAlpha=1}}
-  for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);const l=ENNEMIS[e.k].ligne;pose(l>=0?[5+(Math.floor(e.t*4)&1),l]:S[e.k+'Libre'],e,1+Math.sin(e.t*12)*.08,-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
+  for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);const l=ENNEMIS[e.k].ligne;e.roule=0;pose([5+(Math.floor(e.t*4)&1),l],e,1+Math.sin(e.t*12)*.08,-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
 function dessineVoile(){
   GX.globalCompositeOperation='source-over';GX.clearRect(0,0,gris.width,gris.height);GX.fillStyle='#777';GX.fillRect(0,0,gris.width,gris.height);GX.globalCompositeOperation='destination-out';
   for(const t of taches){const x=(t.x-cam.x)/8,y=(t.y-cam.y)/8,r=t.r/8,m=r*1.15;if(r<.5||x+m<0||x-m>gris.width||y+m<0||y-m>gris.height)continue;perce(GX,t,x,y,r)}GX.globalAlpha=1
@@ -62,7 +65,7 @@ function rendu(){
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();dessineVoile();
   X.save();X.translate(ox,oy);
   X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
-  dessineFleurs();
+  dessineLueurs();dessineFleurs();
   for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();dessineCreatures();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
