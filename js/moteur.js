@@ -51,7 +51,7 @@ function pasHeros(dt){
   p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L),limiteSonges(L),limiteEcole(L));
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
-  const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;p.fige=false;
+  const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;if(N.plafond&&p.y<-3*T){p.y=-3*T;p.vy=Math.max(0,p.vy)}p.sol=false;p.mob=null;p.fige=false;
   if(p.vy>=0){
     for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==4&&choc>0){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=p.pilon=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':p.qui=='neige'?'flocon':'gerbe');break}
       if(c==1||c==3||c==5||c==6||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
