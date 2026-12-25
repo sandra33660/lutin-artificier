@@ -38,6 +38,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/songes_dessins.js` | ses images : vraies planches ; étoiles et veilleuses dessinées par le code |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
+| `js/intro.js` | cinématique d'introduction : cinq illustrations, textes, musique |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
 | `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
 | `js/effets.js`, `js/rendu.js` | particules, affichage |
@@ -64,6 +65,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Le refuge des lumières, version simple
 - [x] Refuge plus vivant : bancs, jeux à deux, fête autour de la fontaine
 - [x] Les héros se rencontrent au fil de l'aventure
+- [x] Cinématique d'introduction
 - [ ] Version itch.io, puis Android
 
 ## Droits
