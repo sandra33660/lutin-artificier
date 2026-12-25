@@ -8,23 +8,23 @@
    ennemis : [type, colonne]     mobiles : [départ, ligne, largeur, course] */
 const NIVEAUX={
  village:{
-  nom:'Le village éteint',musique:'village',l:176,h:14,depart:3,fin:166,
-  ciel:[[34,30,92],[232,112,122]],
+  nom:'Le royaume des Étincelles',musique:'village',theme:'etincelles',l:176,h:14,depart:3,fin:166,
   sol:[[0,22,11],[26,38,11],[39,46,9],[50,66,11],[75,95,10],[96,103,6],[104,120,10],[129,150,11],[151,175,10]],
-  plat:[[12,15,8],[17,20,6],[29,32,8],[55,58,8],[60,63,6],[69,70,9],[72,73,8],[80,84,7],[108,111,7],[113,116,5],[134,137,8],[140,143,6]],
+  plat:[[12,15,8],[17,20,6],[29,32,8],[55,58,8],[60,63,6],[69,70,9],[72,73,8],[80,84,7],[108,111,7],[113,116,5],[134,137,8],[140,143,6],[87,90,3]],
+  gelees:[[85,85,9]],
   creux:[[39,44,10,10],[97,101,8,9]],
   fissures:[[96,8],[96,9]],
   mobiles:[[122,9,3.5,3]],
-  ennemis:[['goutte',14],['goutte',31],['goutte',43],['cloche',36],['goutte',56],['cloche',62],['eteignoir',64],['goutte',82],['cloche',87],['eteignoir',91],['goutte',107],['cloche',114],['eteignoir',117],['goutte',133],['goutte',138],['cloche',141],['eteignoir',147],['goutte',156]],
+  ennemis:[['flamme',14],['scarabee',31],['flamme',43],['fusee',36],['bombe',56],['fusee',62],['automate',64],['scarabee',82],['fusee',87],['automate',91],['bombe',107],['fusee',114],['automate',117],['flamme',133],['scarabee',138],['fusee',141],['lave',147],['bombe',156]],
   caisses:[[8,10],[34,10],[57,7],[78,9],[93,9],[110,6],[131,10],[153,9]],
   drapeaux:[52,105,130],
   etincelles:[[5,10],[6,10],[7,10],[23.5,7],[24.5,7],[40,8],[41,8],[42,8],[41,10],[42,10],[43,10],[44,10],[47.5,7],[48.5,7],[76,9],[77,9],[98,9],[99,9],[100,9],[101,9],[97,5],[99,5],[101,5],[103,5],[122,7],[124,7],[126,7],[145,10],[146,10],[158,9],[159,9],[160,9]],
-  secrets:[[39,44,10,10],[97,101,8,9]],
-  mots:[[37.6,7.2,'Un petit trou... pour un petit héros ?'],[92.5,7.6,'Ce mur est fissuré.']]
+  secrets:[[39,44,10,10],[97,101,8,9],[87,90,1,2]],
+  decor:[['lampe',1],['panneau',4.5],['tonneau',9],['fusees',10.4],['lampe',18],['engrenage',21],['banniere',27],['fourneau',29.5],['lampe',34.5],['torche',45.6],['corde',51.5],['chaudiere',54],['lampe',59],['engrenage',61.5],['wagon',63.5],['banniere',76],['torche',79],['fourneau',82],['lampe',90.5],['torche',97],['torche',102],['engrenage',106],['lampe',109],['tonneau',112],['tonneau',113.4],['manche',118],['panneau',130.5],['chaudiere',134],['lampe',137],['fourneau',142],['engrenage',145],['banniere',149],['corde',152],['lampe',155],['fusees',158.5],['engrenage',161],['torche',164],['lampe',171.5],['fourneau',174]],
+  mots:[[37.6,7.2,'Un petit trou... pour un petit héros ?'],[92.5,7.6,'Ce mur est fissuré.'],[82,5,'Ce ressort va très haut...']]
  },
  confiseries:{
   nom:'Le royaume des confiseries',musique:'confiseries',theme:'confiseries',l:196,h:22,depart:3,fin:186,
-  ciel:[[88,60,214],[250,170,140]],
   sol:[[0,24,17],[25,36,12],[40,52,14],[53,66,3],[67,84,14],[85,92,5],[93,104,14],[107,109,15],[112,114,14],[117,119,14],[124,136,12],[137,150,2],[151,170,12],[174,195,12]],
   plat:[[9,11,14],[14,17,12],[29,32,9],[44,46,11],[71,74,11],[77,80,9],[97,100,11],[127,129,9],[152,153,4],[155,157,6],[159,161,8],[163,166,9],[178,180,9]],
   gelees:[[21,22,16],[107,109,14],[112,114,13],[117,119,13],[133,134,11]],
@@ -78,5 +78,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();libres=[];prepareRestauration();
+  prepareGlace();libres=[];prepareRestauration();prepareMachines();
 }

@@ -25,7 +25,7 @@ function pas(dt){
   temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasEffets(dt)}
+  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasEffets(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;

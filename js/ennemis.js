@@ -4,12 +4,23 @@
    vol : flotte   bouge : son comportement */
 const marche=(e,v,dt)=>{e.x+=e.d*v*dt;if(e.x<e.a){e.x=e.a;e.d=1}if(e.x>e.b){e.x=e.b;e.d=-1}};
 const ENNEMIS={
- goutte:{pv:1,h:46,image:()=>S.goutte,bouge(e,dt){marche(e,70,dt)}},
- cloche:{pv:1,h:46,vol:150,image:e=>Math.sin(e.t*14)>0?S.cloche2:S.cloche,
-  bouge(e){e.x=e.x0+Math.sin(e.t*.9)*130;e.y=e.y0+Math.sin(e.t*2.3)*46+30;e.d=Math.cos(e.t*.9)>0?1:-1}},
- eteignoir:{pv:2,h:80,image:()=>S.eteignoir,
-  bouge(e,dt){if(e.y>=e.sol){if(e.t>1.5){e.t=0;e.vy=-620;e.d=Math.sign(h.x-e.x)||1}}else marche(e,130,dt);
+ // royaume des Étincelles
+ flamme:{pv:1,h:46,planche:'etincelles',ligne:0,cas:e=>e.y<e.sol-3?7:Math.floor(e.t*7)&3,bouge(e,dt){ // avance par petits bonds
+   if(e.y>=e.sol&&e.t%1.6<.05)e.vy=-330;marche(e,70,dt);e.vy+=1300*dt;e.y=Math.min(e.sol,e.y+e.vy*dt);if(e.y>=e.sol&&e.vy>0)e.vy=0}},
+ scarabee:{pv:1,h:46,planche:'etincelles',ligne:1,roule:e=>e.t%3.4>2.3,cas:e=>e.t%3.4>2.3?7:Math.floor(e.x/16)&3,bouge(e,dt){marche(e,e.t%3.4>2.3?210:65,dt)}}, // se met en boule et fonce
+ fusee:{pv:1,h:40,l:30,vol:165,planche:'etincelles',ligne:5,cas:e=>Math.floor(e.t*8)&3,
+  bouge(e){e.x=e.x0+Math.sin(e.t*.9)*140;e.y=e.y0+Math.sin(e.t*2.3)*46+30;e.d=Math.cos(e.t*.9)>0?1:-1}},
+ automate:{pv:2,h:80,planche:'etincelles',ligne:4,cas:e=>e.y<e.sol-3?7:e.t>1.1?1:0,
+  bouge(e,dt){if(e.y>=e.sol){if(e.t>1.5){e.t=0;e.vy=-620;e.d=Math.sign(h.x-e.x)||1;bip(240,520,.12,'triangle',.04)}}else marche(e,130,dt);
    e.vy+=1700*dt;e.y=Math.min(e.sol,e.y+e.vy*dt);if(e.y>=e.sol)e.vy=0}},
+ bombe:{pv:1,h:54,planche:'etincelles',ligne:3,bouquet:true,cas:e=>e.meche>0?4+(Math.floor(e.meche*12)&1):Math.floor(e.x/14)&3,bouge(e,dt){
+   // allume sa mèche quand on approche, explose, puis revient ; touchée à temps, elle devient un bouquet
+   if(e.meche>0){e.meche-=dt;if(Math.floor(e.meche*8)!=Math.floor((e.meche+dt)*8)){e.f=.06;bip(900,900,.04,'square',.04)}
+     if(e.meche<=0){bruit(.4,.2,900);secoue=calme?0:6;for(let i=0;i<26;i++)parts.push({x:e.x,y:e.y-26,vx:rnd(-280,280),vy:rnd(-280,90),t:rnd(.3,.7),T:.7,c:['#6a5a88','#3a2c52','#ff8a2a'][i%3],s:12,g:0,f:3});
+       if(Math.hypot(h.x-e.x,h.y-40-(e.y-26))<100&&!h.mort&&etat=='jeu')blesse(Math.sign(h.x-e.x)||1);e.absent=4}
+     return}
+   if(Math.abs(h.x-e.x)<115&&Math.abs(h.y-e.y)<90)e.meche=1.1;else marche(e,60,dt)}},
+ lave:{pv:3,h:92,l:34,planche:'etincelles',ligne:2,cas:e=>Math.floor(e.x/26)&3,bouge(e,dt){const vu=Math.abs(h.y-e.y)<120&&Math.abs(h.x-e.x)<300;if(vu&&Math.abs(h.x-e.x)>30)e.d=Math.sign(h.x-e.x);marche(e,vu?70:38,dt)}},
  // royaume des confiseries
  bonbon:{pv:1,h:52,planche:'confiseries',ligne:0,cas:e=>Math.floor(e.x/22)&3,bouge(e,dt){ // fonce quand il voit le héros
    const vu=Math.abs(h.y-e.y)<70&&Math.abs(h.x-e.x)<260;if(vu&&!e.vu){e.d=Math.sign(h.x-e.x)||1;bip(300,520,.1,'square',.03)}e.vu=vu;marche(e,vu?185:75,dt)}},
@@ -27,7 +38,7 @@ const ENNEMIS={
 };
 function nouvelEnnemi(n,k,x,[a,b,r]){const d=ENNEMIS[k],y=r*T-(d.vol||0);return{n,k,x,y,x0:x,y0:y,a:a*T+26,b:(b+1)*T-26,d:-1,vy:0,sol:r*T,pv:d.pv,t:rnd(0,6),f:0}}
 let libres=[]; // créatures libérées, en train de fêter ça
-function libere(e){e.mort=1;sauves.push(e.n);score+=2;libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
+function libere(e){e.mort=1;sauves.push(e.n);score+=2;if(ENNEMIS[e.k].bouquet){boum(e.x,e.y-150,150,56);feux.push({x:e.x,y:e.y-150,t:0})}else libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
   colore(e.x,e.y-26,150);for(let i=0;i<16;i++)parts.push({x:e.x+rnd(-20,20),y:e.y-rnd(0,50),vx:rnd(-120,120),vy:rnd(-220,-60),t:rnd(.5,1),T:1,c:['#ff8ab0','#facc32','#fff4dc','#4fe0c0'][i%4],s:6,g:260,f:1});
   [660,880,1100].forEach((f,i)=>bip(f,f*1.1,.12,'triangle',.08,i*.07))}
 function pasLibres(dt){for(const e of libres){e.t+=dt;if(e.t>1.5){e.x+=e.d*(ENNEMIS[e.k].vol?150:230)*dt;if(ENNEMIS[e.k].vol)e.y-=170*dt}
@@ -36,7 +47,7 @@ function pasLibres(dt){for(const e of libres){e.t+=dt;if(e.t>1.5){e.x+=e.d*(ENNE
 function toucheEnnemi(e,degats){if(e.gel>0){e.pv=0;givre(e.x,e.y-30,22);bruit(.15,.12,3500)}e.pv-=degats;e.f=.15;
   if(e.pv<=0)libere(e);else{e.x+=h.d*20;bip(220,160,.1)}}
 function pasEnnemis(dt){
-  for(const e of ennemis){if(e.mort)continue;const d=ENNEMIS[e.k];e.t+=dt;e.f=Math.max(0,e.f-dt);if(Math.abs(e.x-h.x)>1100)continue;
+  for(const e of ennemis){if(e.mort)continue;const d=ENNEMIS[e.k];if(e.absent>0){e.absent-=dt;e.y=-9999;if(e.absent<=0){e.x=e.x0;e.y=e.sol;pouf(e.x,e.y,8)}continue}e.t+=dt;e.f=Math.max(0,e.f-dt);if(Math.abs(e.x-h.x)>1100)continue;
     if(e.gel>0){e.gel-=dt;e.t-=dt;continue}
     d.bouge(e,dt);
     if(etat=='jeu'&&!finT&&!h.mort&&Math.abs(e.x-h.x)<h.def.l+(d.l||21)&&h.y>e.y-d.h&&h.y-h.def.h<e.y){
