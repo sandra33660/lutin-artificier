@@ -14,7 +14,11 @@ const HEROS={
   image:planche('images/neige.png'),c:150,hc:110,pied:106,foulee:{marche:80,course:132},
   anims:{idle:[0,0,0,1,1,1,2],marche:[8,10,9,7],course:[5,3,8,10,7],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[22,23],ko:[24,25],pilon:[11]}}
 };
+HEROS.gardien={nom:'Gardien',l:23,h:82,vitesse:275,saut:760,air:'plane',attaque:'feuilles',tir:'racines',crampons:true, // rejoint l'équipe une fois libéré
+  image:planche('images/gardien.png'),c:270,hc:140,pied:134,foulee:{marche:84,course:140},
+  anims:{idle:[0,0,1,1,2,2,3],marche:[4,5,6,7,8],course:[4,5,6,7,8],monte:[10],haut:[11],apex:[11],chute:[12],pose:[14],att:[19,20,21,22],tir:[25],mal:[15,16],ko:[17,18]}};
 const EQUIPE=['artificier','ninja','neige'];
+const rejoint=()=>{if(!EQUIPE.includes('gardien'))EQUIPE.push('gardien')};if(sauve.gardien)rejoint();
 function choisitImage(p){ // quelle case montrer maintenant
   const A=p.def.anims,v=Math.abs(p.vx),boucle=(l,x)=>l[Math.floor(x)%l.length];
   if(p.mort)return p.mort>1.1?A.ko[0]:A.ko.at(-1);

@@ -57,9 +57,22 @@ const NIVEAUX={
   secrets:[[122,126,9,11],[165,172,8,9],[120,129,3,4]],
   decor:[['cristalBleu',1],['arche',9],['champignon',16],['lanterne',21],['cristalViolet',32],['champignon',40],['lanterne',47],['cristalBleu',50],['champignon',59],['cristalViolet',64],['cristalBleu',71],['lanterne',83],['champignon',74],['lanterne',103],['cristalViolet',108],['champignon',116],['cristalBleu',121],['champignon',127],['cristalBleu',132],['cristalViolet',145],['champignon',153],['lanterne',162],['cristalBleu',168],['cristalViolet',175],['arche',184],['champignon',193],['cristalBleu',196]],
   mots:[[20,10,'Le souffle du bonhomme de neige gèle l\u2019eau.'],[41,8.6,'Gèle la cascade, puis fais-la éclater !'],[57.5,6.2,'Une créature gelée fait une bonne marche.'],[83,8,'La glace finit par fondre...'],[160,6.4,'Et derrière cette cascade ?']]
+ },
+ foret:{ // boss : [colonne du gardien, première et dernière colonne de la clairière]
+  nom:'La forêt enchantée',musique:'foret',theme:'foret',l:78,h:14,depart:3,fin:68,boss:[55,41,60],
+  sol:[[0,14,11],[18,26,10],[30,34,9],[35,77,11]],
+  plat:[[15,16,9],[20,22,4],[27,28,7],[44,46,8],[55,57,8]],
+  creux:[[31,34,10,10]],fissures:[],mobiles:[],
+  ennemis:[['ronce',9],['papillon',13],['ronce',22],['papillon',25],['ronce',33],['papillon',36]],
+  caisses:[[7,10],[24,9],[42,10],[59,10]],
+  drapeaux:[38],
+  etincelles:[[5,10],[6,10],[11,10],[12,10],[19,9],[20,9],[25,9],[31,8],[32,8],[32,10],[33,10],[36,10],[64,10],[65,10],[66,10]],
+  secrets:[[20,22,2,3],[31,33,10,10]],
+  decor:[['arche4',1.5],['champignon',7],['arche2',11],['arche1',20],['champignon',26],['arche3',32],['arche4',39.5],['arche4',61.5],['champignon',63],['arche2',73]],
+  mots:[[7.5,7.6,'Les ronces se hérissent : frappe-les, ne saute pas dessus.'],[36.5,7.6,'Quelqu\u2019un gronde dans la clairière...']]
  }
 };
-const ORDRE=['village','confiseries','cavernes'];
+const ORDRE=['village','confiseries','cavernes','foret'];
 let N,map,seg,etinc,caisses,ennemis,mobiles,W,H;
 const solEn=x=>N.sol.find(s=>x>=s[0]&&x<=s[1])[2]; // ligne du sol dans une colonne
 const at=(x,y)=>x<0||x>=W?1:y<0&&N.plafond?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
@@ -78,5 +91,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();libres=[];prepareRestauration();prepareMachines();
+  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();
 }

@@ -5,6 +5,14 @@ const COUCHES={nappe:0,basse:0,melodie:0,percussions:8,arpege:18,echo:35,cloches
 const NOTES={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const hz=n=>440*2**((NOTES[n[0]]+12*(+n.at(-1)+1)-69)/12);
 const MORCEAUX={
+ foret:{tempo:100,
+  accords:['E3 G3 B3','C3 E3 G3','G3 B3 D4','D3 F3 A3','E3 G3 B3','C3 E3 G3','A3 C4 E4','B3 D4 F4','C3 E3 G3','G3 B3 D4','A3 C4 E4','E3 G3 B3','C3 E3 G3','D3 F3 A3','E3 G3 B3','E3 G3 B3'].map(a=>a.split(' ')),
+  melodie:['B4 . E5 . . G5 . .','E5 . . C5 . . G4 .','B4 . D5 . . G5 . .','F5 . . D5 . . A4 .','B4 . E5 . G5 . B5 .','G5 . E5 . C5 . . .','A4 . C5 . E5 . C5 .','D5 . . B4 . . . .',
+   'G5 . . E5 . . C5 .','D5 . . G5 . . B4 .','C5 . E5 . A5 . G5 .','B4 . . . E5 . . .','C5 . E5 . G5 . E5 .','F5 . D5 . A4 . D5 .','E5 . . B4 . . G4 .','E4 . . . . . . .'].map(m=>m.split(' '))},
+ gardien:{tempo:150,
+  accords:['E3 G3 B3','E3 G3 B3','C3 E3 G3','D3 F3 A3','E3 G3 B3','E3 G3 B3','F3 A3 C4','B3 D4 F4','A3 C4 E4','E3 G3 B3','F3 A3 C4','C3 E3 G3','A3 C4 E4','D3 F3 A3','E3 G3 B3','E3 G3 B3'].map(a=>a.split(' ')),
+  melodie:['E5 . E5 G5 . E5 B4 .','E5 . E5 G5 . B5 G5 .','G5 . E5 C5 . E5 G5 .','F5 . D5 A4 . D5 F5 .','E5 . E5 G5 . E5 B4 .','E5 . G5 B5 . G5 E5 .','A5 . F5 C5 . F5 A5 .','B5 . . F5 . D5 B4 .',
+   'C5 . E5 A5 . E5 C5 .','B4 . E5 G5 . E5 B4 .','A4 . C5 F5 . C5 A4 .','G4 . C5 E5 . G5 E5 .','A5 . . E5 . C5 A4 .','D5 . F5 A5 . F5 D5 .','E5 . B4 E5 . G5 B5 .','E5 . . . . . . .'].map(m=>m.split(' '))},
  village:{tempo:112,
   accords:['A3 C4 E4','F3 A3 C4','C3 E3 G3','G3 B3 D4','A3 C4 E4','F3 A3 C4','C3 E3 G3','G3 B3 D4','F3 A3 C4','G3 B3 D4','E3 G3 B3','A3 C4 E4','F3 A3 C4','G3 B3 D4','C3 E3 G3','C3 E3 G3'].map(a=>a.split(' ')),
   // une mesure par ligne, huit croches ; "." = la note continue ou se tait
@@ -41,9 +49,9 @@ const Musique={
   if(!AC||AC.state!='running')return;
   if(!this.bus){this.bus=AC.createGain();this.bus.gain.value=0;this.bus.connect(AC.destination)}
   const joue=son&&this.active&&etat!='titre';this.bus.gain.setTargetAtTime(joue?(h.mort?.2:.6):0,AC.currentTime,.15);
-  const m=MORCEAUX[N.musique];if(!m||!joue){this.suivant=0;return}
+  const m=MORCEAUX[enCombat()?'gardien':N.musique];if(!m||!joue){this.suivant=0;return}
   if(this.suivant<AC.currentTime)this.suivant=AC.currentTime+.05;
-  while(this.suivant<AC.currentTime+.25){this.croche(AC,this.bus,m,this.pas++,this.suivant,finT?100:pourcent());this.suivant+=30/m.tempo}},
+  while(this.suivant<AC.currentTime+.25){this.croche(AC,this.bus,m,this.pas++,this.suivant,finT?100:enCombat()?40+30*(1-boss.pv/PV_BOSS):pourcent());this.suivant+=30/m.tempo}},
  depuisLeDebut(){this.pas=0}
 };
 setInterval(()=>Musique.avance(),60);

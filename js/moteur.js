@@ -10,7 +10,7 @@ function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...
 let feux=[],rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
 /* ---------- actions ---------- */
 function frappe(){if(h.att>0||h.mal>0||h.mort||finT)return;const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
-function tire(){if(h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(h.fus<t.cout){bip(140,90,.12);return}
+function tire(){if(h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(t.pose){h.tir=t.attente;h.pose=.35;t.pose(h);return}if(h.fus<t.cout){bip(140,90,.12);return}
   h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree*(k=='shuriken'&&amelioree('acier')?1.8:1)});t.son()}
 function changeHeros(){if(h.change>0||h.mort||h.mal>0||finT)return;
   // le suivant qui a la place de tenir ici
@@ -23,9 +23,9 @@ function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1
 /* ---------- un pas de temps ---------- */
 function pas(dt){
   temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
-  for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
+  for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+88,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasEffets(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasEffets(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
@@ -42,10 +42,11 @@ function pasHeros(dt){
     else if(p.accroche){p.buf=0;p.vy=-D.saut*.95;p.vx=-p.accroche*210;p.bloc=.1;p.propulse=true;p.accroche=0;bip(340,700,.12);pouf(p.x,p.y-10,5);colore(p.x+dir*24,p.y-20,120,'entaille',1.5)}
     else if(p.air){p.buf=0;if(AIR[D.air](p)){p.air=false;p.propulse=true}}}
   if(!Actions.tenue('sauter')&&p.vy<-320&&!p.propulse)p.vy=-320;
-  p.vy=Math.min(p.vy+2150*dt,p.accroche?110:p.pilon?1250:900);
+  if(p.sol||!Actions.tenue('sauter')||p.qui!='gardien')p.plane=false;
+  p.vy=Math.min(p.vy+(p.plane&&p.vy>0?700:2150)*dt,p.accroche?110:p.plane?125:p.pilon?1250:900);
   // horizontal
   if(p.sol&&p.mob)p.x+=p.mob.dx;
-  p.x=clamp(p.x+p.vx*dt,L+2,W*T-L-2);
+  p.x=clamp(p.x+p.vx*dt,...bornes(L));
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
   const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;p.fige=false;
@@ -66,6 +67,7 @@ function pasHeros(dt){
 function interactions(p){
   const a=ATTAQUES[p.def.attaque],HH=p.def.h;
   if(p.att>a.duree*.2&&p.att<a.duree*.8)for(const e of ennemis){const dx=(e.x-p.x)*p.d;if(!e.mort&&!p.touches.has(e)&&dx>-20&&dx<a.portee&&Math.abs(e.y-26-(p.y-a.y))<66){p.touches.add(e);toucheEnnemi(e,a.degats)}}
+  if(p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(boss)&&frappeBoss(p,a))p.touches.add(boss);
   if(amelioree('aimant'))for(const e of etinc){const dx=p.x-e.x,dy=p.y-HH/2-e.y,q=Math.hypot(dx,dy);if(q<150&&q>1){e.x+=dx/q*7;e.y+=dy/q*7}}
   etinc=etinc.filter(e=>{if(Math.abs(e.x-p.x)<p.def.l+17&&e.y>p.y-HH-16&&e.y<p.y+12){score++;pris.push(e.n);bip(880,1320,.09,'square',.04);parts.push({x:e.x,y:e.y,vx:0,vy:-60,t:.3,T:.3,c:'#fff4dc',s:12,g:0,f:0});return false}return true});
   for(const c of caisses)if(c.t>0)c.t-=1/60;else if(p.fus<fuseesMax()&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-(p.y-24))<56){p.fus=Math.min(fuseesMax(),p.fus+3);c.t=7;bip(330,660,.18);pouf(c.x,c.y+20,6)}
