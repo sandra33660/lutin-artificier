@@ -103,5 +103,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();if(N.paisible)prepareRefuge();
+  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();if(N.paisible)prepareRefuge();
 }

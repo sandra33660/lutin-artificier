@@ -146,7 +146,7 @@ const etape5=async()=>{const p=await ouvre();
   const a=essai();sauve.ameliorations.push('racines','feuillage');const b=essai();o.mieux=b.every((v,i)=>v>a[i]*1.25);o.mesures=[a,b].join(' | ');
   // 100 % : fêté une seule fois
   sauve.niveaux={village:{fini:true,restauration:100,meilleur:80,reste:{secrets:0,etincelles:0,creatures:0,couleurs:false}}};sauve.bourse=7;sauve.fetes=[];ouvre('carte');o.fete=sauve.bourse==107&&$('bourse').textContent=='107'&&!!document.querySelector('.fete .etoile');ouvre('carte');o.feteUneFois=sauve.bourse==107&&!document.querySelector('.fete')&&!!document.querySelector('.parfait .etoile');
-  o.fiches=Object.keys(ENNEMIS).every(k=>NOMS_CREATURES[k]&&['caractere','habitudes','anecdote'].every(c=>FICHES_CREATURES[k]?.[c]));return o});
+  o.fiches=Object.keys(ENNEMIS).filter(k=>ENNEMIS[k].planche!='songes').every(k=>NOMS_CREATURES[k]&&['caractere','habitudes','anecdote'].every(c=>FICHES_CREATURES[k]?.[c]));return o});
  dit('étape 5',r.graines=='true,true,true'&&Object.values(r).every(v=>v),JSON.stringify(r));await p.close();
  const {devices}=require('playwright');for(const[n,d]of[['o',null],['t',devices['iPhone 13']]]){const m=await ouvre(d);
   await m.evaluate(()=>{sauve.gardien=true;rejoint();sauve.creatures=Object.keys(ENNEMIS).slice(0,-1);sauve.niveaux={village:{fini:true,restauration:100,meilleur:80},confiseries:{fini:true,restauration:70,meilleur:60}}});
@@ -197,7 +197,7 @@ const refuge=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
  await p.click('[data-page=carte]');const ferme=await p.evaluate(()=>!$('ile'));await p.click('#retour');
  const r=await p.evaluate(()=>{const o={},av=(n,f)=>{for(let i=0;i<n;i++){f?.();pas(1/60)}};sauve.gardien=true;rejoint();sauve.dialogues=Object.keys(DIALOGUES);sauve.partie={id:'village',cp:52,score:4,pris:[],sauves:[],qui:'ninja',monde:null};const partie=JSON.stringify(sauve.partie);
   sauve.creatures=['flamme','macaron','herisson'];ouvre('carte');document.querySelector('#ile').click();o.ouvert=N.id=='refuge'&&etat=='jeu'&&residents.length==3;o.arrivee=nouvelles.length==1&&sauve.refuge.length==3;o.lumiere=pourcent()==18;
-  o.foyers=Object.keys(ENNEMIS).every(k=>FOYERS[k])&&Object.values(FOYERS).every(f=>f.de<f.a&&f.a<W);
+  o.foyers=Object.keys(NOMS_CREATURES).every(k=>FOYERS[k])&&Object.values(FOYERS).every(f=>f.de<f.a&&f.a<W);
   sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==16&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
   const e=residents.find(r=>r.k=='crabe');h.x=e.x-40;const q=h.qui;frappe();o.salut=!!ami&&h.att==0;av(2);o.bouton=!$('connaitre').hidden;const k=ami.k;$('connaitre').click();o.fiche=page=='fiche'&&bete==k&&etat=='pause';$('retour').click();o.revient=N.id=='refuge'&&etat=='jeu'&&page==null&&$('ecran').hidden;
   h.x=30*T;for(const r of residents)r.x=140*T;tire();frappe();av(30);o.sansDanger=h.vie==vieMax()&&!tirs.length&&h.att==0;
@@ -229,7 +229,53 @@ const vues=async()=>{const p=await ouvre();if(shots)await p.screenshot({path:sho
  dit('sources séparées',await p.evaluate(()=>{Actions.appuie('a','droite');Actions.appuie('b','droite');Actions.relache('a','droite');const x=Actions.tenue('droite');Actions.relache('b','droite');return x&&!Actions.tenue('droite')}));
  await p.evaluate(()=>{h.x=33*T;h.inv=9;h.fus=3;h.d=1;explose(27*T,7*T);tire();setTimeout(()=>{h.x=35*T;frappe();for(const e of [...ennemis])if(e.x<45*T)toucheEnnemi(e,9);ennemis.push({...nouvelEnnemi(90,'automate',30*T,[26,38,11]),t:0},{...nouvelEnnemi(91,'flamme',28*T,[26,38,11]),t:0});libere({...ennemis.at(-2),x:38*T});libere({...ennemis.at(-1),x:40.5*T,y:9*T});libere({...nouvelEnnemi(92,'fusee',37*T,[26,38,11]),y:6*T})},500)});await p.waitForTimeout(1250);if(shots)await p.screenshot({path:shots+'/ninja.png'});await p.close();
  const {devices}=require('playwright');const m=await ouvre(devices['iPhone 13']);await m.tap('[data-page=carte]');await m.tap('[data-niveau=village]');await m.tap('#bh');dit('bouton héros',await m.evaluate(()=>h.qui=='ninja'));await m.waitForTimeout(300);if(shots)await m.screenshot({path:shots+'/mobile.png'});await m.close()};
+// PROTOTYPE des Songes : règles, réveil du renard par chaque héros, cauchemar, puis tout le royaume avec de vraies commandes
+const songesPret=async o=>{const p=await ouvre(o);await p.evaluate(()=>{['ninja','neige','gardien'].forEach(q=>rejoint(q));sauve.dialogues=Object.keys(DIALOGUES);window.av=(n,f)=>{for(let i=0;i<n;i++){f?.();pas(1/60)}};
+  window.met=(x,y,q)=>{h.x=x*T;h.y=y*T;h.vx=h.vy=0;h.sol=true;h.mal=h.att=h.tir=h.change=h.mort=0;h.pilon=h.plane=false;h.d=1;K.d=K.g=K.s=0;if(q){h.qui=q;h.def=HEROS[q]}}});return p};
+const songes=async()=>{const p=await songesPret();
+ const r=await p.evaluate(()=>{const o={};etat='jeu';
+  for(const q of['artificier','ninja','neige','gardien']){commence('songes');etat='jeu';ennemis=[];met(16.4,12,q);tire();if(q=='gardien'||q=='neige')frappe();av(90);if(q=='artificier'&&!reves[0].ok){met(16.6,12,q);K.s=1;appui('s');av(12);K.s=0;appui('s');av(20)}o['reve_'+q]=reves[0].ok;met(18.8,11,q);av(20);o['porte_'+q]=h.sol&&Math.abs(h.y-11*T)<2;
+   if(q=='ninja'){const m=plieRestauration();commence('songes',{id:'songes',cp:27,score:0,pris:[],sauves:[],qui:q,monde:m});av(2);o.reveGarde=reves[0].ok&&map[11][18]==2}}
+  commence('songes');etat='jeu';ennemis=[];met(56,12,'ninja');o.vide=!solide(57*T,12*T+9)&&at(57,12)==0;
+  met(53,12);h.x=54*T;K.d=1;av(80);o.brume=h.x<=54.6*T;K.d=0;
+  rejoint('renard');commence('songes');etat='jeu';ennemis=[];met(103.5,12,'ninja');K.d=1;av(60);o.murFerme=h.x<105*T;met(103.5,12,'renard');tire();o.murOuvert=at(105,10)==0;K.d=1;av(80);o.murPasse=h.x>107*T;
+  met(105.8,12,'renard');av(60*9);o.murAttend=at(105,10)==0;met(100,12);av(20);o.murReferme=at(105,10)==1;
+  met(110,11.9,'neige');h.sol=false;av(60);o.fauxSol=h.y>14*T;met(111,14,'artificier');h.sol=false;h.vy=100;let m=99;av(70,()=>m=Math.min(m,h.y/T));o.ressort=m<11.8;
+  met(116,12,'renard');tire();o.chemin=at(119,11)==2;const c=h.qui;av(60*8);o.cheminPart=at(119,11)==0;return o});
+ dit('songes : règles',Object.values(r).every(v=>v),JSON.stringify(r));
+ const c=await p.evaluate(()=>{const o={};lance(null,'songes');etat='jeu';ennemis=[];met(156,12,'renard');h.inv=1e9;av(400);o.vu=cauchemar.vu;met(173,12,'renard');K.d=1;av(100);o.barre=h.x<174*T;K.d=0;
+  h.inv=0;h.vie=3;met(158,12,'renard');let v=3;for(let i=0;i<900&&v==3;i++){h.mal=0;pas(1/60);v=h.vie}o.goutte=v==2;
+  h.inv=1e9;met(149,12,'neige');frappe();h.y=10.5*T;tire();av(40);o.cachee=!veilleuses[0].ok;
+  // de vraies commandes : lueur, puis saut et coup de queue
+  for(const x of[149.2,166.2]){met(x,12,'renard');av(3);tire();av(30);K.s=1;appui('s');av(12);frappe();av(60);K.s=0;av(30)}o.deux=allumees()==2;
+  met(156,12,'renard');tire();av(10);met(157.4,8,'renard');av(5);o.enHaut=h.sol;K.s=1;appui('s');av(8);frappe();av(30);o.trois=allumees()==3;av(260);o.paix=cauchemar.paix>1&&!gouttes.length;K.s=0;parle=null;met(173,12,'renard');K.d=1;av(90);o.passe=h.x>175*T;av(400);o.fin=!!finT;K.d=0;o.pasDeSuite=(ecranFin(),suivant!='village');
+  o.galerie=!sauve.creatures.some(k=>!NOMS_CREATURES[k]);return o});
+ dit('songes : cauchemar',Object.values(c).every(v=>v),JSON.stringify(c));
+ const t=await p.evaluate(()=>{lance(null,'songes');const o={};for(const x of[20,42,75,108,156]){for(const z of zones)if(Math.abs(z.x-x*T)<900)colore(z.x,z.y,90);const d=performance.now();for(let i=0;i<150;i++){h.x=x*T;h.y=11*T;h.vy=0;h.inv=1;parle=null;pas(1/60);rendu()}o['ms_'+x]=+((performance.now()-d)/150).toFixed(1)}return o});
+ dit('songes : vitesse',Object.values(t).every(v=>v<16),JSON.stringify(t));await p.close()};
+const songesRenard=async()=>{const p=await songesPret();
+ const r=await p.evaluate(()=>{const o={},prises={ // d'où chaque héros rallume chaque étoile : [colonne, ligne, saut ?]
+   ninja:[[31,12,1],[34.6,10,1],[38,8,1],[49.4,10],[51.4,10,1]],neige:[[31.6,12,1],[34.6,10],[39.2,6],[49,10],[51.2,10,1]],gardien:[[32.7,12,1],[36.3,8],[40.3,6,1],[49.3,10],[52,8]],artificier:[[34,10,2],[37,8,2],[41,6,2],[50.5,10,2],[52.8,8,2]]};
+  for(const q in prises){EQUIPE.length=0;['artificier','ninja','neige','gardien'].forEach(k=>EQUIPE.push(k));lance(null,'songes');etat='jeu';ennemis=[];met(44,12,q);frappe();av(30);const avant=EQUIPE.length;
+   prises[q].forEach(([x,y,s],i)=>{met(x,y,q);h.fus=3;h.inv=99;if(s){K.s=0;av(1);K.s=1;appui('s');av(12)}if(s==2){K.s=0;appui('s');av(6)}else if(q=='gardien')frappe();else tire();av(45);K.s=0;met(47,12,q);av(4);if(!etoiles[i]?.ok&&!scene&&prison)o[q+i]=false});
+   av(20);o[q]=avant==4&&!!scene||EQUIPE.length==5;if(q=='ninja'){let n=0;while(page!='nouveau'&&n++<1500)pas(1/60);o.annonce=page=='nouveau'&&$('contenu').textContent.includes('Renard des Songes');$('retour').click();o.renard=h.qui=='renard'&&etat=='jeu'&&!!lecon;
+     K.d=0;tire();av(3);frappe();av(30);K.s=1;appui('s');av(12);K.s=0;appui('s');av(20);o.lecons=lecon?.faits.length==3;o.sauve=JSON.parse(localStorage.getItem(CLE)).heros.includes('renard');fermePanneau()}
+   else{scene=null;etat='jeu'}}
+  return o});dit('songes : réveil du renard',Object.values(r).every(v=>v),JSON.stringify(r));
+ await p.reload();await p.waitForTimeout(300);dit('renard gardé',await p.evaluate(()=>EQUIPE.includes('renard')&&(commence('songes'),!prison)));await p.close()};
+const songesParcours=async()=>{const p=await songesPret();
+ const r=await p.evaluate(()=>{rejoint('renard');lance(null,'songes');etat='jeu';const morts=[];let avant=0,q=0;const vide=x=>{for(let y=Math.floor(h.y/T);y<H;y++)if(at(x,y))return false;return true},prend=k=>{for(let i=0;i<9&&h.qui!=k;i++){h.change=0;changeHeros()}};
+  let f=0;for(;f<60*150&&!finT;f++){h.inv=1;h.vie=3;parle=null;if(h.mort&&!avant)morts.push(+(h.x/T).toFixed(1));avant=h.mort;const x=h.x/T;let D=1;
+   const rv=reves.find(r=>!r.ok&&r.a-x>0&&r.a-x<4.5&&Math.abs(r.r*T-h.y)<130),il=illusions.find(i=>i.k!='faux'&&i.t<2.2&&i.a-x>-.5&&i.a-x<3.4&&i.c<13);
+   if(rv&&h.sol){prend('ninja');D=0;if(h.tir<=0){h.d=1;tire()}}else if(il&&h.sol&&x<144){prend('renard');D=0;if(h.tir<=0)tire()}
+   if(x>144&&!cauchemar.paix){prend('renard');const v=veilleuses.find(v=>!v.ok);if(v){let but=v.x/T-1;if(v.y<7*T&&h.y>8.5*T)but=h.y>11*T?153.4:156.4;D=x<but-.3?1:x>but+.3?-1:0;if(!D){h.d=1;if(h.sol){if(v.vue<3){if(h.tir<=0)tire()}else{K.s=0;appui('s')}}else if(h.vy>-520&&h.att<=0&&h.y<v.y+130)frappe();if(v.y<7*T&&h.y>8.5*T)D=1}}}
+   if(prison)D=0;K.d=D>0;K.g=D<0;
+   const mur=D>0&&[10,40].some(y=>solide(h.x+h.def.l+21,h.y-y));
+   if(h.sol&&D>0&&(mur||vide(Math.floor((h.x+26)/T)))){K.s=0;appui('s')}else if(!h.sol&&D>0&&(h.accroche&&h.vy>60||h.vy>120&&h.air&&vide(Math.floor((h.x+10)/T))&&x<144)){K.s=0;appui('s')}
+   pas(1/60)}
+  return{fini:!!finT,morts,x:+(h.x/T).toFixed(1),y:+(h.y/T).toFixed(1),s:Math.round(f/60),pc:bilan?.total,veil:allumees(),reves:reves.filter(r=>r.ok).length}});
+ dit('songes : parcours',r.fini&&r.morts.length<4,JSON.stringify(r));await p.close()};
 // SEUL=foret,ecrans node outils/robot.js : seulement certains tests
-const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres},seul=process.env.SEUL?.split(',');
+const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours},seul=process.env.SEUL?.split(',');
 await Promise.all(Object.keys(tous).filter(k=>!seul||seul.includes(k)).map(k=>tous[k]()));if(!seul||seul.includes('vie'))await vie();// seul, pour mesurer la vitesse correctement
 await b.close();console.log(rate?rate+' problème(s)':'Tout est bon');process.exit(rate?1:0)})()

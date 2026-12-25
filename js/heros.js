@@ -17,13 +17,13 @@ const HEROS={
 HEROS.gardien={nom:'Gardien',l:23,h:82,vitesse:275,saut:760,air:'plane',attaque:'feuilles',tir:'racines',crampons:true, // rejoint l'équipe une fois libéré
   image:planche('images/gardien.png'),c:270,hc:140,pied:134,foulee:{marche:84,course:140},
   anims:{idle:[0,0,1,1,2,2,3],marche:[4,5,6,7,8],course:[4,5,6,7,8],monte:[10],haut:[11],apex:[11],chute:[12],pose:[14],att:[19,20,21,22],tir:[25],mal:[15,16],ko:[17,18],assis:[13]}};
-const TOUS=['artificier','ninja','neige','gardien'],EQUIPE=['artificier']; // le lutin part seul ; les autres se rencontrent (rencontres.js)
+const TOUS=['artificier','ninja','neige','gardien','renard'],EQUIPE=['artificier']; // le lutin part seul ; les autres se rencontrent (rencontres.js)
 function rejoint(q='gardien'){if(!EQUIPE.includes(q))EQUIPE.push(q);EQUIPE.sort((a,b)=>TOUS.indexOf(a)-TOUS.indexOf(b));document.body.classList.toggle('seul',EQUIPE.length<2)}
 { // qui est déjà là ? Les anciennes sauvegardes n'ont pas de liste : on regarde jusqu'où la partie est allée
   const p=sauve.partie||{},fini=id=>!!sauve.niveaux?.[id]?.fini,achat=n=>Array.isArray(sauve.ameliorations)&&sauve.ameliorations.includes(n),loin=sauve.gardien||fini('foret')||p.id=='foret';
   if(sauve.heros.includes('ninja')||loin||fini('confiseries')||fini('cavernes')||achat('acier')||p.id=='cavernes'||p.id=='confiseries'&&p.cp>49)rejoint('ninja');
   if(sauve.heros.includes('neige')||loin||fini('cavernes')||achat('givre')||p.id=='cavernes'&&p.cp>20)rejoint('neige');
-  if(sauve.gardien)rejoint();document.body.classList.toggle('seul',EQUIPE.length<2);
+  if(sauve.gardien)rejoint();if(sauve.heros.includes('renard'))rejoint('renard');document.body.classList.toggle('seul',EQUIPE.length<2);
   if(TOUS.includes(p.qui)&&!EQUIPE.includes(p.qui))p.qui='artificier'} // la partie en cours est gardée, avec le lutin
 function choisitImage(p){ // quelle case montrer maintenant
   const A=p.def.anims,v=Math.abs(p.vx),boucle=(l,x)=>l[Math.floor(x)%l.length];
