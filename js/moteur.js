@@ -2,7 +2,7 @@
 let etat='titre',temps=0,cp,score=0,pris=[],sauves=[],finT=0,bilan=null,h;
 function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:1,sol:true,coy:0,buf:0,att:0,tir:0,pose:0,mal:0,inv:0,bloc:0,change:0,fus:fuseesDepart(),vie:vieMax(),air:true,accroche:0,land:0,mort:0,phase:0}}
 function commence(id,reprise){
-  chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
+  chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
   placeHeros(qui);prepareVie()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
@@ -29,6 +29,7 @@ function pas(dt){
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
+  if(p.assis){pasBanc(dt);if(p.assis)return}
   if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
   const libre=!p.mort&&p.mal<=0,dir=libre&&p.bloc<=0?Actions.tenue('droite')-Actions.tenue('gauche'):0;
   if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}

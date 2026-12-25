@@ -6,17 +6,17 @@ const planche=src=>{const i=new Image();i.src=src;return i};
 const HEROS={
  artificier:{nom:'Artificier',l:19,h:82,vitesse:310,saut:790,air:'sautFusee',attaque:'baton',tir:'fusee',
   image:planche('images/lutin.png'),c:184,hc:124,pied:120,foulee:{marche:62,course:112},
-  anims:{idle:[0,1,2,3,4],marche:[5,6,7,8,9],course:[10,11,12,13,14],monte:[15],haut:[16],apex:[17],chute:[18],pose:[19],att:[20,21,22,22],tir:[24,23],mal:[25,26],ko:[27,28]}},
+  anims:{idle:[0,1,2,3,4],marche:[5,6,7,8,9],course:[10,11,12,13,14],monte:[15],haut:[16],apex:[17],chute:[18],pose:[19],att:[20,21,22,22],tir:[24,23],mal:[25,26],ko:[27,28],assis:[18]}},
  ninja:{nom:'Biscuit ninja',l:15,h:42,vitesse:350,saut:740,air:'doubleSaut',mur:true,attaque:'coup',tir:'shuriken',
   image:planche('images/ninja.png'),c:100,hc:75,pied:72,foulee:{marche:56,course:104},
-  anims:{idle:[0,0,0,0,0,0,1,1,1,2],marche:[5,9,7,9],course:[4,5,9,7,8],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[24,25],ko:[26,27],mur:[22,23]}},
+  anims:{idle:[0,0,0,0,0,0,1,1,1,2],marche:[5,9,7,9],course:[4,5,9,7,8],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[24,25],ko:[26,27],assis:[14],mur:[22,23]}},
  neige:{nom:'Bonhomme de neige',l:23,h:82,vitesse:262,saut:760,air:'pilon',attaque:'poing',tir:'souffle',crampons:true, // crampons : ne glisse pas
   image:planche('images/neige.png'),c:150,hc:110,pied:106,foulee:{marche:80,course:132},
-  anims:{idle:[0,0,0,1,1,1,2],marche:[8,10,9,7],course:[5,3,8,10,7],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[22,23],ko:[24,25],pilon:[11]}}
+  anims:{idle:[0,0,0,1,1,1,2],marche:[8,10,9,7],course:[5,3,8,10,7],monte:[12],haut:[13],apex:[13],chute:[13],pose:[14],att:[16,17,17,18],tir:[20,19],mal:[22,23],ko:[24,25],assis:[23],pilon:[11]}}
 };
 HEROS.gardien={nom:'Gardien',l:23,h:82,vitesse:275,saut:760,air:'plane',attaque:'feuilles',tir:'racines',crampons:true, // rejoint l'équipe une fois libéré
   image:planche('images/gardien.png'),c:270,hc:140,pied:134,foulee:{marche:84,course:140},
-  anims:{idle:[0,0,1,1,2,2,3],marche:[4,5,6,7,8],course:[4,5,6,7,8],monte:[10],haut:[11],apex:[11],chute:[12],pose:[14],att:[19,20,21,22],tir:[25],mal:[15,16],ko:[17,18]}};
+  anims:{idle:[0,0,1,1,2,2,3],marche:[4,5,6,7,8],course:[4,5,6,7,8],monte:[10],haut:[11],apex:[11],chute:[12],pose:[14],att:[19,20,21,22],tir:[25],mal:[15,16],ko:[17,18],assis:[13]}};
 const EQUIPE=['artificier','ninja','neige'];
 const rejoint=()=>{if(!EQUIPE.includes('gardien'))EQUIPE.push('gardien')};if(sauve.gardien)rejoint();
 function choisitImage(p){ // quelle case montrer maintenant
@@ -24,6 +24,7 @@ function choisitImage(p){ // quelle case montrer maintenant
   if(p.mort)return p.mort>1.1?A.ko[0]:A.ko.at(-1);
   if(p.mal>0)return p.mal>.2?A.mal[0]:A.mal.at(-1);
   if(finT)return boucle(A.tir,temps*3);
+  if(p.assis)return A.assis[0];
   if(p.att>0){const k=1-p.att/ATTAQUES[p.def.attaque].duree;return A.att[Math.min(A.att.length-1,Math.floor(k*A.att.length))]}
   if(p.pose>0)return A.tir[0];
   if(p.accroche&&A.mur)return boucle(A.mur,Math.abs(p.y)/30);
