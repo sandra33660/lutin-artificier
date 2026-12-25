@@ -4,7 +4,7 @@ function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:
 function commence(id,reprise){
   chargeNiveau(id);parts=[];tirs=[];finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
-  placeHeros(qui)}
+  placeHeros(qui);prepareVie()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
 let rebond={t:0},annonceTxt='',annonceT=0;function annonce(t){annonceTxt=t;annonceT=2.4}
@@ -24,7 +24,7 @@ function pas(dt){
   temps+=dt;annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x}
   if(etat=='jeu'&&!finT)pasHeros(dt);else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasEffets(dt)}
+  pasEnnemis(dt);pasLibres(dt);pasTirs(dt);pasVie(dt);pasEffets(dt)}
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
   if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
