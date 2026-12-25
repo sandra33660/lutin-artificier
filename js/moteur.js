@@ -26,7 +26,7 @@ function pas(dt){
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
   if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt)}else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
@@ -48,7 +48,7 @@ function pasHeros(dt){
   p.vy=Math.min(p.vy+(p.plane&&p.vy>0?700:2150)*dt,p.accroche?110:p.plane?amelioree('feuillage')?80:125:p.pilon?1250:900);
   // horizontal
   if(p.sol&&p.mob)p.x+=p.mob.dx;
-  p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L));
+  p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L),limiteSonges(L));
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
   const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;p.sol=false;p.mob=null;p.fige=false;

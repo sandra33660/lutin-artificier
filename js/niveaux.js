@@ -75,16 +75,17 @@ const NIVEAUX={
 };
 // Le refuge n'est pas un royaume à restaurer : il n'est pas dans ORDRE. "paisible" coupe le voile, la fin et les combats ; le reste est dans refuge.js. place : colonnes pavées
 NIVEAUX.refuge={
- nom:'Le refuge des lumières',musique:'refuge',theme:'refuge',paisible:true,l:161,h:14,depart:75,place:[62,99],
- sol:[[0,160,11]],plat:[],creux:[],fissures:[],mobiles:[],ennemis:[],caisses:[],drapeaux:[],etincelles:[],secrets:[],
+ nom:'Le refuge des lumières',musique:'refuge',theme:'refuge',paisible:true,l:195,h:14,depart:75,place:[62,99],
+ sol:[[0,194,11]],plat:[],creux:[],fissures:[],mobiles:[],ennemis:[],caisses:[],drapeaux:[],etincelles:[],secrets:[],
  decor:[['porte',3.5],['enseigne',8],['atelier',13],['alambic',19.2],['nid',25],['auvent',31],['lampadaire',34.2],
   ['enseigne',37],['painEpices',42],['sucettes',47.8],['kiosque',52.5],['guimauves',58],
   ['tableau',64],['podium',70],['banc',75],['banc',88.5],
   ['enseigne',101],['grotte',106],['bassin',112.5],['archeCristal',118.5],['couchette',124],['lampadaire',127],
-  ['enseigne',130],['arbreMaison',135.5],['champiMaison',142],['terrier',147],['tonnelle',152.3],['porte',157]],
- mots:[[3.9,6.6,'La carte'],[157.4,6.6,'La carte']]
+  ['enseigne',130],['arbreMaison',135.5],['champiMaison',142],['terrier',147],['tonnelle',152.3],['lampadaire',156],
+  ['enseigne',159],['champiBleu',163],['lanterneBois',175.5],['lanterneBois',187.6],['porte',191]],
+ mots:[[3.9,6.6,'La carte'],[191.4,6.6,'La carte']]
 };
-const ORDRE=['village','confiseries','cavernes','foret'];
+const ORDRE=['village','confiseries','cavernes','foret','songes']; // les Songes sont décrits dans songes.js
 let N,map,seg,etinc,caisses,ennemis,mobiles,W,H;
 const solEn=x=>N.sol.find(s=>x>=s[0]&&x<=s[1])[2]; // ligne du sol dans une colonne
 const at=(x,y)=>x<0||x>=W?1:y<0&&N.plafond?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
@@ -103,5 +104,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();if(N.paisible)prepareRefuge();
+  prepareGlace();libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();if(N.paisible)prepareRefuge();
 }

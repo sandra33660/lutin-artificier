@@ -15,7 +15,7 @@ function ecranFin(){const b=bilan,rec=sauve.niveaux[N.id].restauration;
   $('txt').textContent=`${N.nom} : ${b.total} % restauré.`+(b.total>=100?sauve.fetes.includes(N.id)?' Il ne manque plus rien.':' Une surprise t\u2019attend sur la carte !':' Tu peux revenir chercher le reste.');
   $('bilan').innerHTML=[['Couleurs',b.couleurs],['Étincelles',b.etincelles],['Créatures',b.creatures],['Secrets',b.secrets]].map(([n,v])=>`<dt>${n}</dt><dd><i><b style="width:${v*100}%"></b></i></dd><dd>${Math.floor(v*100+1e-6)} %</dd>`).join('');
   $('bilan').hidden=false;$('record').hidden=false;$('record').textContent=`Ton record : ${rec} %`;
-  document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=true);$('pause').hidden=true;suivant=ORDRE[ORDRE.indexOf(N.id)+1]||(sauve.gardien?'refuge':null);$('suite').hidden=!suivant;$('suite').textContent=suivant=='refuge'?'Aller au refuge':'Niveau suivant';$('go').textContent='Rejouer';$('go').hidden=false;$('ecran').hidden=false}
+  document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=true);$('pause').hidden=true;suivant=N.id!='foret'&&ORDRE.includes(N.id)&&ORDRE[ORDRE.indexOf(N.id)+1]||(sauve.gardien?'refuge':null);$('suite').hidden=!suivant;$('suite').textContent=suivant=='refuge'?'Aller au refuge':'Niveau suivant';$('go').textContent='Rejouer';$('go').hidden=false;$('ecran').hidden=false}
 let suivant=null;
 $('go').onclick=()=>lance(null,N.id);
 $('menu').onclick=e=>{const p=e.target.closest('button')?.dataset.page;if(p)ouvre(p,etat=='pause'?ecranPause:etat=='fin'?()=>{$('ecran').hidden=false}:ecranTitre)};

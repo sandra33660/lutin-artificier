@@ -2,9 +2,9 @@
    JEUX : [créature, créature, jeu]
      course  elles se poursuivent, puis échangent les rôles     rebond  concours de sauts, chacune son tour
      ronde   la première vole autour de la seconde               calin   blotties l'une contre l'autre */
-const JEUX=[['flamme','lave','calin'],['scarabee','automate','course'],['fusee','bombe','ronde'],['bonbon','guimauve','rebond'],['chauve','golem','ronde'],['crabe','golem','calin'],['papillon','ronce','ronde'],['champignon','herisson','course'],['papillon','champignon','ronde']];
+const JEUX=[['flamme','lave','calin'],['scarabee','automate','course'],['fusee','bombe','ronde'],['bonbon','guimauve','rebond'],['chauve','golem','ronde'],['crabe','golem','calin'],['papillon','ronce','ronde'],['champignon','herisson','course'],['papillon','champignon','ronde'],['luciole','mouton','ronde'],['fantome','ombre','ronde'],['mouton','ombre','calin']];
 // quand on s'assoit, deux amies viennent jouer devant le banc, même de loin
-const VISITES=[['guimauve','herisson','rebond'],['golem','flamme','calin'],['champignon','bonbon','course'],['macaron','bombe','ronde'],['scarabee','crabe','course'],['golem','herisson','calin']];
+const VISITES=[['guimauve','herisson','rebond'],['golem','flamme','calin'],['champignon','bonbon','course'],['macaron','bombe','ronde'],['scarabee','crabe','course'],['golem','herisson','calin'],['mouton','guimauve','rebond'],['ombre','flamme','calin'],['luciole','herisson','ronde']];
 const BANCS=[75,88.5],PANNEAU=64,DUREE_FETE=24;
 let duos=[],prochainDuo=3,fetons=0,fanions=0,prochainTir=0,arrive=false;
 const libreDeJouer=r=>r&&['balade','pause','jeu'].includes(r.fait);

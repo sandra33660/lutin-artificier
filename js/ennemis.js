@@ -1,6 +1,6 @@
 /* Les créatures corrompues. Elles ne meurent pas : on les libère, et elles repartent joyeuses.
    Pour en ajouter un : une entrée ici, une image dans S (dessins.js) et sa version libérée, et son nom dans un niveau.
-   pv : coups à encaisser   h : hauteur   planche et ligne : où sont ses images (PLANCHES, dessins.js), avec cas(e) pour choisir la pose
+   pv : coups à encaisser   h : hauteur   planche et ligne : où sont ses images (PLANCHES, dessins.js), avec cas(e) pour choisir la pose ; special(t) : quand, une fois libérée, elle prend sa pose spéciale (case 7)
    vol : flotte   bouge : son comportement */
 const marche=(e,v,dt)=>{e.x+=e.d*v*dt;if(e.x<e.a){e.x=e.a;e.d=1}if(e.x>e.b){e.x=e.b;e.d=-1}};
 const ENNEMIS={
@@ -46,7 +46,7 @@ const ENNEMIS={
 };
 function nouvelEnnemi(n,k,x,[a,b,r]){const d=ENNEMIS[k],y=r*T-(d.vol||0);return{n,k,x,y,x0:x,y0:y,a:a*T+26,b:(b+1)*T-26,d:-1,vy:0,sol:r*T,pv:d.pv,t:rnd(0,6),f:0}}
 let libres=[]; // créatures libérées, en train de fêter ça
-function libere(e){e.mort=1;sauves.push(e.n);rencontre(e.k);score+=2;if(ENNEMIS[e.k].bouquet){boum(e.x,e.y-150,150,56);feux.push({x:e.x,y:e.y-150,t:0})}else libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
+function libere(e){e.mort=1;sauves.push(e.n);if(NOMS_CREATURES[e.k])rencontre(e.k);score+=2;if(ENNEMIS[e.k].bouquet){boum(e.x,e.y-150,150,56);feux.push({x:e.x,y:e.y-150,t:0})}else libres.push({k:e.k,x:e.x,y:e.y,sol:e.sol,t:0,d:e.d});
   colore(e.x,e.y-26,150);for(let i=0;i<16;i++)parts.push({x:e.x+rnd(-20,20),y:e.y-rnd(0,50),vx:rnd(-120,120),vy:rnd(-220,-60),t:rnd(.5,1),T:1,c:['#ff8ab0','#facc32','#fff4dc','#4fe0c0'][i%4],s:6,g:260,f:1});
   [660,880,1100].forEach((f,i)=>bip(f,f*1.1,.12,'triangle',.08,i*.07))}
 function pasLibres(dt){for(const e of libres){e.t+=dt;if(e.t>1.5){e.x+=e.d*(ENNEMIS[e.k].vol?150:230)*dt;if(ENNEMIS[e.k].vol)e.y-=170*dt}
