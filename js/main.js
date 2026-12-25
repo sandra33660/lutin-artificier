@@ -9,13 +9,13 @@ function lance(reprise,id='village'){try{AC=AC||new(window.AudioContext||window.
 const texteTitre=$('txt').textContent;
 function menu(titre,txt,aide){$('titre').textContent=titre;$('txt').textContent=txt;$('bilan').hidden=$('record').hidden=true;document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=!aide);$('ecran').hidden=false;$('pause').hidden=true}
 function ecranTitre(){etat='titre';suivant=null;menu('Le lutin artificier',texteTitre,true);$('suite').hidden=!repriseValide(sauve.partie);$('suite').textContent='Continuer';$('go').hidden=true}
-function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.nom+' : '+pourcent()+' % restauré. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=false}
+function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici.':N.nom+' : '+pourcent()+' % restauré. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
 function ecranFin(){const b=bilan,rec=sauve.niveaux[N.id].restauration;
   $('titre').textContent=b.total>=100?'Monde restauré\u00a0!':'Bouquet final\u00a0!';
   $('txt').textContent=`${N.nom} : ${b.total} % restauré.`+(b.total>=100?sauve.fetes.includes(N.id)?' Il ne manque plus rien.':' Une surprise t\u2019attend sur la carte !':' Tu peux revenir chercher le reste.');
   $('bilan').innerHTML=[['Couleurs',b.couleurs],['Étincelles',b.etincelles],['Créatures',b.creatures],['Secrets',b.secrets]].map(([n,v])=>`<dt>${n}</dt><dd><i><b style="width:${v*100}%"></b></i></dd><dd>${Math.floor(v*100+1e-6)} %</dd>`).join('');
   $('bilan').hidden=false;$('record').hidden=false;$('record').textContent=`Ton record : ${rec} %`;
-  document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=true);$('pause').hidden=true;suivant=ORDRE[ORDRE.indexOf(N.id)+1];$('suite').hidden=!suivant;$('suite').textContent='Niveau suivant';$('go').textContent='Rejouer';$('go').hidden=false;$('ecran').hidden=false}
+  document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=true);$('pause').hidden=true;suivant=ORDRE[ORDRE.indexOf(N.id)+1]||(sauve.gardien?'refuge':null);$('suite').hidden=!suivant;$('suite').textContent=suivant=='refuge'?'Aller au refuge':'Niveau suivant';$('go').textContent='Rejouer';$('go').hidden=false;$('ecran').hidden=false}
 let suivant=null;
 $('go').onclick=()=>lance(null,N.id);
 $('menu').onclick=e=>{const p=e.target.closest('button')?.dataset.page;if(p)ouvre(p,etat=='pause'?ecranPause:etat=='fin'?()=>{$('ecran').hidden=false}:ecranTitre)};

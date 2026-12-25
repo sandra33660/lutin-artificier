@@ -68,3 +68,9 @@ h3{font-weight:400;font-size:29px;line-height:1.05;margin:8px 0 6px}button:disab
 .bravo{margin-top:14px;margin-bottom:0;padding:10px 14px;background:#facc32;color:#2b101c;text-align:center;font-size:27px}
 @media(max-width:640px){.traits{grid-template-columns:1fr;gap:0}.traits dd{margin-bottom:12px}.fiche figure{flex-basis:120px}.fiche{gap:10px}}
 @media(prefers-reduced-motion:reduce){.lieu.fete .etoile,#carte .bouquet i,#coucou.saute canvas{animation:none}}
+/* refuge */
+.paisible #vie,.paisible #vie~span:not(#monde):not(#sons){display:none}
+#connaitre{position:fixed;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap}
+#ile img{width:calc(var(--h)*.27);image-rendering:pixelated;display:block;margin-bottom:-14px}#ile span{position:relative}#ile:hover img{filter:brightness(1.12)}
+@media(max-width:640px){#connaitre{top:calc(196px + env(safe-area-inset-top))}}
+@media(max-height:460px){#ile img{width:calc(var(--h)*.2);margin-bottom:-9px}}

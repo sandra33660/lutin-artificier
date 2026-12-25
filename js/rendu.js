@@ -6,8 +6,8 @@ function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(1040,585/r):680
   VW=Math.round(VH*r);VH=Math.round(VH);const s=Math.min(2,Math.max(1,innerHeight*Math.min(devicePixelRatio||1,2)/VH));cv.width=VW*s;cv.height=VH*s;cv.s=s;gris.width=Math.ceil(VW/8);gris.height=Math.ceil(VH/8)}
 addEventListener('resize',taille);taille();
 const spr=(im,x,y,d=1,k=3)=>{X.save();X.translate(Math.round(x),Math.round(y));X.scale(d,1);X.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k);X.restore()};
-const obj=(n,x,y,k=1)=>{const[a,w,hh,im=OBJ]=OBJETS[n];if(im.complete)X.drawImage(im,a,0,w,hh,Math.round(x-w*k/2),Math.round(y-hh*k),w*k,hh*k)};
-const THEMES={etincelles:{trou:'#24123a',bord:'#2a0f14',blocs:ETI.blocs},foret:{trou:'#1c2a26',bord:'#16211c',blocs:FORET.blocs},confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs}};
+const obj=(n,x,y,k=1)=>{const[a,w,hh,im=OBJ,b=0]=OBJETS[n];if(im.complete)X.drawImage(im,a,b,w,hh,Math.round(x-w*k/2),Math.round(y-hh*k),w*k,hh*k)};
+const THEMES={refuge:{trou:'#24123a',bord:'#2a1a12',blocs:REFUGE.blocs},etincelles:{trou:'#24123a',bord:'#2a0f14',blocs:ETI.blocs},foret:{trou:'#1c2a26',bord:'#16211c',blocs:FORET.blocs},confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs}};
 function couche(im,vitesse,y,k){if(!im.complete||!im.width)return;const w=im.width*k;for(let x=-((cam.x*vitesse)%w);x<VW;x+=w)X.drawImage(im,Math.floor(x),Math.round(y),Math.ceil(w)+1,im.height*k)}
 function dessineFond(){
   const cy=cam.y-(H*T-VH); // 0 tout en bas du niveau, négatif quand on grimpe
@@ -16,6 +16,7 @@ function dessineFond(){
     const m=VH-90-cy*.12;couche(CONF.montagnes,.3,m-259*1.4,1.4);X.fillStyle='#f3d3c4';X.fillRect(0,m-2,VW,VH);
     couche(CONF.collines,.6,VH-30-cy*.3-341*1.1,1.1);return}
   if(N.theme=='cavernes'){X.fillStyle='#1c1a4a';X.fillRect(0,0,VW,VH);const k=VH*1.12/362;couche(CAV.lointain,.1,-VH*.05-cy*.04,k);couche(CAV.colonnes,.3,-VH*.04-cy*.08,k);const b=VH*.8-cy*.3;couche(CAV.rochers,.6,b-362*1.5,1.5);X.fillStyle='#2a2758';X.fillRect(0,b-3,VW,VH);return}
+  if(N.theme=='refuge'){X.fillStyle='#1d5a50';X.fillRect(0,0,VW,VH);couche(REFUGE.ciel,.08,-VH*.03-cy*.03,VH*1.0/362);const b=11*T-cam.y+14;couche(REFUGE.collines,.35,b-200*1.5,1.5);X.fillStyle='#3d6a2c';X.fillRect(0,b-3,VW,VH);return}
   if(N.theme=='foret'){ // lointain brumeux, grands arbres, sous-bois
     X.fillStyle='#0a4c60';X.fillRect(0,0,VW,VH);couche(FORET.ciel,.08,-VH*.03-cy*.03,VH*1.06/362);
     const b=VH*.9-cy*.2,k=Math.max(1.75,b/355);couche(FORET.pres,.3,b-362*k,k);X.fillStyle='#0f3b40';X.fillRect(0,b-3,VW,VH);
@@ -36,12 +37,12 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
       for(let k=-2;k<3;k++){const yy=k*l+q|0,y0=Math.max(0,yy),y1=Math.min(T,yy+l*.55|0);if(y1>y0)X.fillRect(px+4+i*6,py+y0,i%3==1?6:4,y1-y0)}}
     if(at(x,y+1)==1){X.fillStyle='#e8f8ff';for(let i=0;i<6;i++){const t=9+Math.sin(temps*9+i*2)*4|0;X.fillRect(px-6+i*10,py+T-t,10,t)}}return}
   if(c==GELEE_EAU){const g=geles.find(g=>g.x==x&&g.y==y);if(g&&g.t<1.8&&Math.floor(temps*10)%2)X.globalAlpha=.45;X.drawImage(B,480,0,48,48,px,py,T,T);X.globalAlpha=1;return}
-  const i=c==1?(y>0&&y<H&&at(x,y-1)!=1&&at(x,y-1)!=3&&at(x,y-1)<EAU&&!(N.plafond&&y<=1)?(N.theme=='cavernes'?((N.glissant||[]).some(([a,b])=>x>=a&&x<=b)?1:x%5==3?2:0):seg[x]%3):(N.theme=='cavernes'?[4,4,3,4,4,3,4,5][Math.floor(hasard(x*13+y*57)*8)]:3+(x*5+y*7+(x*y>>1))%3)):c==2?(at(x-1,y)!=2?6:at(x+1,y)!=2?8:7):c==3?9:10;
+  const i=c==1?(y>0&&y<H&&at(x,y-1)!=1&&at(x,y-1)!=3&&at(x,y-1)<EAU&&!(N.plafond&&y<=1)?(N.place&&x>=N.place[0]&&x<=N.place[1]?9:N.theme=='cavernes'?((N.glissant||[]).some(([a,b])=>x>=a&&x<=b)?1:x%5==3?2:0):seg[x]%3):(N.theme=='cavernes'?[4,4,3,4,4,3,4,5][Math.floor(hasard(x*13+y*57)*8)]:3+(x*5+y*7+(x*y>>1))%3)):c==2?(at(x-1,y)!=2?6:at(x+1,y)!=2?8:7):c==3?9:10;
   if(c==4){const q=rebond.t>0&&Math.abs(rebond.x-x)<2&&rebond.y==y?Math.sin(rebond.t*40)*rebond.t*28:0;X.drawImage(B,480,0,48,48,px-q/2,py+q,T+q,T-q)}
   else X.drawImage(B,i*48,0,48,48,px,py,T,T)}
 function dessineNiveau(){
   const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
-  const D=THEMES[N.theme];for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  const D=THEMES[N.theme];if(N.paisible)dessineArbre();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
   for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
@@ -51,7 +52,7 @@ function dessineNiveau(){
   for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
   for(const d of N.drapeaux)obj(N.theme=='foret'?cp>=d?'drapeauForet':'drapeauForetEteint':cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
   for(const s of stalactites)if(s.etat!='absente'&&CAV.blocs.complete)X.drawImage(CAV.blocs,624,0,64,64,Math.round(s.x-32+(s.etat=='tremble'?Math.sin(temps*70)*3:0)),Math.round(s.y)-4,64,64);
-  obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
+  if(!N.paisible)obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
 function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
   const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(e.roule){X.translate(0,-28);X.rotate(e.roule);X.translate(0,28)}{const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}X.restore()};
   for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0)continue;e.roule=d.roule?.(e)?e.t*14:0;
@@ -68,11 +69,11 @@ function rendu(){
   const bas=innerWidth<innerHeight?VH*.16:0,cx=clamp(viseBoss(h.x+h.d*70)-VW/2,0,W*T-VW),cy=clamp(h.y-VH*.62,-300,H*T-VH+bas);cam.x+=(cx-cam.x)*.12;cam.y+=(cy-cam.y)*.1;
   X.setTransform(cv.s,0,0,cv.s,0,0);X.imageSmoothingEnabled=false;
   const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
-  dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();dessineVoile();
+  dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();if(!N.paisible)dessineVoile();
   X.save();X.translate(ox,oy);
   X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i)))continue;X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
   dessineLueurs();dessineFleurs();dessineGraines();
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();dessineCreatures();dessineBoss();
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
@@ -82,5 +83,5 @@ function rendu(){
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();dessineDialogue();
+  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.globalAlpha=1}}

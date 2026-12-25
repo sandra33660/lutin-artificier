@@ -1,6 +1,7 @@
 /* Les petites conversations entre héros. Elles n'arrêtent pas le jeu, et chacune n'est jouée qu'une fois.
    x : colonne où elle commence     dit : [héros, phrase], ... Tous ceux qui parlent doivent être dans l'équipe. */
 const DIALOGUES={
+ 'refuge-arrivee':{id:'refuge',x:66,dit:[['gardien','Voici le refuge. Toutes les créatures libérées peuvent s’y reposer.'],['artificier','Je peux tirer un feu d’artifice de bienvenue ?'],['neige','Un petit, alors.'],['ninja','Dis-leur que je ne suis pas un goûter.']]},
  'village-lanternes':{id:'village',x:28,dit:[['artificier','Regardez ces lanternes éteintes ! Une petite explosion, et…'],['neige','Et tu vas encore tout faire sauter.'],['artificier','…et tout se rallume. C’est pareil !']]},
  'village-graine':{id:'village',x:79,dit:[['gardien','Chut… Une graine dort, juste là.'],['artificier','Je la réveille à la fusée ?'],['gardien','Surtout pas. Mes racines sauront lui parler.']]},
  'confiseries-maison':{id:'confiseries',x:10,dit:[['ninja','Ah, ça sent la maison !'],['neige','Ça sent surtout le sucre brûlé.'],['artificier','Ce n’était pas moi. Pas cette fois.']]},
