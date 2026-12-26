@@ -11,7 +11,7 @@ function prepareBoss(){boss=null;dangers=[];if(!N.boss)return;const[x,a,b]=N.bos
 const RETOUR=[[2,'Te revoilà ! Écoute, la forêt respire.'],[1,'Au-delà de la brume, d’autres royaumes dorment encore…'],[3,'Envie de t’entraîner ? Donne-moi un petit coup !']];
 const MERCI=[[5,'Cette lumière… Je l’avais oubliée.'],[2,'Merci. La brume m’avait tout pris, même mes couleurs.'],[1,'D’autres royaumes dorment encore, là-bas. Je les ai vus.'],[4,'Emmène-moi ! Mes racines te feront des ponts.']];
 const bornes=L=>enCombat()?[boss.a+L,boss.b-L]:[L+2,W*T-L-2]; // la clairière se ferme pendant le combat
-const viseBoss=x=>enCombat()?clamp(x*.6+boss.x*.4,h.x-VW/2+110,h.x+VW/2-110):x;
+const viseBoss=x=>enCombatDino()?clamp(x*.6+dino.x*.4,h.x-VW/2+110,h.x+VW/2-110):enCombat()?clamp(x*.6+boss.x*.4,h.x-VW/2+110,h.x+VW/2-110):x;
 const ACTES={ // debut(b), puis pas(b,t,avant) à chaque instant ; duree en secondes ; coup(k) vrai au moment k
  attente:{duree:()=>[1.15,.95,.8][phase()],pas(b,t,c,dt){const q=h.x-b.x;b.d=Math.sign(q)||1;if(Math.abs(q)>150)b.x+=b.d*52*dt}},
  etourdi:{duree:()=>1.7,pas(){}}, // le bon moment pour frapper : les coups comptent plus
@@ -49,14 +49,14 @@ function pasBoss(dt){const b=boss;if(!b)return;b.tt+=dt;b.f=Math.max(0,b.f-dt);b
   // ami : il parle quand on est près
   for(const f of feux)f.t+=dt;feux=feux.filter(f=>f.t<.7);
   if(Math.abs(h.x-b.x)<420&&b.mot<b.mots.length){b.d=Math.sign(h.x-b.x)||1;b.motT+=dt;if(b.motT>4){b.motT=0;b.mot++}}}
-function toucheBoss(x,y,degats){const b=boss;if(!b||Math.abs(x-b.x)>74||y<b.y-190||y>b.y+10)return false;
+function toucheBoss(x,y,degats){if(toucheDino(x,y))return true;const b=boss;if(!b||Math.abs(x-b.x)>74||y<b.y-190||y>b.y+10)return false;
   if(b.etat=='ami'){if(h.qui=='gardien'||b.mot<b.mots.length&&b.mots==MERCI)return false;b.entraine=true;b.pv=PV_BOSS;b.etat='eveil';b.t=.5;b.x=b.x0;b.inv=1;annonce('Entraînement !');return true}
   if(b.etat!='combat'||auSol())return false;if(b.inv>0)return true;
   const p=phase();b.pv-=degats*(b.act=='etourdi'?1.5:1);b.f=.12;b.inv=.3;bip(260,120,.12,'square',.06);colore(b.x+rnd(-60,60),b.y-rnd(40,150),130);
   for(let i=0;i<8;i++)parts.push({x:b.x+rnd(-60,60),y:b.y-rnd(60,170),vx:rnd(-120,120),vy:rnd(-160,20),t:.7,T:.7,c:['#8fd048','#ff9ac4','#facc32'][i%3],s:6,g:240,f:1});
   if(b.pv<=0)libereBoss();else if(phase()!=p){acte(b,'etourdi');dangers=[];boum(b.x,b.y-120,170,60);h.vie=Math.min(vieMax(),h.vie+1);annonce('Ses couleurs reviennent !')}
   return true}
-function frappeBoss(p,a){const b=boss;if(!b)return false;const dx=(b.x-p.x)*p.d;return dx>-20&&dx<a.portee+34&&toucheBoss(b.x,clamp(p.y-a.y,b.y-400,b.y),a.degats>1?1.5:1)}
+function frappeBoss(p,a){if(frappeDino(p,a))return true;const b=boss;if(!b)return false;const dx=(b.x-p.x)*p.d;return dx>-20&&dx<a.portee+34&&toucheBoss(b.x,clamp(p.y-a.y,b.y-400,b.y),a.degats>1?1.5:1)}
 function libereBoss(){const b=boss;b.pv=0;b.etat='libere';b.t=0;b.act='attente';dangers=[];tirs=[];secoue=calme?0:8;
   if(!b.entraine){score+=20;colore(b.x,b.y-120,1500,'gerbe');sauve.gardien=true;rejoint();enregistre()}
   [523,659,784,1046,1318].forEach((f,i)=>bip(f,f,.3,'triangle',.08,i*.12))}

@@ -19,6 +19,7 @@ function fige(e){e.gel=DUREE_FIGE*(amelioree('givre')?1.7:1);e.vy=0;givre(e.x,e.
 const hautFige=e=>e.y-ENNEMIS[e.k].h+4;
 function onde(x,y,R=105){ // choc du bonhomme de neige qui retombe
   if(boss&&Math.abs(boss.x-x)<R+30&&Math.abs(boss.y-y)<220)toucheBoss(boss.x,boss.y-60,2);
+  if(dino&&Math.abs(dino.x-x)<R+50&&Math.abs(dino.y-y)<230)toucheDino(dino.x,dino.y-60);
   colore(x,y-30,R*2,'flocon');secoue=calme?0:7;bruit(.25,.2,500);bip(130,45,.3,'sine',.2);givre(x-40,y,8);givre(x+40,y,8);
   for(const e of ennemis)if(!e.mort&&Math.abs(e.x-x)<R&&Math.abs(e.y-y)<80)toucheEnnemi(e,2)}
 function pasGlace(dt){

@@ -26,7 +26,7 @@ function pas(dt){
   for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
   if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt);if(N.ecole)pasEcole(dt)}else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
@@ -48,12 +48,13 @@ function pasHeros(dt){
   p.vy=Math.min(p.vy+(p.plane&&p.vy>0?700:2150)*dt,p.accroche?110:p.plane?amelioree('feuillage')?80:125:p.pilon?1250:900);
   // horizontal
   if(p.sol&&p.mob)p.x+=p.mob.dx;
-  p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L),limiteSonges(L),limiteEcole(L));
+  p.x=clamp(p.x+p.vx*dt,...bornes(L));p.x=Math.min(p.x,limite(L),limiteSonges(L),limiteSables(L),limiteEcole(L));
+  p.x=Math.max(p.x,departSables(L));
   const s=Math.sign(p.vx);if(s)for(const o of[2,HH/2,HH-2])if(solide(p.x+s*L,p.y-o)){const c=Math.floor((p.x+s*L)/T);p.x=s>0?c*T-L-.01:(c+1)*T+L+.01;p.vx=0;break}
   // vertical
   const avant=p.y,vol=!p.sol,choc=p.vy;p.y+=p.vy*dt;if(N.plafond&&p.y<-3*T){p.y=-3*T;p.vy=Math.max(0,p.vy)}p.sol=false;p.mob=null;p.fige=false;
   if(p.vy>=0){
-    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);if(c==4&&choc>0){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=p.pilon=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':p.qui=='neige'?'flocon':'gerbe');break}
+    for(const o of[-L+3,L-3]){const cx=Math.floor((p.x+o)/T),cy=Math.floor(p.y/T),c=at(cx,cy);const ressort=c==2&&choc>0&&avant<=cy*T+.5&&surRessort(cx,cy);if(ressort)ressort.s=.35;if(c==4&&choc>0||ressort){rebond={x:cx,y:cy,t:.35};p.y=cy*T;p.vy=Actions.tenue('sauter')?-1180:-1000;p.air=p.propulse=true;p.coy=p.buf=0;p.sol=p.pilon=false;bip(180,620,.25,'sine',.14);pouf(p.x,p.y,5,'#ff8ac0');colore(p.x,p.y-10,130,p.qui=='ninja'?'entaille':p.qui=='neige'?'flocon':'gerbe');break}
       if(c==1||c==3||c==5||c==6||c==2&&avant<=cy*T+.5){p.y=cy*T;p.sol=true}}
     if(!p.sol)for(const m of mobiles)if(p.x>m.x-14&&p.x<m.x+m.w+14&&avant<=m.y+1&&p.y>=m.y){p.y=m.y;p.sol=true;p.mob=m}
     if(!p.sol)for(const e of ennemis)if(e.gel>0&&Math.abs(e.x-p.x)<(ENNEMIS[e.k].l||26)+L&&avant<=hautFige(e)+2&&p.y>=hautFige(e)){p.y=hautFige(e);p.sol=p.fige=true}
@@ -63,13 +64,14 @@ function pasHeros(dt){
   // l'eau glacée : un cœur en moins, et retour sur la dernière berge
   const cx=Math.floor(p.x/T),cy=Math.floor(p.y/T);
   if(p.sol&&at(cx,cy)==1&&at(cx-1,cy)==1&&at(cx+1,cy)==1)p.berge=[p.x,p.y];
-  if(at(cx,Math.floor((p.y-26)/T))>=EAU&&!p.mort){givre(p.x,p.y-30,20);bruit(.3,.15,900);p.pilon=false;if(p.inv<=0||p.vie>1){p.inv=0;blesse(0)}if(!p.mort&&p.berge){[p.x,p.y]=p.berge;p.vx=p.vy=0;p.sol=true}}
+  if(at(cx,Math.floor((p.y-26)/T))>=EAU&&!p.mort){givre(p.x,p.y-30,20);bruit(.3,.15,900);p.pilon=false;if(N.theme!='sables'&&(p.inv<=0||p.vie>1)){p.inv=0;blesse(0)}if(!p.mort&&p.berge){[p.x,p.y]=p.berge;p.vx=p.vy=0;p.sol=true}}
   if(p.y>H*T+160&&!p.mort){meurt();p.mort=.5}
   if(!p.mort){interactions(p);chercheSecrets(p)}}
 function interactions(p){
   const a=ATTAQUES[p.def.attaque],HH=p.def.h;
   if(p.att>a.duree*.2&&p.att<a.duree*.8)for(const e of ennemis){const dx=(e.x-p.x)*p.d;if(!e.mort&&!p.touches.has(e)&&dx>-20&&dx<a.portee&&Math.abs(e.y-26-(p.y-a.y))<66){p.touches.add(e);toucheEnnemi(e,a.degats)}}
   if(p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(boss)&&frappeBoss(p,a))p.touches.add(boss);
+  if(p.att>a.duree*.2&&p.att<a.duree*.8)reveilleSables(p.x+p.d*a.portee/2,p.y-50,a.portee/2+44);
   if(prison&&p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(prison)){const c=prison;if(frappePrison(p,a))p.touches.add(c)}
   if(amelioree('aimant'))for(const e of etinc){const dx=p.x-e.x,dy=p.y-HH/2-e.y,q=Math.hypot(dx,dy);if(q<150&&q>1){e.x+=dx/q*7;e.y+=dy/q*7}}
   etinc=etinc.filter(e=>{if(Math.abs(e.x-p.x)<p.def.l+17&&e.y>p.y-HH-16&&e.y<p.y+12){score++;pris.push(e.n);bip(880,1320,.09,'square',.04);parts.push({x:e.x,y:e.y,vx:0,vy:-60,t:.3,T:.3,c:'#fff4dc',s:12,g:0,f:0});return false}return true});

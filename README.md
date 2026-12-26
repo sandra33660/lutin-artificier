@@ -36,6 +36,8 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/refuge_vie.js` | bancs, jeux entre créatures, fête du refuge |
 | `js/songes.js` | le royaume des Songes : plateformes de rêve, illusions, renard, cauchemar |
 | `js/songes_dessins.js` | ses images : vraies planches ; étoiles et veilleuses dessinées par le code |
+| `js/sables.js` | les Sables fleuris : cactus-ressorts, runes, dalles, oasis, Dino Cactus |
+| `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/intro.js` | cinématique d'introduction : cinq illustrations, textes, musique |
