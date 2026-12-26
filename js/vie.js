@@ -5,7 +5,7 @@ const VIE=image('vie'); // cases de 64 x 56 : voir outils/decoupe_cavernes.py
 // une fleur = ses cases [colonne, ligne], de la pousse à la fleur ouverte
 const ROSE=l=>[0,1,2,3,4,5].map(c=>[c,l]),CRISTAL=l=>[0,1,2,3].map(c=>[c,l]);
 const FLEURS={village:[ROSE(5),ROSE(6),ROSE(7)],confiseries:[ROSE(5),ROSE(5),ROSE(6)],cavernes:[CRISTAL(8),CRISTAL(9),CRISTAL(8)]};
-const LUCIOLES={songes:.8,village:.45,confiseries:0,cavernes:.65,foret:.6}; // part de lucioles parmi les papillons
+const LUCIOLES={melodies:.7,songes:.8,village:.45,confiseries:0,cavernes:.65,foret:.6}; // part de lucioles parmi les papillons
 const caseVie=([c,l],x,y,d=1,k=1)=>{if(!VIE.complete)return;X.save();X.translate(Math.round(x),Math.round(y));X.scale(d*k,k);X.drawImage(VIE,c*64,l*56,64,56,-32,-54,64,56);X.restore()};
 let oiseaux=[],palier=0;
 const PAPILLONS_MAX=16;
@@ -19,7 +19,7 @@ function pasVie(dt){
   for(let i=0;i<zones.length;i++){const z=zones[i];if(!z.ok||!z.fleur)continue;
     if(z.vie<1)z.vie=Math.min(1,z.vie+dt*(.55+hasard(i+77)*.5));
     // un papillon pour une fleur sur trois, quand elle est ouverte et près du héros
-    if(!calme&&z.vie>=1&&!z.pap&&papillons.length<PAPILLONS_MAX&&hasard(i+300)<.34&&Math.abs(z.x-h.x)<VW*.7){z.pap=true;papillons.push({z,x:z.x+rnd(-60,60),y:z.y-rnd(60,170),k:Math.floor(hasard(i+40)*4),luc:hasard(i+60)<(LUCIOLES[N.id]||0),t:rnd(0,9),a:0})}}
+    if(!calme&&z.vie>=1&&!z.pap&&papillons.length<PAPILLONS_MAX&&hasard(i+300)<.34&&Math.abs(z.x-h.x)<VW*.7){z.pap=true;papillons.push({z,x:z.x+rnd(-60,60),y:z.y-rnd(60,170),k:Math.floor(hasard(i+40)*4),luc:hasard(i+60)<(LUCIOLES[royaumeDe(N.id)]||0),t:rnd(0,9),a:0})}}
   papillons=papillons.filter(p=>{p.t+=dt;p.a=Math.min(1,p.a+dt*1.5);
     const bx=p.z.x+Math.sin(p.t*.7)*70+Math.sin(p.t*1.9)*22,by=p.z.y-62+Math.sin(p.t*1.3)*34+Math.sin(p.t*3.1)*8;
     let vx=(bx-p.x)*1.4,vy=(by-p.y)*1.4;const dx=p.x-h.x,dy=p.y-(h.y-40),d=Math.hypot(dx,dy)||1;

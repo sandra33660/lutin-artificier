@@ -43,7 +43,7 @@ function pasScene(dt){const s=scene,p=s.p,a=s.t;s.t+=dt;h.vx=h.vy=0;h.inv=0;h.y=
   if(parle){parle.t-=dt;if(h.buf>0)parle.t=0;h.buf=0;if(parle.t<=0){parle.i++;if(parle.i>=parle.dit.length)parle=null;else voix()}}
   h.buf=0;if(s.dit&&!parle){Actions.relacheTout();etat='pause';nouveau=p.q;ouvre('nouveau',finRencontre)}}
 let nouveau=null;
-const PAGE_NOUVEAU={titre:'Un nouveau héros !',html(){const q=nouveau,f=FICHES[q];return`<div class="arrivee"><canvas data-heros="${q}" width="150" height="120"></canvas><div><h3>Le ${HEROS[q].nom} rejoint l’équipe !</h3><p>${f.texte}</p><ul>${f.pouvoirs.map(p=>`<li>${p}</li>`).join('')}</ul><p class="astuce">${touche('Pour changer de héros : {changer}.')}</p><button data-suite>C’est parti !</button></div></div>`}};
+const PAGE_NOUVEAU={get titre(){return HEROS[nouveau]?.la?'Une nouvelle héroïne !':'Un nouveau héros !'},html(){const q=nouveau,f=FICHES[q];return`<div class="arrivee"><canvas data-heros="${q}" width="150" height="120"></canvas><div><h3>${HEROS[q].la?'La':'Le'} ${HEROS[q].nom} rejoint l’équipe !</h3><p>${f.texte}</p><ul>${f.pouvoirs.map(p=>`<li>${p}</li>`).join('')}</ul><p class="astuce">${touche('Pour changer de héros : {changer}.')}</p><button data-suite>C’est parti !</button></div></div>`}};
 function finRencontre(){const p=scene.p;scene=prison=null;h.x=p.x;h.y=p.y;h.vx=h.vy=0;h.sol=true;h.d=1;h.inv=1.5;h.qui=p.q;h.def=HEROS[p.q];h.vie=vieMax();h.change=.25;pouf(h.x,h.y-30,14,'#fff4dc');lecon={q:p.q,r:p.r,faits:[],fini:0};etat='jeu';document.activeElement?.blur()}
 /* noms des touches ou des boutons */
 function touche(t){const doigt=document.body.classList.contains('touch'),n=doigt?{sauter:'le triangle',attaquer:'le bouton bâton',pouvoir:'le bouton fusée',changer:'les doubles flèches'}:{sauter:'Espace',attaquer:'X',pouvoir:'C',changer:'E'};
@@ -56,7 +56,7 @@ function cristal(q){if(cristaux[q])return cristaux[q];const r=RENCONTRES[q],l=Ma
   return cristaux[q]=dessin(l,hh,pt=>{for(let y=0;y<hh;y++)for(let x=0;x<l;x++){const p=pic(x,y);if(!p)continue;const bord=[[1,0],[-1,0],[0,-1]].some(([a,b])=>!pic(x+a,y+b)||pic(x+a,y+b)[0]!=p[0]),[a,b,d,n]=r.teintes,u=p[1];
     pt(bord?n:Math.abs(u+.3)<.05||(x+y*2)%23==0&&u<-.3?'#fff':u<-.3?a:u<.38?b:d,x,y)}})}
 const FISSURES=[[[.5,.18],[.42,.32],[.56,.44],[.46,.58]],[[.46,.58],[.6,.7],[.5,.84],[.62,.98]],[[.42,.32],[.26,.46],[.32,.62],[.2,.78]]];
-function dessinePrison(){if(prison?.r.doux){dessineDormeur();return}const p=prison;if(!p||!POSES.complete)return;const s=scene,t=s?s.t:0,r=p.r;
+function dessinePrison(){if(prison?.r.doux){prison.q=='dj'?dessineDJ():dessineDormeur();return}const p=prison;if(!p||!POSES.complete)return;const s=scene,t=s?s.t:0,r=p.r;
   let i=s?t<.8?4:t<1.6?5:t<2.4?6:t<3.3?7:6:p.coups?3:p.vu?2:p.q=='neige'?Math.floor(temps/1.3)&1:0,saut=s&&t>2.4&&t<3.3?Math.sin((t-2.4)/.9*Math.PI)*64:0;
   const tremble=p.choc>0&&!calme?Math.round(Math.sin(temps*80)*4):0;
   X.save();X.translate(Math.round(p.x)+tremble,Math.round(p.y-saut)+3);X.scale(-1,1);X.drawImage(POSES,i*170,r.ligne*150,170,150,-85,-146,170,150);X.restore(); // il regarde vers nous
@@ -65,7 +65,7 @@ function dessinePrison(){if(prison?.r.doux){dessineDormeur();return}const p=pris
   X.fillStyle='#fff';for(let f=0;f<p.coups;f++)for(let k=0;k<3;k++){const[a,b]=FISSURES[f][k],[d,e]=FISSURES[f][k+1];for(let j=0;j<=12;j++)X.fillRect(Math.round((x+(a+(d-a)*j/12)*c.width*3)/3)*3,Math.round((y+(b+(e-b)*j/12)*c.height*3)/3)*3,6,3)}}
 function dessineConsigne(){const p=prison;if(!p||p.r.doux||scene||!p.vu||parle||etat!='jeu')return;const m=touche('{attaquer} : brise ')+p.r.matiere+' !';X.font='28px VT323,monospace';X.textAlign='center';const w=Math.round(X.measureText(m).width/2)+12,x=clamp(Math.round(p.x-cam.x),w+6,VW-w-6),y=Math.round(p.y-cam.y-p.r.h-23+(calme?0:Math.sin(temps*4)*3));X.fillStyle='#1d1a3d';X.fillRect(x-w,y-24,w*2,33);X.fillStyle='#facc32';X.fillText(m,x,y)}
 function dessineLecon(){if(!lecon||parle||etat!='jeu'||annonceT>0)return;const L=lecon,r=L.r,n=r.lecons.length,i=r.lecons.findIndex((_,i)=>!L.faits.includes(i));
-  const m=L.fini?'Bravo, tu sais tout faire !':touche(h.qui==L.q?r.lecons[i][0]:'{changer} : reprends '+'le '+HEROS[L.q].nom),l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=Math.round(VH*(VW<VH?.27:.11));
+  const m=L.fini?'Bravo, tu sais tout faire !':touche(h.qui==L.q?r.lecons[i][0]:'{changer} : reprends '+(HEROS[L.q].la?'la ':'le ')+HEROS[L.q].nom),l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=Math.round(VH*(VW<VH?.27:.11));
   X.font='28px VT323,monospace';X.textAlign='left';const lg=lignes(m,l-32),hh=lg.length*30+42;X.fillStyle='#facc32';X.fillRect(x-3,y-3,l+6,hh+6);X.fillStyle='#2b2650';X.fillRect(x,y,l,hh);
   X.fillStyle='#fff4dc';lg.forEach((s,k)=>X.fillText(s,x+16,y+30+k*30));
   for(let k=0;k<n;k++){X.fillStyle=L.faits.includes(k)?'#4fe0c0':'#4a4560';X.fillRect(x+16+k*30,y+hh-18,24,9)}}

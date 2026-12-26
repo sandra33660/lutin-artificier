@@ -74,7 +74,7 @@ function remplitBassin(b){ // l'eau remonte et porte des nénuphars
   if(h.x>b.a*T-30&&h.x<(b.b+1)*T+30&&h.y>b.r*T+4&&!h.mort){pouf(h.x,h.y-20,14,'#9ff0e0');h.x=h.x<(b.a+b.b+1)/2*T?(b.a-1)*T:(b.b+2)*T;h.y=b.r*T;h.vx=h.vy=0}} // l'eau repose sur la berge ceux qui étaient au fond
 // ce qui attend un peu de couleur : un coup ou un tir le réveille à coup sûr, quel que soit le héros
 const endormis=()=>N.theme!='sables'?[]:[...ressorts.filter(r=>!r.ok).map(r=>[(r.x+1)*T,r.y*T-50]),...portes.filter(p=>p.rune&&!p.ok).map(p=>[p.rune.x,p.rune.y-60]),...bassins.filter(b=>!b.ok).map(b=>[b.x,b.y-60])];
-function reveilleSables(x,y,l){const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
+function reveilleSables(x,y,l){if(N.theme=='melodies')return toucheMelodies(x,y,l);const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
 function ouvrePorte(p){p.ok=true;for(let y=p.a;y<=p.b;y++)map[y][p.x]=0;bruit(.7,.16,500);secoue=calme?0:4;[392,523,659,784].forEach((f,i)=>bip(f,f,.25,'triangle',.08,i*.1));for(let y=p.a;y<=p.b;y++)pouf(p.x*T+24,y*T+30,4,'#e8b46a')}
 function pasSables(dt){if(N.theme!='sables')return;
   if(!sablesVus)for(const z of zones)if(ressorts.some(r=>z.y<r.y*T-60&&z.y>r.y*T-150&&z.x>r.x*T&&z.x<(r.x+2)*T))z.fleur=null; // pas de petite fleur sur la grande

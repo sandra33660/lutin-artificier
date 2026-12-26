@@ -23,7 +23,11 @@ const FICHES_CREATURES={
  fennec:{caractere:'Joueur, rapide, tout en oreilles.',habitudes:'Bondit de dune en dune et s’assoit pour faire semblant de rien.',anecdote:'Il entend une étincelle tomber à trois royaumes d’ici. Mais pas quand on l’appelle.'},
  gecko:{caractere:'Curieux et toujours collé à quelque chose.',habitudes:'Grimpe aux murs des ruines pour regarder le soleil se coucher deux fois.',anecdote:'Sa queue s’enroule quand il réfléchit. Elle est très souvent enroulée.'},
  epineux:{caractere:'Tendre, prudent, un peu piquant.',habitudes:'Se met en boule dès qu’il a peur, puis attend qu’on oublie.',anecdote:'Sa fleur s’ouvre quand on lui fait un compliment. Il fait comme si de rien n’était.'},
- solaire:{caractere:'Fier, lumineux, un brin théâtral.',habitudes:'Déploie ses ailes à midi pile, même quand personne ne regarde.',anecdote:'Il dit qu’il porte le soleil sur son dos. En vérité, c’est sa sieste qui le réchauffe.'}
+ solaire:{caractere:'Fier, lumineux, un brin théâtral.',habitudes:'Déploie ses ailes à midi pile, même quand personne ne regarde.',anecdote:'Il dit qu’il porte le soleil sur son dos. En vérité, c’est sa sieste qui le réchauffe.'},
+ picoti:{caractere:'Bavard, matinal, un peu diva.',habitudes:'Chante et fait tinter sa clochette à chaque changement de note.',anecdote:'Il connaît une seule chanson. Il change juste les paroles.'},
+ tambourine:{caractere:'Énergique, généreuse, jamais fatiguée.',habitudes:'Joue de son petit tambour, puis saute pile sur le temps.',anecdote:'Quand elle dort, son ventre continue de battre la mesure.'},
+ vinylou:{caractere:'Tranquille, rêveur, un peu nostalgique.',habitudes:'Fait tourner sa coquille en rythme, et file quand le refrain arrive.',anecdote:'Il a une face A et une face B. La B, c’est quand il a faim.'},
+ diapason:{caractere:'Tout doux, sensible, l’oreille absolue.',habitudes:'Danse en faisant vibrer ses antennes.',anecdote:'Il éternue toujours en la. Toujours.'}
 };
 PAGES.fiche={titre:'',html(){const k=bete,f=FICHES_CREATURES[k],id=ORDRE.find(id=>creaturesDe(id).includes(k));this.titre=NOMS_CREATURES[k];
   return`<div class="fiche"><figure><canvas data-bete="${k}" data-forme="corrompue" width="130" height="110"></canvas><figcaption>Corrompue</figcaption></figure><figure><button id="coucou" aria-label="Dire bonjour"><canvas data-bete="${k}" width="130" height="110"></canvas></button><figcaption>Libérée : touche-la !</figcaption></figure></div>

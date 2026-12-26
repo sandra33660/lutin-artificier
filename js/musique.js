@@ -39,6 +39,7 @@ const Musique={
   const b=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();b.buffer=this.grain;q.type='highpass';q.frequency.value=haut;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(q).connect(g).connect(s);b.start(t);b.stop(t+d)},
  // joue une croche du morceau m, à l'instant t, pour un monde restauré à pc %
  croche(c,s,m,n,t,pc){
+  if(m.maison){this.maison(c,s,m,n,t,pc,reveilsMelodies());return}
   const D=30/m.tempo,mes=Math.floor(n/8)%m.accords.length,k=n%8,acc=m.accords[mes],a=i=>pc>=COUCHES[i]&&!(m.doux&&i=='percussions'&&fetons<=0);
   if(!k)for(const x of acc)this.note(c,s,hz(x),t,D*7.8,.05,'triangle');
   const f=hz(acc[0]);if(k%2==0||k==7)this.note(c,s,(k==4||k==7?1.5:1)*f/(f>150?2:1),t,D*.95,.13,'triangle',900);
@@ -53,9 +54,9 @@ const Musique={
   if(!AC||AC.state!='running')return;
   if(!this.bus){this.bus=AC.createGain();this.bus.gain.value=0;this.bus.connect(AC.destination)}
   const joue=son&&this.active&&etat!='titre';this.bus.gain.setTargetAtTime(joue?(h.mort?.2:.6):0,AC.currentTime,.15);
-  const m=MORCEAUX[enCombat()?'gardien':N.musique];if(!m||!joue){this.suivant=0;return}
+  const nom=enCombat()?'gardien':feteDJ()?'melodies':N.musique,m=MORCEAUX[nom];this.enMaison=!!m?.maison&&joue;if(!m||!joue){this.suivant=0;return}
   if(this.suivant<AC.currentTime)this.suivant=AC.currentTime+.05;
-  while(this.suivant<AC.currentTime+.25){this.croche(AC,this.bus,m,this.pas++,this.suivant,finT?100:enCombat()?40+30*(1-boss.pv/PV_BOSS):pourcent());this.suivant+=30/m.tempo}},
+  while(this.suivant<AC.currentTime+.25){this.croche(AC,this.bus,m,this.pas++,this.suivant,finT?100:m.maison?forceMelodies():enCombat()?40+30*(1-boss.pv/PV_BOSS):pourcent());this.suivant+=30/m.tempo}},
  depuisLeDebut(){this.pas=0}
 };
 setInterval(()=>Musique.avance(),60);
