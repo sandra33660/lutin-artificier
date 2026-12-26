@@ -46,7 +46,7 @@ function suspend(p){etat='pause';Actions.relacheTout();$('connaitre').hidden=tru
 function salue(r){if(r.fait=='fete'){r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';return}r.fait='salut';r.reste=1.7;r.t=0;r.d=Math.sign(h.x-r.x)||1;r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}
 const proche=()=>residents.filter(r=>r.fait!='salut'&&r.fait!='cache'&&r!=ami&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
 function salueProche(){const q=lieuBerto();if(q){q.fait();return false}if(manche)return false;const r=proche();if(!r){const l=lieuProche();if(l)l.fait();else if(h.assis)leve();return false}h.d=Math.sign(r.x-h.x)||h.d;salue(r);return true} // le bouton d'attaque devient un bouton câlin
-$('g').addEventListener('pointerdown',e=>{if(!N.paisible||etat!='jeu')return;const x=e.clientX/innerWidth*VW+cam.x,y=e.clientY/innerHeight*VH+cam.y;
+$('g').addEventListener('pointerdown',e=>{if(!N.paisible||etat!='jeu')return;if(manche?.nom=='crepe'){sauteCrepe();return}const x=e.clientX/innerWidth*VW+cam.x,y=e.clientY/innerHeight*VH+cam.y;
   const d=r=>Math.hypot(r.x-x,r.y-ENNEMIS[r.k].h/2-y),r=[...residents].sort((a,b)=>d(a)-d(b))[0];if(berto&&!manche&&Math.hypot(berto.x-x,11*T-42-y)<56&&Math.abs(berto.x-h.x)<VW){suspend('berto');return}if(r?.fait=='cache'){if(d(r)<70&&Math.abs(r.x-h.x)<VW)trouveCache(r);return}if(r&&d(r)<70)salue(r)});
 $('connaitre').onclick=()=>{if(ami){bete=ami.k;suspend('fiche')}};
 /* ---------- dessin ---------- */
