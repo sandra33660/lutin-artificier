@@ -277,6 +277,9 @@ const songesParcours=async()=>{const p=await songesPret();
   return{fini:!!finT,morts,x:+(h.x/T).toFixed(1),y:+(h.y/T).toFixed(1),s:Math.round(f/60),pc:bilan?.total,veil:allumees(),reves:reves.filter(r=>r.ok).length}});
  dit('songes : parcours',r.fini&&r.morts.length<4,JSON.stringify(r));await p.close()};
 // une partie d'avant les Songes : la carte s'ouvre, le refuge l'annonce, tout le monde trouve sa place
+// même trop long pour l'écran, le menu se lit depuis tout en haut
+const menuHaut=async()=>{for(const[w,hh]of[[375,667],[568,320],[1100,640]]){const p=await b.newPage({viewport:{width:w,height:hh}});await p.goto(url);await p.waitForTimeout(300);
+ const y=await p.evaluate(()=>{for(let i=0;i<14;i++)$('menu').insertAdjacentHTML('afterend','<p>Essai</p><p>Essai</p><p>Essai</p>');$('ecran').scrollTop=0;return $('titre').getBoundingClientRect().top});dit('menu lisible '+w,y>=0&&y<60,y);await p.close()}};
 const sables=async()=>{const p=await songesPret();
  const r=await p.evaluate(()=>{rejoint('renard');sauve.dino=false;const o={},M=(x,y,q)=>{met(x,y,q);h.inv=9;h.berge=null},neuf=()=>{lance(null,'sables');etat='jeu';ennemis=[];annonceT=0;parle=null};
   const saute=()=>{K.s=1;appui('s')},R=(n,f)=>av(n,()=>{h.inv=9;f?.()});
@@ -374,6 +377,6 @@ const bertoT=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
   sauve.creatures=[];lance(null,'refuge');av(60);suspend('berto');o.sansCreature=document.querySelector('[data-manche=cache]').disabled;$('retour').click();return o});
  dit('Berto '+n,Object.values(r).every(v=>v),JSON.stringify(r));await p.close()}};
 // SEUL=foret,ecrans node outils/robot.js : seulement certains tests
-const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours,sables,sablesParcours,ciel,songesCarte,intro,ecole,berto:bertoT},seul=process.env.SEUL?.split(',');
+const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours,sables,sablesParcours,menuHaut,ciel,songesCarte,intro,ecole,berto:bertoT},seul=process.env.SEUL?.split(',');
 await Promise.all(Object.keys(tous).filter(k=>!seul||seul.includes(k)).map(k=>tous[k]()));if(!seul||seul.includes('vie'))await vie();// seul, pour mesurer la vitesse correctement
 await b.close();console.log(rate?rate+' problème(s)':'Tout est bon');process.exit(rate?1:0)})()
