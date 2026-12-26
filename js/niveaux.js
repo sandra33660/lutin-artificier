@@ -82,7 +82,7 @@ NIVEAUX.refuge={
   ['tableau',64],['podium',70],['banc',75],['banc',88.5],
   ['enseigne',101],['grotte',106],['bassin',112.5],['archeCristal',118.5],['couchette',124],['lampadaire',127],
   ['enseigne',130],['arbreMaison',135.5],['champiMaison',142],['terrier',147],['tonnelle',152.3],['lampadaire',156],
-  ['enseigne',159],['champiBleu',163],['lanterneBois',175.5],['lanterneBois',187.6],['archePierre',191],['enseigne',195],['cactusGrand',199.3],['lanterneSable',202],['palmier',205.5],['rocherSable',210],['mare',214],['cactusFleur',217],['palmier',223.5],['porte',227]],
+  ['enseigne',159],['champiBleu',163],['lanterneBois',175.5],['lanterneBois',187.6],['archePierre',191],['enseigne',195],['cactusGrand',199.3],['lanterneSable',202],['palmier',205.5],['rocherSable',210],['mare',213.4],['cactusFleur',207.8],['palmier',223.5],['porte',227]],
  mots:[[3.9,6.6,'La carte'],[227.4,6.6,'La carte']]
 };
 const ORDRE=['village','confiseries','cavernes','foret','songes','sables']; // les deux derniers sont décrits dans songes.js et sables.js

@@ -302,6 +302,8 @@ const sables=async()=>{const p=await songesPret();
   debut('ninja');dino.etat='combat';dino.n=2;acteDino('etourdi');fleurDino();R(300);o.parle=parle?.dit==MERCI_DINO;let n=4000;while(parle&&n--)pas(1/60);o.finit=!parle;met(188,12,'ninja');K.d=1;R(90);K.d=0;o.passe=h.x>189*T;
   lance(null,'sables');o.ami=dino.etat=='ami'&&limiteSables(10)==Infinity;ouvre('bd');o.bd=bdOuvertes().some(([k])=>k=='cactus');fermePanneau();etat='jeu';return o});
  dit('sables : Dino Cactus',Object.values(c).every(v=>v),JSON.stringify(Object.entries(c).filter(e=>!e[1])));
+ const g=await p.evaluate(()=>{const o={},R=n=>av(n,()=>{h.x=214*T});const va=()=>{lance(null,'refuge');etat='jeu';parle=null};sauve.doree=0;sauve.dino=false;sauve.creatures=['fennec'];va();R(400);o.rien=!sauve.doree;sauve.dino=true;va();av(300,()=>{h.x=75*T});o.attend=!sauve.doree;R(400);o.uneFleur=sauve.doree==2;
+  sauve.creatures=Object.keys(NOMS_CREATURES);va();R(500);o.toutes=sauve.doree==5;va();R(300);o.reste=sauve.doree==5&&JSON.parse(localStorage.getItem(CLE)).doree==5;rendu();return o});dit('plante dorée',Object.values(g).every(v=>v),JSON.stringify(g));
  const t=await p.evaluate(()=>{sauve.dino=false;lance(null,'sables');const o={};for(const x of[20,60,88,117,136,176]){for(const z of zones)if(Math.abs(z.x-x*T)<900)colore(z.x,z.y,90);const d=performance.now();for(let i=0;i<120;i++){h.x=x*T;h.y=solEn(x)*T;h.vy=0;h.inv=1;parle=null;pas(1/60);rendu()}o['ms_'+x]=+((performance.now()-d)/120).toFixed(1)}return o});
  dit('sables : vitesse',Object.values(t).every(v=>v<16),JSON.stringify(t));await p.close()};
 const sablesParcours=async()=>{const p=await songesPret();
