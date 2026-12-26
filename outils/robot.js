@@ -279,7 +279,7 @@ const songesParcours=async()=>{const p=await songesPret();
 // une partie d'avant les Songes : la carte s'ouvre, le refuge l'annonce, tout le monde trouve sa place
 // même trop long pour l'écran, le menu se lit depuis tout en haut
 const menuHaut=async()=>{for(const[w,hh]of[[375,667],[568,320],[1100,640]]){const p=await b.newPage({viewport:{width:w,height:hh}});await p.goto(url);await p.waitForTimeout(300);
- const y=await p.evaluate(()=>{for(let i=0;i<14;i++)$('menu').insertAdjacentHTML('afterend','<p>Essai</p><p>Essai</p><p>Essai</p>');$('ecran').scrollTop=0;return $('titre').getBoundingClientRect().top});dit('menu lisible '+w,y>=0&&y<60,y);await p.close()}};
+ const y=await p.evaluate(()=>{for(let i=0;i<14;i++)$('menu').insertAdjacentHTML('afterend','<p>Essai</p><p>Essai</p><p>Essai</p>');$('ecran').scrollTop=0;return Math.min(...[...$('ecran').children,$('titre')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))});dit('menu lisible '+w,y>=0&&y<60,y);await p.close()}};
 const sables=async()=>{const p=await songesPret();
  const r=await p.evaluate(()=>{rejoint('renard');sauve.dino=false;const o={},M=(x,y,q)=>{met(x,y,q);h.inv=9;h.berge=null},neuf=()=>{lance(null,'sables');etat='jeu';ennemis=[];annonceT=0;parle=null};
   const saute=()=>{K.s=1;appui('s')},R=(n,f)=>av(n,()=>{h.inv=9;f?.()});
