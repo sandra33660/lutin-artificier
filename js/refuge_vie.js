@@ -19,7 +19,7 @@ function vaVers(r,x,dt,v=130){const e=x-r.x;if(Math.abs(e)<5)return true;r.d=Mat
 const vole=r=>!!ENNEMIS[r.k].vol;
 function pasDuos(dt){
   if(arrive){arrive=false;cam.x=clamp(h.x+h.d*70-VW/2,0,W*T-VW)} // la caméra est là dès l'arrivée : « hors de vue » veut dire quelque chose
-  prochainDuo-=dt;if(prochainDuo<=0&&fetons<=0){prochainDuo=rnd(3,6);
+  prochainDuo-=dt;if(prochainDuo<=0&&fetons<=0&&manche?.nom!='cache'){prochainDuo=rnd(3,6);
     if(duos.length<2){const l=JEUX.map(([a,b,j])=>[trouve(a),trouve(b),j]).filter(([a,b])=>libreDeJouer(a)&&libreDeJouer(b)&&Math.abs(b.x-h.x)<VW*1.2);if(l.length){const[a,b,j]=l[Math.floor(Math.random()*l.length)],m=j=='course'?160:70;joue(a,b,j,clamp((a.x+b.x)/2,Math.max(a.f.de,b.f.de)*T+m,Math.min(a.f.a,b.f.a)*T-m))}}}
   for(const d of duos){const{a,b,jeu,x}=d;if(a.fait!='duo'||b.fait!='duo'){d.fini=true;for(const r of[a,b])if(r.fait=='duo')choisit(r);continue}
     a.saut=b.saut=0;a.bouge=b.bouge=false;const sol=11*T,ecart=jeu=='calin'?(ENNEMIS[a.k].l||24)+(ENNEMIS[b.k].l||24)-4:jeu=='rebond'?76:70;
@@ -58,6 +58,6 @@ function dessineFanions(){ // guirlande de fanions, tendue devant l'arbre pendan
   X.strokeStyle='#4a2412';X.lineWidth=4;X.beginPath();for(let i=0;i<=n;i++)X.lineTo(...p(i));X.stroke();
   for(let i=0;i<n;i++){const[a,b]=p(i),[c,d]=p(i+1),x=Math.round((a+c)/2/3)*3,y=Math.round((b+d)/2/3)*3;for(let l=0;l<9;l++){const w=13-l*1.4;X.fillStyle='#2b101c';X.fillRect(x-w-3,y+l*3,w*2+6,3);X.fillStyle=cs[i%5];X.fillRect(x-w,y+l*3,w*2,3)}}X.globalAlpha=1}
 /* ---------- le bouton cœur : ce qu'on peut faire ici, s'il n'y a pas de créature tout près ---------- */
-function lieuProche(){if(h.assis||!h.sol)return null;const b=BANCS.find(x=>Math.abs(x*T+24-h.x)<62);if(b)return{nom:'S’asseoir',x:b*T+24,y:128,fait:()=>assois(b)};
+function lieuProche(){if(h.assis||!h.sol)return null;const q=lieuBerto();if(q||manche)return q;const b=BANCS.find(x=>Math.abs(x*T+24-h.x)<62);if(b)return{nom:'S’asseoir',x:b*T+24,y:128,fait:()=>assois(b)};
   if(fetons<=0&&aFeter().length&&Math.abs(PANNEAU*T+24-h.x)<70)return{nom:'Faire la fête',x:PANNEAU*T+24,y:178,fait:lanceFete};return null}
-function dessineLieu(){const l=etat=='jeu'&&!parle&&!proche()&&lieuProche();if(!l)return;X.textAlign='center';X.font='28px VT323,monospace';const y=11*T-l.y+(calme?0:Math.sin(temps*4)*3),w=X.measureText(l.nom).width+20;X.fillStyle='#1d1a3d';X.fillRect(Math.round(l.x-w/2),Math.round(y-24),Math.round(w),33);X.fillStyle='#facc32';X.fillText(l.nom,l.x,y)}
+function dessineLieu(){const l=etat=='jeu'&&!parle&&(lieuBerto()||!proche())&&lieuProche();if(!l)return;X.textAlign='center';X.font='28px VT323,monospace';const y=11*T-l.y+(calme?0:Math.sin(temps*4)*3),w=X.measureText(l.nom).width+20;X.fillStyle='#1d1a3d';X.fillRect(Math.round(l.x-w/2),Math.round(y-24),Math.round(w),33);X.fillStyle='#facc32';X.fillText(l.nom,l.x,y)}

@@ -40,6 +40,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/intro.js` | cinématique d'introduction : cinq illustrations, textes, musique |
 | `js/ecole.js` | l'entraînement avant le premier niveau, et l'ordre des départs |
+| `js/berto.js` | Berto au refuge : son carnet, ses deux petits jeux, les boutons « Sortir » et « S'asseoir / Se lever » |
 | `js/vie.js` | fleurs, papillons, lucioles et oiseaux des zones restaurées |
 | `js/musique.js` | musique de fond, qui s'enrichit avec les couleurs |
 | `js/effets.js`, `js/rendu.js` | particules, affichage |
@@ -68,6 +69,7 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Les héros se rencontrent au fil de l'aventure
 - [x] Cinématique d'introduction
 - [x] Bouton Jouer, entraînement pour débuter, royaume conseillé sur la carte
+- [x] Berto au refuge : son carnet, cache-cache et pluie d'étincelles
 - [ ] Version itch.io, puis Android
 
 ## Droits

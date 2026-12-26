@@ -9,7 +9,7 @@ function lance(reprise,id='village'){try{AC=AC||new(window.AudioContext||window.
 const texteTitre=$('txt').textContent;
 function menu(titre,txt,aide){$('menu').querySelector('[data-ecole]').hidden=!sauve.appris;$('titre').textContent=titre;$('txt').textContent=txt;$('bilan').hidden=$('record').hidden=true;document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=!aide);$('ecran').hidden=false;$('pause').hidden=true}
 function ecranTitre(){etat='titre';suivant=ensuite=null;menu('Le lutin artificier',texteTitre,false);$('suite').hidden=false;$('suite').textContent=repriseValide(sauve.partie)?'Continuer l’aventure':'Jouer';$('go').hidden=true}
-function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici.':N.ecole?'Prends ton temps : ici, tu ne risques rien.':N.nom+' : '+pourcent()+' % restauré. Libère les créatures, ramasse les étincelles et va jusqu’au grand mortier, tout à droite. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
+function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici. Pour repartir, choisis « La carte ».':N.ecole?'Prends ton temps : ici, tu ne risques rien.':N.nom+' : '+pourcent()+' % restauré. Libère les créatures, ramasse les étincelles et va jusqu’au grand mortier, tout à droite. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
 function ecranFin(){if(N.ecole){finEcole();return}ensuite=null;const b=bilan,rec=sauve.niveaux[N.id].restauration;
   $('titre').textContent=b.total>=100?'Monde restauré\u00a0!':'Bouquet final\u00a0!';
   $('txt').textContent=`${N.nom} : ${b.total} % restauré.`+(b.total>=100?sauve.fetes.includes(N.id)?' Il ne manque plus rien.':' Une surprise t\u2019attend sur la carte !':' Tu peux revenir chercher le reste.');
@@ -28,5 +28,5 @@ $('zik').onclick=e=>{Musique.active=sauve.musique=!Musique.active;enregistre();b
 $('qui').onclick=e=>{if(etat=='jeu')changeHeros();e.currentTarget.blur()};
 son=sauve.son;Musique.active=sauve.musique!==false;boutonSon();commence('village');ecranTitre();
 let der=0,acc=0;
-function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause')pas(1/60);acc-=1/60}if(page)animePanneau();else rendu();compteurs();animeEcole()}
+function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause')pas(1/60);acc-=1/60}if(page)animePanneau();else rendu();compteurs();animeEcole();animeBerto()}
 requestAnimationFrame(boucle);
