@@ -42,7 +42,7 @@ function pasBanc(dt){ // appelé à la place du déplacement
   if(duos.some(d=>d.visite))return;const l=VISITES.map(([a,b,j])=>[trouve(a),trouve(b),j]).filter(([a,b])=>libreDeJouer(a)&&libreDeJouer(b));
   if(l.length){const[a,b,j]=l[Math.floor(Math.random()*l.length)];joue(a,b,j,h.x+(h.assis<82?-1:1)*(j=='course'?190:140)).visite=true}}
 /* ---------- la fête ---------- */
-function lanceFete(){if(fetons>0)return;fetons=DUREE_FETE;annonce('Le refuge fait la fête !');[523,659,784,1046].forEach((f,i)=>bip(f,f,.2,'triangle',.08,i*.1))}
+function lanceFete(){if(fetons>0)return;sauve.jeux.fete=1;enregistre();fetons=DUREE_FETE;annonce('Le refuge fait la fête !');[523,659,784,1046].forEach((f,i)=>bip(f,f,.2,'triangle',.08,i*.1))}
 function rassemble(){leve();duos=[];residents.forEach((r,i)=>{r.fait='fete';r.saut=0;const n=residents.length,q=n>1?i/(n-1):.5,x=(q<.5?74.5+q*2*5.2:84.4+(q-.5)*2*5.4)*T;r.cible=x;if(horsVue(r.x)&&Math.abs(r.x-x)>VW)r.x=x<82*T?Math.min(x,cam.x-80):Math.max(x,cam.x+VW+80)})}
 function pasFete(dt){
   fanions=clamp(fanions+(fetons>0?dt:-dt),0,1);if(fetons<=0)return;if(!residents.some(r=>r.fait=='fete'))rassemble();fetons-=dt;
@@ -60,4 +60,4 @@ function dessineFanions(){ // guirlande de fanions, tendue devant l'arbre pendan
 /* ---------- le bouton cœur : ce qu'on peut faire ici, s'il n'y a pas de créature tout près ---------- */
 function lieuProche(){if(h.assis||!h.sol)return null;const q=lieuBerto();if(q||manche)return q;const b=BANCS.find(x=>Math.abs(x*T+24-h.x)<62);if(b)return{nom:'S’asseoir',x:b*T+24,y:128,fait:()=>assois(b)};
   if(fetons<=0&&aFeter().length&&Math.abs(PANNEAU*T+24-h.x)<70)return{nom:'Faire la fête',x:PANNEAU*T+24,y:178,fait:lanceFete};return null}
-function dessineLieu(){const l=etat=='jeu'&&!parle&&(lieuBerto()||!proche())&&lieuProche();if(!l)return;X.textAlign='center';X.font='28px VT323,monospace';const y=11*T-l.y+(calme?0:Math.sin(temps*4)*3),w=X.measureText(l.nom).width+20;X.fillStyle='#1d1a3d';X.fillRect(Math.round(l.x-w/2),Math.round(y-24),Math.round(w),33);X.fillStyle='#facc32';X.fillText(l.nom,l.x,y)}
+function dessineLieu(){const l=etat=='jeu'&&!parle&&(lieuBerto()||!proche())&&lieuProche();if(!l||l.muet)return;X.textAlign='center';X.font='28px VT323,monospace';const y=11*T-l.y+(calme?0:Math.sin(temps*4)*3),w=X.measureText(l.nom).width+20;X.fillStyle='#1d1a3d';X.fillRect(Math.round(l.x-w/2),Math.round(y-24),Math.round(w),33);X.fillStyle='#facc32';X.fillText(l.nom,l.x,y)}
