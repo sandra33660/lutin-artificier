@@ -322,9 +322,10 @@ const bertoT=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
   $('sortir').click();o.sortir=page=='carte'&&etat=='pause';$('retour').click();o.revenu=etat=='jeu'&&N.id=='refuge';
   h.x=berto.x-30;o.parler=bouton()=='Parler à Berto';frappe();o.page=page=='berto'&&etat=='pause';
   document.querySelector('[data-carnet]').click();o.carnet=document.querySelectorAll('.carnet canvas').length==2&&document.querySelectorAll('.carnet .vide').length==4;animePanneau();document.querySelector('button[data-berto]').click();
+  document.querySelector('[data-bd]').click();o.bd=document.querySelectorAll('.bd img').length==3;document.querySelector('button[data-berto]').click();
   document.querySelector('[data-manche=cache]').click();o.cache=manche?.caches.length==3&&etat=='jeu'&&!page;const b=sauve.bourse;av(60*9);rendu();o.restentCaches=manche.caches.every(r=>r.fait=='cache');
   o.accessibles=CACHETTES.every(([n,x])=>N.decor.some(d=>d[0]==n&&d[1]==x)&&OBJETS[n]);while(manche&&manche.caches.length){h.x=manche.caches[0].x-50;const n=manche.caches.length;if(bouton()!='Trouvé !'){o.trouve=false;break}frappe();if(manche&&manche.caches.length>=n){o.trouve=false;break}}
-  o.gagne=!manche&&sauve.bourse==b+5&&sauve.jeux.cache>0&&!!parle;av(60*60);o.rentrees=residents.every(r=>r.fait!='cache'&&r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9);
+  o.gagne=!manche&&sauve.bourse==b+5&&sauve.jeux.cache>0&&!!parle;o.nouvelleBD=bdOuvertes()==4&&parle.dit.length==3;const bd=sauve.jeux.bd;sauve.jeux.bd=99;o.toutesBD=bdOuvertes()==BD.length;PAGES.bd.html();sauve.jeux.bd=bd;av(60*60);o.rentrees=residents.every(r=>r.fait!='cache'&&r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9);
   parle=null;annonceT=0;h.x=82*T;commenceManche('pluie');av(60*29,()=>{const e=manche?.chute[0];if(e)h.x+=Math.max(-5,Math.min(5,e.x-h.x))});o.attrape=manche?.n>8;const n=manche.n;rendu();av(240);o.pluieFinie=!manche&&sauve.jeux.pluie>=n;
   commenceManche('cache');animeBerto();$('sortir').click();o.arreter=!manche&&etat=='jeu'&&residents.every(r=>r.fait!='cache');commenceManche('pluie');lance(null,'refuge');o.recommence=!manche;
   lanceFete();av(60);commenceManche('cache');o.pasDeFete=fetons<=0&&residents.every(r=>r.fait!='fete');lance(null,'village');animeBerto();o.quitte=$('sortir').hidden&&$('agir').hidden;
