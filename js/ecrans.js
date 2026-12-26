@@ -58,6 +58,7 @@ let bete=null,page=null,retour=()=>{};
 function ouvre(p,versOu){if(versOu)retour=versOu;page=p;const P=PAGES[p];$('panneau').hidden=false;$('ecran').hidden=true;$('bourse').textContent=sauve.bourse;$('contenu').innerHTML=P.html();$('ptitre').textContent=P.titre;$('contenu').scrollTop=0;P.apres?.()}
 function fermePanneau(){page=null;$('panneau').hidden=true}
 $('contenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(clicBerto(b))return;
   if('suite'in b.dataset){$('retour').click();return}
   if(b.dataset.niveau){const id=b.dataset.niveau;fermePanneau();demarre(id);return}
   if(b.dataset.va){fermePanneau();demarre(b.dataset.va);return}
@@ -68,5 +69,5 @@ let hautGalerie=0,quitteFiche=null; // quitteFiche : où revenir si la fiche n'a
 $('retour').onclick=()=>{if(page=='fiche'&&quitteFiche){fermePanneau();quitteFiche();return}if(page=='fiche'){ouvre('galerie');$('contenu').scrollTop=hautGalerie;return}fermePanneau();retour()};
 function animePanneau(){if(!page||page=='carte')return; // héros et créatures bougent dans leurs cadres
   for(const c of document.querySelectorAll('#contenu canvas')){const g=c.getContext('2d'),q=c.dataset.heros,k=c.dataset.bete;g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;const t=performance.now()/1000;
-    if(q){const d=HEROS[q],A=d.anims.idle;g.save();g.translate(75,116);if(q=='ninja')g.scale(1.3,1.3);dessineHeros(g,d,A[Math.floor(t*5)%A.length]);g.restore()}
+    if(c.dataset.berto)animePortrait(c,g,t);else if(q){const d=HEROS[q],A=d.anims.idle;g.save();g.translate(75,116);if(q=='ninja')g.scale(1.3,1.3);dessineHeros(g,d,A[Math.floor(t*5)%A.length]);g.restore()}
     else{const e=ENNEMIS[k],[im,w,hh,,bas]=PLANCHES[e.planche],v=sauve.creatures.includes(k),mal=c.dataset.forme;if(im.complete)g.drawImage(im,(mal?Math.floor(t*5)&3:v?5+(Math.floor(t*3)&1):0)*w,(e.ligne+(mal?bas:0))*hh,w,hh,(130-w)/2,110-hh,w,hh)}}}

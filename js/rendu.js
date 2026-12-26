@@ -44,7 +44,7 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   else X.drawImage(B,i*48,0,48,48,px,py,T,T)}
 function dessineNiveau(){
   const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
-  const D=THEMES[N.theme];if(N.paisible)dessineArbre();if(N.theme=='songes')arbreSonges();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  const D=THEMES[N.theme];if(N.paisible){dessineArbre();dessineCaches()}if(N.theme=='songes')arbreSonges();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
   for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
@@ -86,5 +86,5 @@ function rendu(){
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();dessineLecon();dessineDialogue();
+  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();dessineLecon();dessineManche();dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.font='28px VT323,monospace';annonceBut.forEach((t,i)=>{const y=VH*.26+36+i*28;X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';X.strokeText(t,VW/2,y);X.fillStyle='#fff4dc';X.fillText(t,VW/2,y)});X.globalAlpha=1}}
