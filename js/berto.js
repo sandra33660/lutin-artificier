@@ -20,7 +20,7 @@ const BD_MOMENTS={loupe:()=>sauve.jeux.cache,crepe:()=>sauve.jeux.crepe,fete:()=
 function bdOuvertes(){const n=1+2*CARNET.filter(c=>c.id&&sauve.niveaux[c.id]?.fini).length+(sauve.jeux.bd||0);return BD.filter(([k],i)=>i<n||BD_MOMENTS[k]?.())}
 function gagneBD(){const n=bdOuvertes().length;if(n<BD.length)do sauve.jeux.bd=(sauve.jeux.bd||0)+1;while(bdOuvertes().length==n)}
 const MOTS_BERTO=['Mon carnet, à l’envers ? Pas du tout. C’est le monde qui l’est.','J’ai fait une grande découverte ! Mais je l’ai posée quelque part…','Je ne suis pas perdu. J’explore très lentement.','Chut. J’observe une créature. Ah non, c’est un buisson.','Un bon explorateur a toujours une lampe. Et un goûter.'];
-Object.assign(DIALOGUES,{'refuge-berto':{id:'refuge',x:70,dit:[['berto','Un visiteur ! Je suis Berto, grand explorateur du refuge.'],['berto','Approche d’un banc ou d’une créature : un bouton te dira quoi faire.'],['berto','Pour repartir, c’est « Sortir », en haut. Et pour t’amuser, viens me parler !']]}});
+Object.assign(DIALOGUES,{'refuge-berto':{id:'refuge',x:70,dit:[['berto','Un visiteur ! Bloom, c’est bien ça ? Moi, c’est Berto, grand explorateur du refuge.'],['berto','Approche d’un banc ou d’une créature : un bouton te dira quoi faire.'],['berto','Pour repartir, c’est « Sortir », en haut. Et pour t’amuser, viens me parler !']]}});
 VOIX.berto=300;
 const CACHETTES=[['auvent',31],['painEpices',42],['kiosque',52.5],['guimauves',58],['grotte',106],['couchette',124],['arbreMaison',135.5],['rocherSable',210]];
 const DUREE_PLUIE=30;

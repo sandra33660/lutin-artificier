@@ -3,9 +3,9 @@
    sans : seulement tant que ce héros n'est pas encore là */
 const DIALOGUES={
  'refuge-arrivee':{id:'refuge',x:66,dit:[['gardien','Voici le refuge. Toutes les créatures libérées peuvent s’y reposer.'],['artificier','Je peux tirer un feu d’artifice de bienvenue ?'],['neige','Chut ! Il y en a qui dorment.'],['ninja','Dis-leur que je ne suis pas un goûter.']]},
- 'village-seul':{id:'village',x:6,sans:'ninja',dit:[['artificier','Toutes ces lanternes éteintes… Bon. Une étincelle après l’autre !']]},
+ 'village-seul':{id:'village',x:6,sans:'ninja',dit:[['artificier','Toutes ces lanternes éteintes… Allez, Bloom. Une étincelle après l’autre !']]},
  'confiseries-seul':{id:'confiseries',x:26,sans:'ninja',dit:[['artificier','Chut… On dirait que quelqu’un renifle, un peu plus loin.']]},
- 'village-lanternes':{id:'village',x:28,dit:[['artificier','Regardez ces lanternes éteintes ! Une petite explosion, et…'],['neige','Et tu vas encore tout faire sauter.'],['artificier','…et tout se rallume. C’est pareil !']]},
+ 'village-lanternes':{id:'village',x:28,dit:[['artificier','Regardez ces lanternes éteintes ! Une petite explosion, et…'],['neige','Bloom, tu vas encore tout faire sauter.'],['artificier','…et tout se rallume. C’est pareil !']]},
  'village-graine':{id:'village',x:79,dit:[['gardien','Chut… Une graine dort, juste là.'],['artificier','Je la réveille à la fusée ?'],['gardien','Surtout pas. Mes racines sauront lui parler.']]},
  'confiseries-maison':{id:'confiseries',x:10,dit:[['ninja','Ah, ça sent la maison !'],['neige','Ça sent surtout le sucre brûlé.'],['artificier','Ce n’était pas moi. Pas cette fois.']]},
  'confiseries-graine':{id:'confiseries',x:151,dit:[['gardien','Cette graine-là rêve de caramel.'],['ninja','Comme je la comprends.']]},

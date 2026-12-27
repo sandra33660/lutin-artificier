@@ -7,7 +7,7 @@ if(!sauve.grands||typeof sauve.grands!='object'||Array.isArray(sauve.grands))sau
 Object.assign(VOIX,{horloge:140,gateau:300,coeurCristal:600});
 const GRANDS={
  horloge:{nom:'La Grande Horloge',court:'Grande Horloge',alerte:'Elle est toute déréglée !',tours:[['rouages','aiguilles'],['aiguilles','rouages','carillon'],['carillon','rouages','aiguilles','carillon']],pause:'poids',etapes:['Un quart d’heure retrouvé !','La demie !'],fin:'La Grande Horloge repart !',
-  merci:[['horloge','Tic… tac. Oh ! Quelle heure est-il ?'],['artificier','L’heure de rallumer le village.'],['horloge','La brume avait figé mes rouages. Je sonnais n’importe quoi…'],['horloge','Merci. Le matin peut enfin revenir.']]},
+  merci:[['horloge','Tic… tac. Oh ! Quelle heure est-il ?'],['artificier','L’heure de rallumer le village. Moi, c’est Bloom !'],['horloge','La brume avait figé mes rouages. Je sonnais n’importe quoi…'],['horloge','Merci, Bloom. Le matin peut enfin revenir.']]},
  gateau:{nom:'Le Grand Gâteau',court:'Grand Gâteau',alerte:'Il a oublié sa fête…',tours:[['cerises','bond'],['bond','cerises','bond'],['cerises','bond','cerises','bond']],pause:'bougies',etapes:['Une bougie brille !','Il se souvient !'],fin:'C’est la fête !',
   merci:[['gateau','Des bougies… C’est ma fête ?'],['ninja','Bien sûr. Et personne ne va te manger.'],['gateau','Tout le monde était parti. J’attendais, j’attendais…'],['artificier','Fais un vœu ! Moi, j’apporte le feu d’artifice.']]},
  coeurCristal:{nom:'Le Cœur de cristal',court:'Cœur de cristal',alerte:'La glace l’a enfermé…',tours:[['pluie','battement'],['pluie','eclats','battement'],['pluie','battement','eclats']],pause:'souffle',etapes:['La glace se fendille !','Il bat plus fort !'],fin:'La montagne se réveille !',
