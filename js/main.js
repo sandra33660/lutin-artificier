@@ -2,7 +2,7 @@
 const coeur=p=>`<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="${p?'#ec4e3e':'#4a4560'}" d="M1 1h2v1h2V1h2v1h1v2H7v1H6v1H5v1H3V6H2V5H1V4H0V2h1z"/></svg>`;
 let vu='';
 function compteurs(){const pc=finT&&bilan?bilan.total:pourcent(),k=[h.vie,h.fus,score,h.qui,pc].join();if(k==vu)return;vu=k;
-  $('vie').innerHTML=Array.from({length:vieMax()},(_,i)=>i+1).map(i=>coeur(h.vie>=i)).join('');$('nf').textContent=h.fus;$('ne').textContent=score;$('qui').textContent=h.def.nom;$('pc').textContent=pc;$('jauge').style.width=pc+'%'}
+  $('vie').innerHTML=Array.from({length:Math.max(vieMax(),h.vie)},(_,i)=>i+1).map(i=>coeur(h.vie>=i)).join('');$('nf').textContent=h.fus;$('ne').textContent=score;$('qui').textContent=h.def.nom;$('pc').textContent=pc;$('jauge').style.width=pc+'%'}
 function boutonSon(){$('ondes').style.display=son?'':'none';$('son').setAttribute('aria-pressed',son);$('zik').classList.toggle('coupe',!Musique.active);$('zik').setAttribute('aria-pressed',Musique.active)}
 function lance(reprise,id='village'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}
   if(!reprise)id=entree(id);commence(reprise?reprise.id:id,reprise);etat='jeu';fermePanneau();$('pause').hidden=false;if(!reprise&&!N.ecole)annonce(N.nom,N.epreuve?['Une épreuve à résoudre à plusieurs']:ORDRE.includes(royaumeDe(N.id))&&royaumeDe(N.id)=='village'&&!sauve.niveaux[N.id]?.fini?['Rends les couleurs, libère les créatures','et rejoins le grand mortier, tout à droite']:[]);Musique.depuisLeDebut();$('ecran').hidden=true;document.activeElement?.blur()}

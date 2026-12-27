@@ -54,10 +54,10 @@ function pasLibres(dt){for(const e of libres){e.t+=dt;if(e.t>1.5){e.x+=e.d*(ENNE
   libres=libres.filter(e=>e.t<3.2)}
 function toucheEnnemi(e,degats){if(e.gel>0){e.pv=0;givre(e.x,e.y-30,22);bruit(.15,.12,3500)}e.pv-=degats;e.f=.15;
   if(e.pv<=0)libere(e);else{e.x+=h.d*20;bip(220,160,.1)}}
-function pasEnnemis(dt){
-  for(const e of ennemis){if(e.mort)continue;const d=ENNEMIS[e.k];if(e.absent>0){e.absent-=dt;e.y=-9999;if(e.absent<=0){e.x=e.x0;e.y=e.sol;pouf(e.x,e.y,8)}continue}e.t+=dt;e.f=Math.max(0,e.f-dt);if(Math.abs(e.x-h.x)>1100)continue;
-    if(e.gel>0){e.gel-=dt;e.t-=dt;continue}
-    d.bouge(e,dt);
+function pasEnnemis(dt){const vif=dt*tempoIci();
+  for(const e of ennemis){if(e.mort)continue;const d=ENNEMIS[e.k];if(e.absent>0){e.absent-=dt;e.y=-9999;if(e.absent<=0){e.x=e.x0;e.y=e.sol;pouf(e.x,e.y,8)}continue}e.t+=vif;e.f=Math.max(0,e.f-dt);if(Math.abs(e.x-h.x)>1100)continue;
+    if(e.gel>0){e.gel-=dt;e.t-=vif;continue}
+    d.bouge(e,vif);
     if(etat=='jeu'&&!finT&&!h.mort&&Math.abs(e.x-h.x)<h.def.l+(d.l||21)&&h.y>e.y-d.h&&h.y-h.def.h<e.y){
       if(h.vy>60&&!h.pilon&&!(e.pique>.75)&&h.y<e.y-d.h+34){h.vy=d.rebond||(Actions.tenue('sauter')?-760:-480);h.air=true;toucheEnnemi(e,1)}else if(h.att<=0&&!h.pilon)blesse(Math.sign(h.x-e.x)||1)}}
   ennemis=ennemis.filter(e=>!e.mort);

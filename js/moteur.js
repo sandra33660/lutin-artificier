@@ -2,8 +2,8 @@
 let etat='titre',temps=0,cp,score=0,pris=[],sauves=[],finT=0,bilan=null,h;
 function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:1,sol:true,coy:0,buf:0,att:0,tir:0,pose:0,mal:0,inv:0,bloc:0,change:0,fus:fuseesDepart(),vie:vieMax(),air:true,accroche:0,land:0,mort:0,phase:0}}
 function commence(id,reprise){
-  chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.toggle('ecole',!!N.ecole);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=equipeIci()[0];
-  if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
+  chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.toggle('ecole',!!N.ecole);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];chutesIci={cp:-1,n:0};cp=N.depart;let qui=equipeIci()[0];
+  if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...new Set(reprise.sauves)].filter(n=>n<N.ennemis.length);deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
   placeHeros(qui);if(reprise){reprendMecas();reprendEpreuve()}preparePassages();prepareCoeurs(reprise?.coeurs);prepareVie();prepareEcole()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux?.includes(r.cp)&&EQUIPE.includes(r.qui)&&(NIVEAUX[r.id].equipe||EQUIPE).includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,coeurs:[...coeursPris],monde:plieRestauration()};enregistre()}
@@ -13,7 +13,7 @@ function frappe(){if(scene||h.att>0||h.mal>0||h.mort||finT)return;if(N.paisible)
 function tire(){if(scene||N.paisible||h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(t.pose){h.tir=t.attente;h.pose=.35;t.pose(h);return}if(h.fus<t.cout){bip(140,90,.12);return}
   h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree*(k=='shuriken'&&amelioree('acier')?1.8:1)});t.son()}
 function blesse(dx){if(h.inv>0||h.mort)return;if(N.ecole){h.vx=dx*260;h.vy=-250;h.mal=.25;h.inv=1.2;bip(300,160,.15);return}h.vie--;h.mal=.4;h.inv=1.5;h.accroche=0;h.vx=dx*260;h.vy=-330;bip(400,90,.3,'sawtooth',.07);if(h.vie<=0)meurt()}
-function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
+function meurt(){if(h.mort)return;compteChute();h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
 /* ---------- un pas de temps ---------- */
 function pas(dt){
   temps+=dt;pasRythme(dt);pasAnneaux(dt);annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
@@ -25,7 +25,7 @@ const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);r
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
   if(p.assis){pasBanc(dt);if(p.assis)return}
-  if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
+  if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);h.inv=1.5;encourage();return}}
   if(p.liane){pasLiane(p,dt);if(p.liane||p.mort)return}
   const colle=freinPiege(p),libre=!p.mort&&p.mal<=0,dir=libre&&p.bloc<=0?Actions.tenue('droite')-Actions.tenue('gauche'):0;
   if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse*colle[0]-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}

@@ -3,7 +3,7 @@
    De temps en temps, une créature libérée en offre un quand on en a besoin (deux par niveau au plus). */
 let coeurs=[],coeursPris=[],offerts=0;
 const COEUR_PIXELS=['.111.111.','122212221','123222221','122222221','122222221','.1222221.','..12221..','...121...','....1....'],DESSIN_COEUR=(()=>{const c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');COEUR_PIXELS.forEach((l,y)=>[...l].forEach((p,x)=>{if(p=='.')return;g.fillStyle={1:'#2b101c',2:y>4?'#c22f3a':'#ec4e3e',3:'#fff4dc'}[p];g.fillRect(x,y,1,1)}));return c})();
-const UN_SEUL=['village1','village2','confiseries1','confiseries2','cavernes1','foret1','songes1','sables1','melodies1','foret5'];
+const UN_SEUL=['village2','confiseries1','confiseries2','cavernes1','foret1','songes1','songes2','melodies2','sables1','melodies1','foret5'];
 const COEUR_SECRET=['village3','confiseries4','cavernes4','foret3','songes5','sables3','melodies3']; // là, le second se cache dans une pièce secrète
 function lieuxCoeurs(){if(N.paisible||N.ecole)return[];if(N.coeurs)return N.coeurs;
   const occupe=(x,y)=>[...(N.torches||[]),...(N.leviers||[])].some(([a,b])=>Math.abs(a-x)<1.6&&Math.abs(b-y)<3)||N.secrets.some(([a,b,c,d])=>x>=a-1&&x<=b+1&&y>=c-1&&y<=d+2)||N.caisses.some(([a,b])=>Math.abs(a-x)<1.5&&Math.abs(b-y)<3)||(N.trappes||[]).some(([a,b])=>x>=a&&x<=b),
