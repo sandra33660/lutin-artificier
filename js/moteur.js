@@ -4,7 +4,7 @@ function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:
 function commence(id,reprise){
   chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.toggle('ecole',!!N.ecole);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
-  placeHeros(qui);prepareVie();prepareEcole()}
+  placeHeros(qui);if(reprise)reprendMecas();prepareVie();prepareEcole()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux?.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
 let feux=[],rebond={t:0},annonceTxt='',annonceBut=[],annonceT=0;function annonce(t,but=[]){annonceTxt=t;annonceBut=but;annonceT=but.length?4.5:2.4}
@@ -23,10 +23,10 @@ function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1
 /* ---------- un pas de temps ---------- */
 function pas(dt){
   temps+=dt;pasRythme(dt);pasAnneaux(dt);annonceT=Math.max(0,annonceT-dt);rebond.t=Math.max(0,rebond.t-dt);
-  for(const m of mobiles){const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
+  for(const m of mobiles){if(m.v){pasAscenseur(m);continue}const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
   if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt);if(N.ecole)pasEcole(dt)}else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasMecas(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
@@ -36,6 +36,7 @@ function pasHeros(dt){
   if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}
   for(const k of['att','tir','pose','mal','inv','buf','coy','land','bloc','change'])p[k]=Math.max(0,p[k]-dt);
   if(p.sol){p.coy=.1;p.air=true;p.ailes=0;p.phase+=Math.abs(p.vx)*dt}
+  if(p.fus>0||!libre)p.vide=0;else if((p.vide=(p.vide||0)+dt)>6){p.fus=1;p.vide=0;bip(330,520,.14)} // à sec, l'artificier bricole une fusée : on ne reste jamais coincé
   // accroché à un mur (héros grimpeurs)
   p.accroche=0;if(D.mur&&libre&&!p.sol&&dir&&solide(p.x+dir*(L+3),p.y-HH/2)&&solide(p.x+dir*(L+3),p.y-6)){p.accroche=dir;p.air=true}
   // sauts
@@ -78,7 +79,7 @@ function interactions(p){
   for(const c of caisses)if(c.t>0)c.t-=1/60;else if(p.fus<fuseesMax()&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-(p.y-24))<56){p.fus=Math.min(fuseesMax(),p.fus+3);c.t=7;bip(330,660,.18);pouf(c.x,c.y+20,6)}
   for(const d of N.drapeaux)if(p.x>d*T&&cp<d){cp=d;p.vie=Math.min(vieMax(),p.vie+1);boum(d*T+24,p.y-150,90,30);bip(523,1046,.25);sauvePartie()}
   if(p.x>N.fin*T-30){bilan={...detail(),total:pourcent()};finT=.01;p.vx=0;p.d=1;p.x=N.fin*T-30;p.att=0;Actions.relacheTout();if(N.ecole)return;
-    const m=sauve.niveaux[N.id]||{};sauve.niveaux[N.id]={fini:true,meilleur:Math.max(m.meilleur||0,score),restauration:Math.max(m.restauration||0,bilan.total),reste:m.reste&&m.restauration>bilan.total?m.reste:{secrets:totaux.secrets-secretsVus.length,etincelles:totaux.etincelles-pris.length,creatures:totaux.creatures-sauves.length,couleurs:bilan.couleurs<1}};majRoyaume(N.id);sauve.bourse+=score;sauve.partie=null;enregistre()}}
+    const m=sauve.niveaux[N.id]||{};sauve.niveaux[N.id]={fini:true,meilleur:Math.max(m.meilleur||0,score),restauration:Math.max(m.restauration||0,bilan.total),reste:m.reste&&m.restauration>bilan.total?m.reste:{secrets:totaux.secrets-secretsVus.length,etincelles:totaux.etincelles-pris.length,creatures:totaux.creatures-sauves.length,couleurs:bilan.couleurs<1,pour:N.secrets.filter((s,i)=>besoin(s)&&!secretsVus.includes(i)).map(besoin)}};majRoyaume(N.id);sauve.bourse+=score;sauve.partie=null;enregistre()}}
 function pasFin(dt){
   const a=finT;finT+=dt;for(const f of feux)f.t+=dt;feux=feux.filter(f=>f.t<.7);h.sol=true;h.y=solEn(N.fin)*T;
   if(Math.floor(a/.32)!=Math.floor(finT/.32)&&finT<6){{const x=N.fin*T+rnd(-420,300),y=h.y-rnd(200,440);boum(x,y,rnd(120,210),60);feux.push({x,y,t:0})}taches.push({f:'gerbe',a:0,x:N.fin*T+rnd(-300,200),y:h.y-rnd(100,350),r:0,R:1100});bip(200,1200,.2,'triangle',.05)}

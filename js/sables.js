@@ -65,8 +65,8 @@ function prepareSables(){ressorts=[];portes=[];bassins=[];semis=[];piquants=[];d
   for(const x of N.figues)semis.push({n:'figue',x:x*T+24,y:solEn(x)*T,z:zone(x),t:0});
   // le désert devient un jardin : des plantes sortent du sable là où les couleurs reviennent
   const sortes=['fleursRoses','fleursJaunes','fleursViolettes','agave','cactusBoule','fleursRoses','figuier','fleursJaunes'];
-  for(let c=2;c<W-2;c+=2+Math.floor(hasard(c+5)*3)){if(!N.sol.some(([a,b])=>c>=a&&c<=b))continue;const r=solEn(c),z=zone(c);if(!z||r>12||c>77&&c<97||N.dino&&c>N.dino[1]&&c<N.dino[2]&&c%2||N.figues.some(x=>Math.abs(x-c)<2)||ressorts.some(q=>c>=q.x-1&&c<=q.x+2)||bassins.some(b=>Math.abs(b.x/T-c)<2.5))continue;semis.push({n:sortes[Math.floor(hasard(c+31)*8)],x:c*T+24,y:r*T,z,t:0})}
-  const[x,a,b]=N.dino;dino={x:x*T+24,x0:x*T+24,y:solEn(x)*T,a:a*T,b:(b+1)*T,d:-1,etat:sauve.dino?'ami':'dort',n:sauve.dino?3:0,vu:sauve.dino?3:0,act:'attente',t:0,tt:0,inv:0,saut:0,suite:[]}}
+  for(let c=2;c<W-2;c+=2+Math.floor(hasard(c+5)*3)){if(!N.sol.some(([a,b])=>c>=a&&c<=b))continue;const r=solEn(c),z=zone(c);if(!z||r>12||c>=ruinesDe()[0]&&c<=ruinesDe()[1]||N.dino&&c>N.dino[1]&&c<N.dino[2]&&c%2||N.figues.some(x=>Math.abs(x-c)<2)||ressorts.some(q=>c>=q.x-1&&c<=q.x+2)||bassins.some(b=>Math.abs(b.x/T-c)<2.5))continue;semis.push({n:sortes[Math.floor(hasard(c+31)*8)],x:c*T+24,y:r*T,z,t:0})}
+  if(!N.dino)return;const[x,a,b]=N.dino;dino={x:x*T+24,x0:x*T+24,y:solEn(x)*T,a:a*T,b:(b+1)*T,d:-1,etat:sauve.dino?'ami':'dort',n:sauve.dino?3:0,vu:sauve.dino?3:0,act:'attente',t:0,tt:0,inv:0,saut:0,suite:[]}}
 const surRessort=(x,y)=>ressorts.find(r=>r.ok&&x>=r.x&&x<=r.x+1&&y==r.y-2);
 function remplitBassin(b){ // l'eau remonte et porte des nénuphars
   b.ok=true;for(let x=b.a;x<=b.b;x++)for(let y=b.r;y<=b.r+3;y++)map[y][x]=y==b.r?EAU:FOND_EAU;for(const[u,v]of b.feuilles)for(let x=u;x<=v;x++)map[b.r][x]=2;
@@ -74,7 +74,7 @@ function remplitBassin(b){ // l'eau remonte et porte des nénuphars
   if(h.x>b.a*T-30&&h.x<(b.b+1)*T+30&&h.y>b.r*T+4&&!h.mort){pouf(h.x,h.y-20,14,'#9ff0e0');h.x=h.x<(b.a+b.b+1)/2*T?(b.a-1)*T:(b.b+2)*T;h.y=b.r*T;h.vx=h.vy=0}} // l'eau repose sur la berge ceux qui étaient au fond
 // ce qui attend un peu de couleur : un coup ou un tir le réveille à coup sûr, quel que soit le héros
 const endormis=()=>N.theme!='sables'?[]:[...ressorts.filter(r=>!r.ok).map(r=>[(r.x+1)*T,r.y*T-50]),...portes.filter(p=>p.rune&&!p.ok).map(p=>[p.rune.x,p.rune.y-60]),...bassins.filter(b=>!b.ok).map(b=>[b.x,b.y-60])];
-function reveilleSables(x,y,l){if(N.theme=='melodies')return toucheMelodies(x,y,l);const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
+function reveilleSables(x,y,l){if(toucheMecas(x,y,l))return true;if(N.theme=='melodies')return toucheMelodies(x,y,l);const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
 function ouvrePorte(p){p.ok=true;for(let y=p.a;y<=p.b;y++)map[y][p.x]=0;bruit(.7,.16,500);secoue=calme?0:4;[392,523,659,784].forEach((f,i)=>bip(f,f,.25,'triangle',.08,i*.1));for(let y=p.a;y<=p.b;y++)pouf(p.x*T+24,y*T+30,4,'#e8b46a')}
 function pasSables(dt){if(N.theme!='sables')return;
   if(!sablesVus)for(const z of zones)if(ressorts.some(r=>z.y<r.y*T-60&&z.y>r.y*T-150&&z.x>r.x*T&&z.x<(r.x+2)*T))z.fleur=null; // pas de petite fleur sur la grande
@@ -141,8 +141,9 @@ function blocSables(c,x,y,px,py){const B=SABLES.blocs;
   if(c==3){X.drawImage(B,144,0,48,48,px,py,T,T);return}
   if(portes.some(p=>!p.ok&&p.x==x&&y>=p.a&&y<=p.b))return;
   const haut=y>0&&y<H&&at(x,y-1)!=1&&at(x,y-1)!=3&&at(x,y-1)<EAU&&!(y<=3&&x>77&&x<97);X.drawImage(B,(x%3)*48,haut?0:48+((y+200)%2)*48,48,48,px,py,T,T)}
-function murRuines(){ // le fond des ruines, dans l'ombre
-  const a=78,b=96;if(!aLEcran((a+b)/2*T,1100))return;for(let x=a;x<=b;x++)for(let y=4;y<12;y++)X.drawImage(SABLES.blocs,(x%3)*48,48+(y%2)*48,48,48,x*T,y*T,T,T);X.fillStyle='rgba(52,20,44,.62)';X.fillRect(a*T,4*T,(b-a+1)*T,8*T);X.fillStyle='rgba(255,210,120,.13)';for(const x of[80,86,92]){X.beginPath();X.moveTo(x*T,4*T);X.lineTo(x*T+70,4*T);X.lineTo(x*T+190,12*T);X.lineTo(x*T+60,12*T);X.fill()}}
+const ruinesDe=()=>N.ruines||(N.dino?[78,96]:[-9,-9]);
+function murRuines(){const[a,b]=ruinesDe();if(a<0)return; // le fond des ruines, dans l'ombre
+  if(cam.x>(b+4)*T||cam.x+VW<(a-1)*T)return;for(let x=Math.max(a,Math.floor(cam.x/T)-1);x<=Math.min(b,(cam.x+VW)/T+1);x++)for(let y=4;y<12;y++)X.drawImage(SABLES.blocs,(x%3)*48,48+(y%2)*48,48,48,x*T,y*T,T,T);X.fillStyle='rgba(52,20,44,.62)';X.fillRect(a*T,4*T,(b-a+1)*T,8*T);X.fillStyle='rgba(255,210,120,.13)';for(let x=a+2;x<b-3;x+=6){X.beginPath();X.moveTo(x*T,4*T);X.lineTo(x*T+70,4*T);X.lineTo(x*T+190,12*T);X.lineTo(x*T+60,12*T);X.fill()}}
 function sablesNiveau(){ // sous le voile gris
   let sx=0;const place={};for(let n=2;n<6;n++){place[n]=sx;sx+=n*48+16}
   for(const[a,b,r]of N.plat){const n=b-a+1;if(!aLEcran((a+b)/2*T,300)||map[r][a]!=2)continue;if(n<2)X.drawImage(SABLES.blocs,place[2]+30,148,48,60,a*T,r*T-10,48,60);else X.drawImage(SABLES.blocs,place[n],148,n*48+12,106,a*T-6,r*T-10,n*48+12,106)}

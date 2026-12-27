@@ -92,12 +92,12 @@ const niveauxDe=id=>NIVEAUX[id].niveaux||[id],royaumeDe=id=>NIVEAUX[id].royaume|
 const niveauOuvert=(id,l=niveauxDe(royaumeDe(id)),i=l.indexOf(id))=>i<1||!!sauve.niveaux[id]||!!sauve.niveaux[l[i-1]]?.fini;
 const entree=id=>{const l=niveauxDe(id);return l.find(k=>!sauve.niveaux[k]?.fini)||l.find(k=>(sauve.niveaux[k]?.restauration||0)<100)||l[0]}; // par où commencer un royaume
 function majRoyaume(id){const r=royaumeDe(id);if(r==id)return;const l=niveauxDe(r).map(k=>sauve.niveaux[k]),som=f=>l.reduce((s,n)=>s+(n?f(n)||0:0),0);
-  sauve.niveaux[r]={fini:!!l.at(-1)?.fini,meilleur:som(n=>n.meilleur),restauration:Math.floor(som(n=>n.restauration)/l.length),reste:l.every(Boolean)?{secrets:som(n=>n.reste?.secrets),etincelles:som(n=>n.reste?.etincelles),creatures:som(n=>n.reste?.creatures),couleurs:l.some(n=>n.reste?.couleurs)}:null}}
+  sauve.niveaux[r]={fini:!!l.at(-1)?.fini||!!sauve.niveaux[r]?.fini,meilleur:som(n=>n.meilleur),restauration:Math.floor(som(n=>n.restauration)/l.length),reste:l.every(Boolean)?{secrets:som(n=>n.reste?.secrets),etincelles:som(n=>n.reste?.etincelles),creatures:som(n=>n.reste?.creatures),couleurs:l.some(n=>n.reste?.couleurs),pour:l.flatMap(n=>n.reste?.pour||[])}:null}}
 let N,map,seg,etinc,caisses,ennemis,mobiles,W,H;
 const solEn=x=>N.sol.find(s=>x>=s[0]&&x<=s[1])[2]; // ligne du sol dans une colonne
-const at=(x,y)=>x<0||x>=W?1:y<0&&(N.plafond||N.barrieres)?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
+const at=(x,y)=>x<0||x>=W?1:y<0&&(N.plafond||N.barrieres||N.grilles)?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
 function solide(x,y){const c=at(Math.floor(x/T),Math.floor(y/T));return c==1||c>2&&c<7}
-function chargeNiveau(id){
+function chargeNiveau(id){id=niveauxDe(id)[0];
   N=NIVEAUX[id];N.id=id;W=N.l;H=N.h;
   map=Array.from({length:H},()=>new Uint8Array(W));seg=new Uint8Array(W);N.sol.forEach(([a,b],i)=>seg.fill(i,a,b+1));
   for(const[a,b,r]of N.sol)for(let x=a;x<=b;x++)for(let y=r;y<H;y++)map[y][x]=1;
@@ -111,5 +111,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();if(N.ressorts)for(const x of N.ressorts)map[solEn(x)-2].fill(2,x,x+2);libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();prepareSables();prepareMelodies();if(N.paisible)prepareRefuge();
+  prepareGlace();if(N.ressorts)for(const x of N.ressorts)map[solEn(x)-2].fill(2,x,x+2);libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();prepareSables();prepareMelodies();prepareMecas();if(N.paisible)prepareRefuge();
 }

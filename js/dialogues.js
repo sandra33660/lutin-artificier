@@ -21,9 +21,9 @@ function pasDialogues(dt){
   if(etat!='jeu'||finT||h.mort)return;
   if(parle){if(enCombat()){parle=null;return}parle.t-=dt;if(parle.t<=0){parle.i++;if(parle.i>=parle.dit.length)parle=null;else voix()}return}
   if(annonceT>0||lecon||prison&&Math.abs(h.x-prison.x)<500||boss&&boss.etat!='dort'&&Math.abs(h.x-boss.x)<600)return;
-  const x=h.x/T;for(const k in DIALOGUES){const d=DIALOGUES[k];if(d.id==N.id&&x>=d.x&&x<d.x+14&&!(k.endsWith('graine')&&sauve.graines.includes(N.id))&&!sauve.dialogues.includes(k)&&!EQUIPE.includes(d.sans)&&!(N.paisible&&manche)&&d.dit.every(([q])=>q=='berto'||EQUIPE.includes(q))){sauve.dialogues.push(k);enregistre();parle={dit:d.dit,i:0,t:0};voix();return}}}
+  const x=h.x/T;for(const k in DIALOGUES){const d=DIALOGUES[k];if(d.id==N.id&&x>=d.x&&x<d.x+14&&!(k.endsWith('graine')&&sauve.graines.includes(royaumeDe(N.id)))&&!sauve.dialogues.includes(k)&&!EQUIPE.includes(d.sans)&&!(N.paisible&&manche)&&d.dit.every(([q])=>q=='berto'||EQUIPE.includes(q))){sauve.dialogues.push(k);enregistre();parle={dit:d.dit,i:0,t:0};voix();return}}}
 function voix(){const[q,t]=parle.dit[parle.i];parle.t=dureeLigne(t);for(let i=0;i<4;i++)bip(VOIX[q]*(1+(i%2)*.18),VOIX[q]*(1.1-(i%3)*.1),.07,'triangle',.05,i*.09)}
-function dessineDialogue(){if(!parle||etat!='jeu')return;const[q,t]=parle.dit[parle.i],l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=Math.round(VH*(VW<VH?.27:.11));
+function dessineDialogue(){if(!parle||etat!='jeu')return;const[q,t]=parle.dit[parle.i],l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=hautUtile();
   X.font='28px VT323,monospace';const m=lignes(t,l-140),hh=Math.max(112,m.length*30+56);
   X.fillStyle='#fff4dc';X.fillRect(x-3,y-3,l+6,hh+6);X.fillStyle='#2b2650';X.fillRect(x,y,l,hh);
   if(q=='berto')dessinePoseBerto(X,Math.floor(temps*3)&1?3:0,x+58,y+104,1,1.05);else if(q=='dino'){X.save();X.beginPath();X.rect(x,y,112,hh);X.clip();dessinePoseDino(X,Math.floor(temps*3)&3,x+44,y+186,1,1,.95);X.restore()}else if(q=='golem'){X.save();X.beginPath();X.rect(x,y,112,hh);X.clip();dessinePoseGolem(X,24+(Math.floor(rythme/2)&1),x+22,y+188,1,1,1.1);X.restore()}else if(q=='gardien')obj('visage2',x+58,y+104);else{const d=HEROS[q],k=q=='ninja'?1.6:1.05;X.save();X.beginPath();X.rect(x,y,112,hh);X.clip();X.translate(x+58,y+104);X.scale(k,k);dessineHeros(X,d,d.anims.idle[Math.floor(temps*5)%d.anims.idle.length]);X.restore()}

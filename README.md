@@ -39,6 +39,9 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/sables.js` | les Sables fleuris : cactus-ressorts, runes, dalles, oasis, Dino Cactus |
 | `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
 | `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
+| `js/mecanismes.js` | communs à tous les royaumes : torches et grilles, course contre la montre, vapeur, mortiers, ascenseurs, leviers, fausses parois, disques perdus |
+| `js/etincelles.js` | le royaume des Étincelles, en trois niveaux |
+| `js/royaumes.js` | les autres royaumes en plusieurs niveaux, et la reprise des anciennes sauvegardes |
 | `js/melodies.js` | le royaume des Mélodies, en quatre niveaux : instruments, tambours, plateformes rythmiques, barrières sonores, Golem des Résonances |
 | `js/melodies_cases.js` | fabriqué par `outils/decoupe_melodies.py` : place de chaque objet dans son image |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
@@ -53,6 +56,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/dessins.js`, `js/son.js` | images (découpées ou provisoires) et bruitages |
 | `js/main.js` | écrans et boucle du jeu |
 | `outils/decoupe_*.py` | fabriquent les images à partir des planches |
+| `outils/explorateur.js` | joue un niveau tout seul et prouve qu’on peut le finir : `node outils/explorateur.js foret2 artificier,ninja` |
 | `outils/robot.js` | tests : parcours complet avec chaque héros, règles, sauvegarde |
 
 Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut du fichier correspondant.
