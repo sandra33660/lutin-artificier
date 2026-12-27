@@ -3,7 +3,7 @@
    - la page « Ma partie » donne un code à copier, pour la reprendre sur un autre appareil ou à une autre adresse.
    Le code est la sauvegarde elle-même, compressée : rien ne part sur Internet. « BLOOM1. » compressé, « BLOOM0. » pour les vieux navigateurs. */
 function gardePartie(){
-  if(!['jeu','pause','choix'].includes(etat)||!N||N.ecole||N.paisible||finT||!h||changeeAilleurs())return;
+  if(!['jeu','pause','choix'].includes(etat)||!N||N.ecole||N.paisible||finT||!h||h.mort||changeeAilleurs())return;
   if(cp==N.depart&&(!(pris.length||sauves.length)||sauve.partie&&sauve.partie.id!=N.id))return; // à peine commencé : on n'écrase pas une autre partie en cours
   sauvePartie()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gardePartie()});
