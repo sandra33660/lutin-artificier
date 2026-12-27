@@ -9,7 +9,8 @@ const FOYERS={
  chauve:{de:101,a:126,v:95},crabe:{de:102,a:126,lit:112.5,v:95},golem:{de:102,a:122,lit:106,v:34},
  ronce:{de:148.5,a:150.5,lit:149.5,v:14},papillon:{de:129,a:155,v:70},champignon:{de:129,a:155,lit:147,v:45,marche:true,dort:7},herisson:{de:130,a:155,lit:142,v:75,marche:true,dort:7},
  mouton:{de:161,a:188,lit:178.5,v:42,marche:true},luciole:{de:161,a:188,v:75},fantome:{de:160,a:188,v:50},ombre:{de:161,a:188,lit:183.5,v:50,marche:true,dort:7},
- fennec:{de:197,a:222,v:95,marche:true},gecko:{de:198,a:222,v:50,marche:true},epineux:{de:197,a:221,lit:208,v:38,marche:true},solaire:{de:199,a:222,v:55,marche:true}
+ fennec:{de:197,a:222,v:95,marche:true},gecko:{de:198,a:222,v:50,marche:true},epineux:{de:197,a:221,lit:208,v:38,marche:true},solaire:{de:199,a:222,v:55,marche:true},
+ picoti:{de:227,a:252,v:80},tambourine:{de:227,a:252,v:60,marche:true},vinylou:{de:228,a:252,lit:233.6,v:26,marche:true},diapason:{de:227,a:252,lit:247.4,v:70,marche:true}
 }; // marche : ses poses de marche sont souriantes
 const FONTAINE=8,JARDINIERES=12; // habitants nécessaires
 const habitants=()=>Object.keys(FOYERS).filter(k=>sauve.creatures.includes(k));
@@ -21,7 +22,7 @@ function prepareRefuge(){
   const l=habitants(),avant=sauve.refuge.length,n=l.filter(k=>!sauve.refuge.includes(k)).length;
   nouvelles=[];if(n)nouvelles.push(n>1?n+' nouveaux habitants !':'Un nouvel habitant !');
   if(avant<FONTAINE&&l.length>=FONTAINE)nouvelles.push('La fontaine coule !');if(avant<JARDINIERES&&l.length>=JARDINIERES)nouvelles.push('La place a fleuri !');if(n&&l.length==Object.keys(FOYERS).length)nouvelles.push('L’arbre a toute sa lumière !');
-  if(ouvert('songes')&&!sauve.niveaux.songes||ouvert('sables')&&!sauve.niveaux.sables)nouvelles.push('Un nouveau royaume, sur la carte !');
+  if(ouvert('songes')&&!sauve.niveaux.songes||ouvert('sables')&&!sauve.niveaux.sables||ouvert('melodies')&&!sauve.niveaux.melodies)nouvelles.push('Un nouveau royaume, sur la carte !');
   if(n){sauve.refuge=l;enregistre()}
   residents=l.map((k,i)=>{const f=FOYERS[k],r={k,f,x:rnd(f.de,f.a)*T,y:11*T,d:i%2?1:-1,t:rnd(0,9),fait:'pause',reste:rnd(0,2),saut:0,bouge:false};if(k=='herisson'){r.x=f.lit*T;r.fait='dodo';r.reste=14}return r});
   ami=null;amiT=0;$('connaitre').hidden=true;prepareRefugeVivant();prepareBerto()}
@@ -87,12 +88,12 @@ function dessineRefuge(){
   if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
     obj('fontaine'+(n<FONTAINE?0:calme?1:[1,2,3,2][Math.floor(temps*5)&3]),82*T,y)}
   if(vu(82)){const e=eveil('songes');[[76.6,6],[82.4,2.2],[88.2,6]].forEach(([x,yy],i)=>{const X0=x*T,Y=yy*T+(calme?0:Math.sin(temps*1.4+i*2)*5);if(i<e){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,X0-55,Y-60,110,110);X.globalCompositeOperation='source-over'}if(ouvert('songes'))spr(i<e?S.etoileOn:S.etoileOff,X0,Y+20,1,2)})} // les étoiles des Songes, autour de l'arbre
-  dessineCoinSonges();dessineCoinSables();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),73*T,y,.62); // il fleurit avec le désert
+  dessineCoinSonges();dessineCoinSables();dessineCoinMelodies();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),73*T,y,.62); // il fleurit avec le désert
   if(n>=JARDINIERES)for(const x of[66.9,98.4])obj('jardiniere',x*T,y);
   ['village','confiseries','cavernes'].forEach((id,i)=>{if(sauve.graines.includes(id))obj('pousse'+eveil(id),(91.6+i*2.3)*T,y,1.1)}); // les graines réveillées par le Gardien
-  ORDRE.forEach((id,i)=>{if(restaure(id)>=100){const[dx,dy]=[[-71,108],[0,129],[71,108],[-34,62],[34,62],[0,20]][i];obj(id=='sables'?'coupeSables':'coupe',70*T+24+dx,y-dy+4)}});
+  ORDRE.forEach((id,i)=>{if(restaure(id)>=100){const[dx,dy]=[[-71,108],[0,129],[71,108],[-34,62],[34,62],[-36,20],[36,20]][i];obj({sables:'coupeSables',melodies:'coupeMelodies'}[id]||'coupe',70*T+24+dx,y-dy+4)}});
   ecrit('Habitants',64*T+26,y-84,19);ecrit(n+' / '+Object.keys(FOYERS).length,64*T+26,y-58,28);
-  for(const[x,t]of[[8,'Étincelles'],[37,'Confiseries'],[101,'Cristal'],[130,'Forêt'],[159,'Songes'],[195,'Sables']])if(vu(x))ecrit(t,x*T+24+33,y-73,19,'#3a1c0e');
+  for(const[x,t]of[[8,'Étincelles'],[37,'Confiseries'],[101,'Cristal'],[130,'Forêt'],[159,'Songes'],[195,'Sables'],[224.6,'Mélodies']])if(vu(x))ecrit(t,x*T+24+33,y-73,19,'#3a1c0e');
   for(const r of residents){if(r.fait=='cache'||!vu(r.x/T,90))continue;const e=ENNEMIS[r.k],[im,w,hh,pied]=PLANCHES[e.planche],dort=r.fait=='dodo',vol=e.vol;if(!im.complete)continue;
     const c=dort?r.f.dort||5:r.bouge&&r.f.marche?Math.floor(r.x/16)&3:5+(Math.floor(r.t*(vol?7:r.bouge?5:r.saut?6:1.4))&1),ec=dort&&!calme?.94+Math.sin(r.t*2)*.035:1,pas=r.bouge&&!vol&&!r.f.marche?Math.abs(Math.sin(r.t*8))*5:0;
     X.save();X.translate(Math.round(r.x),Math.round(r.y-pas)+3);X.scale(r.d*(2-ec),ec);X.drawImage(im,c*w,e.ligne*hh,w,hh,-w/2,-pied,w,hh);X.restore();

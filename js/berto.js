@@ -10,7 +10,8 @@ const CARNET=[ // royaume : la page s'écrit quand il est terminé ; pose : case
  {id:'cavernes',titre:'Les Cavernes',pose:10,texte:'Il fait très noir, là-dessous. J’ai allumé ma lampe, et il faisait toujours noir. Il fallait la tenir dans l’autre sens.'},
  {id:'foret',titre:'La Forêt',pose:4,texte:'Le Gardien ne dit presque rien. Moi, je parle beaucoup. On s’entend très bien.'},
  {id:'songes',titre:'Les Songes',pose:13,texte:'La brume avance, puis recule. Toujours au même rythme. J’ai compté toute la nuit… Je crois que je me suis endormi avant la réponse.'},
- {id:'sables',titre:'Les Sables',pose:9,texte:'J’ai découvert que les cactus avaient besoin d’affection. J’ai essayé de leur faire un câlin. Conclusion scientifique : l’affection à distance fonctionne très bien aussi.'}];
+ {id:'sables',titre:'Les Sables',pose:9,texte:'J’ai découvert que les cactus avaient besoin d’affection. J’ai essayé de leur faire un câlin. Conclusion scientifique : l’affection à distance fonctionne très bien aussi.'},
+ {id:'melodies',titre:'Les Mélodies',pose:3,texte:'J’ai essayé de danser au rythme de la musique. Apparemment, je possède deux pieds gauches. Pourtant, j’ai vérifié : j’en ai bien un de chaque côté.'}];
 /* Les BD de Berto, dessinées à la main par Sandra Brun : images/bd_*.jpg (voir outils/recadre_bd.py).
    Dans cet ordre : une au départ, deux par royaume terminé, une par partie réussie avec Berto. */
 const BD=[['carte','Perdu, moi ?'],['loupe','Cherche encore'],['crepe','Crêpe : presque'],['fete','Aujourd’hui, on fête… quelque chose'],['canape','Journée très active'],['tabouret','Essai de vol n° 1'],['pomme','Déjà habitée'],['lampe','Mission de nuit'],['canard','J’arrive, canard !'],['machine','Encore deux bras et c’est bon'],['moustique','Raté'],['squelette','La photo de famille'],['cactus','Câlin (aïe)'],['echasses','Vu d’en haut'],['chaise','À quoi sert cette vis ?'],['ombre','Comment je me vois'],['boite','Oubliée au fond du frigo'],['miroir','Prêt pour la soirée'],['magie','La formule était bonne, pourtant'],['etoiles','Trop d’étoiles'],['ogre','Euh… bonjour ?'],['meteore','Oh. Oh non.']];
@@ -31,7 +32,7 @@ function lieuBerto(){
   if(manche?.nom=='crepe')return manche.crepe.etat=='tete'?null:{nom:'Hop !',muet:true,x:berto.x,y:116,fait:sauteCrepe};
   if(manche){const r=manche.nom=='cache'&&manche.caches.find(r=>Math.abs(r.x-h.x)<88);return r?{nom:'Trouvé !',x:r.x,y:150,fait:()=>trouveCache(r)}:null}
   return bertoPres()?{nom:'Parler à Berto',x:berto.x,y:116,fait:()=>{motBerto=(motBerto+1)%MOTS_BERTO.length;berto.d=Math.sign(h.x-berto.x)||1;suspend('berto')}}:null}
-function quoiFaire(){if(h.assis)return{nom:'Se lever',fait:leve};const b=lieuBerto();if(b||manche)return b;const r=proche();return r?{nom:'Faire un câlin',fait:()=>salueProche()}:lieuProche()}
+function quoiFaire(){if(h.assis)return{nom:h.mixe?'Quitter les platines':'Se lever',fait:leve};const b=lieuBerto();if(b||manche)return b;const d=h.sol&&lieuPlatines();if(d)return d;const r=proche();return r?{nom:'Faire un câlin',fait:()=>salueProche()}:lieuProche()}
 function animeBerto(){const ici=N.paisible&&etat=='jeu'&&!page,a=ici&&!parle?quoiFaire():null,k=[ici,a?.nom,!!manche,document.body.classList.contains('touch')].join();if(k==vuAgir)return;vuAgir=k;
   $('sortir').hidden=!ici;$('sortir').textContent=manche?'Arrêter le jeu':'Sortir';$('agir').hidden=!a;if(a)$('agir').innerHTML=a.nom+(document.body.classList.contains('touch')||h.assis?'':' <kbd>X</kbd>')}
 $('sortir').onclick=e=>{e.currentTarget.blur();if(etat!='jeu')return;if(manche){finManche(false);return}leve();suspend('carte')};
@@ -85,19 +86,22 @@ function pasManche(dt){const m=manche;m.t+=annonceT>0&&m.t==0?0:dt;m.sans+=dt;
   if(m.t>=DUREE_PLUIE)finManche(true)}
 /* ---------- Berto lui-même ---------- */
 function pasBerto(dt){if(manche)pasManche(dt);const b=berto;b.t+=dt;b.reste-=dt;b.bouge=false;
+  if(feteDJ()){const x=(PLATINES+3.1)*T;if(horsVue(b.x)&&Math.abs(b.x-x)>VW)b.x=x<cam.x?Math.min(x,cam.x-60):x>cam.x+VW?x:cam.x-60;b.fait='danse';if(vaVers(b,x,dt,170)){b.d=Math.floor(rythme*.73)%2?1:-1;b.saut=calme?0:Math.max(0,Math.sin(rythme*2.27+.9))*15}else b.saut=0;return} // il danse… à sa façon : jamais sur le temps
+  if(b.fait=='danse'){b.fait='attend';b.saut=0;b.reste=6}
+  if(b.x>160*T&&horsVue(b.x)&&!bertoPres())b.x=81*T;
   if(manche?.nom=='pluie'){const e=manche.chute[0];if(e)vaVers(b,clamp(e.x,70*T,96*T),dt,150);return} // il court après les étincelles, sans jamais les avoir
   if(manche){b.fait=manche.nom=='crepe'?'attend':'lampe';if(manche.nom=='crepe')b.d=1;return}
   if(bertoPres()||parle?.dit[parle.i]?.[0]=='berto'){b.d=Math.sign(h.x-b.x)||1;if(b.fait=='marche'||b.fait=='lampe')b.fait='attend';b.reste=Math.max(b.reste,1);return}
   if(b.fait=='marche'){if(vaVers(b,b.cible,dt,62)){b.fait='attend';b.reste=rnd(1,3)}return}
   if(b.reste<=0||b.x>81*T){const q=Math.random();if(q<.35||b.x>81*T){b.fait='marche';b.cible=rnd(77.6,80.4)*T}else{b.fait=q<.7?'carnet':q<.9?'lampe':'attend';b.reste=rnd(4,8);b.t=0}}}
-function poseBerto(){const b=berto,t=b.t;if(manche?.nom=='crepe')return manche.crepe.etat=='tete'?2:manche.n?3:0;if(b.bouge)return 4+(Math.floor(b.x/20)&3);
+function poseBerto(){const b=berto,t=b.t;if(b.fait=='danse'&&!b.bouge)return[3,0,6,3,2,4][Math.floor(rythme*1.31)%6];if(manche?.nom=='crepe')return manche.crepe.etat=='tete'?2:manche.n?3:0;if(b.bouge)return 4+(Math.floor(b.x/20)&3);
   if(b.fait=='lampe')return 8+[0,1,2,2,1,3][Math.floor(t*1.6)%6];if(b.fait=='carnet')return 12+[0,0,1,2,0,3][Math.floor(t*.9)%6];
   if(bertoPres())return 3;return t%3.4>3.2?2:Math.floor(t*1.5)&1}
 function dessinePoseBerto(g,i,x,y,d=1,k=1){if(!BERTO.complete)return;g.save();g.translate(Math.round(x),Math.round(y));g.scale(d*k,k);g.drawImage(BERTO,i%4*112,Math.floor(i/4)*96,112,96,-56,-92,112,96);g.restore()}
 function dessineCaches(){ // derrière le décor : on ne voit qu'un petit bout
   if(!N.paisible||!manche)return;for(const r of manche.caches){if(!aLEcran(r.x,200))continue;const e=ENNEMIS[r.k],[im,w,hh,pied]=PLANCHES[e.planche];if(!im.complete)continue;const x=r.x+(calme?0:Math.sin(temps*2.2+r.x)*7*r.cote);
     X.save();X.translate(Math.round(x),r.y+3);X.scale(r.d,1);X.drawImage(im,(5+(Math.floor(temps*3)&1))*w,e.ligne*hh,w,hh,-w/2,-pied,w,hh);X.restore()}}
-function dessineBerto(){if(!berto)return;dessinePoseBerto(X,poseBerto(),berto.x,11*T+3,berto.d);
+function dessineBerto(){if(!berto)return;dessinePoseBerto(X,poseBerto(),berto.x,11*T+3-(berto.saut||0),berto.d);
   if(manche?.nom=='crepe')dessineCrepe();if(!manche)return;X.textAlign='center';X.font='26px VT323,monospace';
   for(const r of manche.caches)if(aLEcran(r.x,100)&&Math.sin(temps*1.7+r.x)>.2){const y=r.y-ENNEMIS[r.k].h-34;X.fillStyle='#1d1a3d';X.fillText('Hi hi !',r.x+2,y+2);X.fillStyle='#fff4dc';X.fillText('Hi hi !',r.x,y)}
   for(const e of manche.chute)obj('etincelle',e.x,e.y+(e.gros?30:19),e.gros?1.7:1)}

@@ -38,6 +38,9 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/songes_dessins.js` | ses images : vraies planches ; étoiles et veilleuses dessinées par le code |
 | `js/sables.js` | les Sables fleuris : cactus-ressorts, runes, dalles, oasis, Dino Cactus |
 | `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
+| `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
+| `js/melodies.js` | le royaume des Mélodies, en quatre niveaux : instruments, tambours, plateformes rythmiques, barrières sonores, Golem des Résonances |
+| `js/melodies_cases.js` | fabriqué par `outils/decoupe_melodies.py` : place de chaque objet dans son image |
 | `js/gardien.js` | le boss de la forêt, puis l'ami |
 | `js/ecrans.js` | carte du monde, héros et améliorations, galerie |
 | `js/intro.js` | cinématique d'introduction : cinq illustrations, textes, musique |

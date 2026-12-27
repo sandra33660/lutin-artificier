@@ -42,4 +42,4 @@ function pasTirs(dt){for(const q of petales)q.t+=dt;petales=petales.filter(q=>q.
   if(toucheBoss(t.x,t.y,t.k=='fusee'?2:.5)){d.fin(t);return false}
   if(reveilleSables(t.x,t.y,46)){d.fin(t);return false}
   if(prison&&touchePrison(t.x,t.y)){d.fin(t);return false}
-  if(e||t.t<=0||solide(t.x+t.d*16,t.y)){d.fin(t,e);return false}return true})}
+  if(e||t.t<=0||solide(t.x+t.d*16,t.y)&&!(t.k=='echo'&&surBarriere(t.x+t.d*16,t.y))){d.fin(t,e);return false}return true})}

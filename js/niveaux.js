@@ -75,20 +75,27 @@ const NIVEAUX={
 };
 // Le refuge n'est pas un royaume à restaurer : il n'est pas dans ORDRE. "paisible" coupe le voile, la fin et les combats ; le reste est dans refuge.js. place : colonnes pavées
 NIVEAUX.refuge={
- nom:'Le refuge des lumières',musique:'refuge',theme:'refuge',paisible:true,l:231,h:14,depart:75,place:[62,99],
- sol:[[0,230,11]],plat:[],creux:[],fissures:[],mobiles:[],ennemis:[],caisses:[],drapeaux:[],etincelles:[],secrets:[],
+ nom:'Le refuge des lumières',musique:'refuge',theme:'refuge',paisible:true,l:260,h:14,depart:75,place:[62,99],
+ sol:[[0,259,11]],plat:[],creux:[],fissures:[],mobiles:[],ennemis:[],caisses:[],drapeaux:[],etincelles:[],secrets:[],
  decor:[['porte',3.5],['enseigne',8],['atelier',13],['alambic',19.2],['nid',25],['auvent',31],['lampadaire',34.2],
   ['enseigne',37],['painEpices',42],['sucettes',47.8],['kiosque',52.5],['guimauves',58],
   ['tableau',64],['podium',70],['banc',75],['banc',88.5],
   ['enseigne',101],['grotte',106],['bassin',112.5],['archeCristal',118.5],['couchette',124],['lampadaire',127],
   ['enseigne',130],['arbreMaison',135.5],['champiMaison',142],['terrier',147],['tonnelle',152.3],['lampadaire',156],
-  ['enseigne',159],['champiBleu',163],['lanterneBois',175.5],['lanterneBois',187.6],['archePierre',191],['enseigne',195],['cactusGrand',199.3],['lanterneSable',202],['palmier',205.5],['rocherSable',210],['mare',213.4],['cactusFleur',207.8],['palmier',223.5],['porte',227]],
- mots:[[3.9,6.6,'La carte'],[227.4,6.6,'La carte']]
+  ['enseigne',159],['champiBleu',163],['lanterneBois',175.5],['lanterneBois',187.6],['archePierre',191],['enseigne',195],['cactusGrand',199.3],['lanterneSable',202],['palmier',205.5],['rocherSable',210],['mare',213.4],['cactusFleur',207.8],['palmier',223.5],['enseigne',224.6],['trompettes',227.6],['champisMusique',233.6],['harpe',247.4],['cleSol',252.2],['porte',256]],
+ mots:[[3.9,6.6,'La carte'],[256.4,6.6,'La carte']]
 };
-const ORDRE=['village','confiseries','cavernes','foret','songes','sables']; // les deux derniers sont décrits dans songes.js et sables.js
+const ORDRE=['village','confiseries','cavernes','foret','songes','sables','melodies']; // les trois derniers sont décrits dans songes.js, sables.js et melodies.js
+/* Un royaume est un seul niveau, ou plusieurs : NIVEAUX.x={nom,niveaux:[clés]}, et chaque niveau porte royaume:'x'.
+   sauve.niveaux garde chaque niveau, et le royaume entier : moyenne des niveaux, fini quand son dernier niveau l'est. */
+const niveauxDe=id=>NIVEAUX[id].niveaux||[id],royaumeDe=id=>NIVEAUX[id].royaume||id;
+const niveauOuvert=(id,l=niveauxDe(royaumeDe(id)),i=l.indexOf(id))=>i<1||!!sauve.niveaux[id]||!!sauve.niveaux[l[i-1]]?.fini;
+const entree=id=>{const l=niveauxDe(id);return l.find(k=>!sauve.niveaux[k]?.fini)||l.find(k=>(sauve.niveaux[k]?.restauration||0)<100)||l[0]}; // par où commencer un royaume
+function majRoyaume(id){const r=royaumeDe(id);if(r==id)return;const l=niveauxDe(r).map(k=>sauve.niveaux[k]),som=f=>l.reduce((s,n)=>s+(n?f(n)||0:0),0);
+  sauve.niveaux[r]={fini:!!l.at(-1)?.fini,meilleur:som(n=>n.meilleur),restauration:Math.floor(som(n=>n.restauration)/l.length),reste:l.every(Boolean)?{secrets:som(n=>n.reste?.secrets),etincelles:som(n=>n.reste?.etincelles),creatures:som(n=>n.reste?.creatures),couleurs:l.some(n=>n.reste?.couleurs)}:null}}
 let N,map,seg,etinc,caisses,ennemis,mobiles,W,H;
 const solEn=x=>N.sol.find(s=>x>=s[0]&&x<=s[1])[2]; // ligne du sol dans une colonne
-const at=(x,y)=>x<0||x>=W?1:y<0&&N.plafond?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
+const at=(x,y)=>x<0||x>=W?1:y<0&&(N.plafond||N.barrieres)?+(map[0][x]==1):y<0||y>=H?0:map[y][x]; // 0 vide, 1 sol, 2 plateforme, 3 mur fissuré, 4 gelée ; 5 à 8 : glace.js
 function solide(x,y){const c=at(Math.floor(x/T),Math.floor(y/T));return c==1||c>2&&c<7}
 function chargeNiveau(id){
   N=NIVEAUX[id];N.id=id;W=N.l;H=N.h;
@@ -104,5 +111,5 @@ function chargeNiveau(id){
   caisses=N.caisses.map(([x,y])=>({x:x*T+24,y:y*T+24,t:0}));
   mobiles=N.mobiles.map(([x,y,w,c])=>({x:x*T,x0:x*T,y:y*T,w:w*T,c:c*T,dx:0}));
   ennemis=N.ennemis.map(([k,x],n)=>{const s=N.sol.find(s=>x>=s[0]&&x<=s[1]);return nouvelEnnemi(n,k,x*T+24,s)});
-  prepareGlace();if(N.ressorts)for(const x of N.ressorts)map[solEn(x)-2].fill(2,x,x+2);libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();prepareSables();if(N.paisible)prepareRefuge();
+  prepareGlace();if(N.ressorts)for(const x of N.ressorts)map[solEn(x)-2].fill(2,x,x+2);libres=[];prepareRestauration();prepareMachines();prepareBoss();prepareRencontre();prepareSonges();prepareSables();prepareMelodies();if(N.paisible)prepareRefuge();
 }
