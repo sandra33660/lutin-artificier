@@ -20,14 +20,15 @@ function pas(dt){
   for(const m of mobiles){if(m.v){pasAscenseur(m);continue}const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
   if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt);if(N.ecole)pasEcole(dt)}else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasMecas(dt);pasGrand(dt);pasPassages(dt);pasCoeurs(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasMecas(dt);pasGrand(dt);pasPieges(dt);pasPassages(dt);pasCoeurs(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
   if(p.assis){pasBanc(dt);if(p.assis)return}
   if(p.mort){p.mort-=dt;p.vx*=.9;if(p.mort<=0){score=Math.max(0,score-5);placeHeros(p.qui);return}}
-  const libre=!p.mort&&p.mal<=0,dir=libre&&p.bloc<=0?Actions.tenue('droite')-Actions.tenue('gauche'):0;
-  if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}
+  if(p.liane){pasLiane(p,dt);if(p.liane||p.mort)return}
+  const colle=freinPiege(p),libre=!p.mort&&p.mal<=0,dir=libre&&p.bloc<=0?Actions.tenue('droite')-Actions.tenue('gauche'):0;
+  if(libre&&p.bloc<=0){const glisse=p.sol&&!D.crampons&&surGlace(p),acc=glisse?(dir?620:260):p.sol?2400:1700;p.vx+=clamp(dir*D.vitesse*colle[0]-p.vx,-acc*dt,acc*dt);if(dir&&p.att<=0)p.d=dir}
   for(const k of['att','tir','pose','mal','inv','buf','coy','land','bloc','change'])p[k]=Math.max(0,p[k]-dt);
   if(p.sol){p.coy=.1;p.air=true;p.ailes=0;p.phase+=Math.abs(p.vx)*dt}
   if(p.fus>0||!libre)p.vide=0;else if((p.vide=(p.vide||0)+dt)>6){p.fus=1;p.vide=0;bip(330,520,.14)} // à sec, l'artificier bricole une fusée : on ne reste jamais coincé
@@ -35,7 +36,7 @@ function pasHeros(dt){
   p.accroche=0;if(D.mur&&libre&&!p.sol&&dir&&solide(p.x+dir*(L+3),p.y-HH/2)&&solide(p.x+dir*(L+3),p.y-6)){p.accroche=dir;p.air=true}
   // sauts
   if(p.buf>0&&libre){
-    if(p.coy>0){p.vy=-D.saut;p.coy=p.buf=0;p.sol=false;p.propulse=false;bip(260,560,.16);pouf(p.x,p.y,4)}
+    if(p.coy>0){p.vy=-D.saut*colle[1];p.coy=p.buf=0;p.sol=false;p.propulse=false;bip(260,560,.16);pouf(p.x,p.y,4)}
     else if(p.accroche){p.buf=0;p.vy=-D.saut*.95;p.vx=-p.accroche*210;p.bloc=.1;p.propulse=true;p.accroche=0;bip(340,700,.12);pouf(p.x,p.y-10,5);colore(p.x+dir*24,p.y-20,120,'entaille',1.5)}
     else if(p.air){p.buf=0;if(AIR[D.air](p)){p.air=false;p.propulse=true}}}
   if(!Actions.tenue('sauter')&&p.vy<-320&&!p.propulse)p.vy=-320;

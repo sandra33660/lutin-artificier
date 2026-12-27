@@ -37,6 +37,6 @@ const motVisible=t=>N.paisible||N.ecole||t=='Zzz...'||!TROP_DIRE.includes(t)&&(m
 /* dans le menu Pause, une aide que l'on demande */
 function indice(){const x=h.x/T,manqueIci=N.secrets.map((s,i)=>[s,i]).filter(([s,i])=>!secretsVus.includes(i)&&besoin(s)&&Math.abs((s[0]+s[1])/2-x)<12)[0];
   const m=N.mots.filter(m=>m[2]!='Zzz...'&&m[0]>x-9&&m[0]<x+16).sort((a,b)=>Math.abs(a[0]-x-2)-Math.abs(b[0]-x-2))[0];
-  if(m)return m[2];if(manqueIci)return EQUIPE.includes(besoin(manqueIci[0]))?h.qui==besoin(manqueIci[0])?'Tu as le bon héros pour un secret, tout près d’ici.':'Quelque chose, tout près, attend un autre héros de ton équipe.':'Il y a un secret par ici, mais il attend un héros que tu n’as pas encore rencontré.';
+  if(m)return m[2];const piege=conseilPiege();if(piege&&!manqueIci)return piege;if(manqueIci)return EQUIPE.includes(besoin(manqueIci[0]))?h.qui==besoin(manqueIci[0])?'Tu as le bon héros pour un secret, tout près d’ici.':'Quelque chose, tout près, attend un autre héros de ton équipe.':'Il y a un secret par ici, mais il attend un héros que tu n’as pas encore rencontré.';
   if(prison)return'Quelqu’un est enfermé tout près. Un bon coup devrait aider.';
   return'Rien de compliqué par ici : continue vers la droite. Et garde l’œil ouvert : une fissure ou une poussière de lumière cachent souvent quelque chose.'}

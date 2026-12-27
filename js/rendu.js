@@ -76,22 +76,22 @@ function dessineMots(){if(annonceT>0)return;X.font='24px VT323,monospace';X.text
   const ax=mx*T;if(ax<cam.x-60||ax>cam.x+VW+60)continue;const l=lignes(t,Math.min(430,VW-60)),w=Math.max(...l.map(m=>X.measureText(m).width))/2+10,x=clamp(ax,cam.x+w,cam.x+VW-w); // l'indication reste entière tant que son objet est visible
   l.forEach((m,i)=>{const y0=y*T-l.length*24,yy=y*T+(i-l.length+1)*24+(y0>cam.y-90&&y0<cam.y+haut?cam.y+haut-y0:0);if(['songes','sables','melodies'].includes(N.theme)||meca){X.strokeStyle='#1d1a3d';X.lineWidth=5;X.strokeText(m,x,yy)}X.fillStyle='#1d1a3d';X.fillText(m,x+2,yy+2);X.fillStyle='#fff4dc';X.fillText(m,x,yy)})}}
 function rendu(){
-  const bas=innerWidth<innerHeight?VH*.16:0,cx=clamp(viseBoss(h.x+h.d*70)-VW/2,0,W*T-VW),cy=clamp(h.y-VH*.62,-300,H*T-VH+bas);cam.x+=(cx-cam.x)*.12;cam.y+=(cy-cam.y)*.1;
+  const bas=innerWidth<innerHeight?VH*.16:0,cx=clamp(viseBoss(h.x+h.d*70)-VW/2,0,W*T-VW),cy=clamp(h.y-VH*(VW>VH&&grand&&h.x>grand.a-100&&h.x<grand.b+100?.71:.62),-300,H*T-VH+bas);cam.x+=(cx-cam.x)*.12;cam.y+=(cy-cam.y)*.1;
   X.setTransform(cv.s,0,0,cv.s,0,0);X.imageSmoothingEnabled=false;
   const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();if(!N.paisible)dessineVoile();
   X.save();X.translate(ox,oy);
   dessineMots();
-  dessineLueurs();mecasDessus();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
+  dessineLueurs();mecasDessus();dessineSolPieges();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
   for(const c of caisses){if(estCache(c.x,c.y))continue;X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessineGolem();dessineGrand();dessinePrison();dessineAnneaux();
   dessineCoeurs();for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40&&!estCache(e.x,e.y))obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.mixe&&p.assis)&&!p.mortier&&!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
-    X.save();X.translate(Math.round(p.x),Math.round(p.y)+2);const bas=solide(p.x,p.y-T-8)&&!p.mort;p.tasse=(p.tasse||0)+((bas&&p.def.h<T?1:0)-(p.tasse||0))*.3; // se baisse sous un plafond
+    X.save();X.translate(Math.round(p.x),Math.round(p.y+(p.enlise||0)*30)+2);if(p.enlise>0){X.beginPath();X.rect(-90,-220,180,216-p.enlise*30);X.clip()}const bas=solide(p.x,p.y-T-8)&&!p.mort;p.tasse=(p.tasse||0)+((bas&&p.def.h<T?1:0)-(p.tasse||0))*.3; // se baisse sous un plafond
     X.scale(p.d*(2-ec),ec*(1-p.tasse*.24));dessineHeros(X,p.def,choisitImage(p));X.restore()}
   for(const f of feux){X.globalAlpha=Math.min(1,(.7-f.t)*4);obj(f.t<.12?'feu1':f.t<.25?'feu2':'feu3',f.x,f.y+115,1+f.t*.4)}X.globalAlpha=1;
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();sablesConsigne();melodiesConsigne();mecasConsigne();grandConsigne();dessineLecon();dessineManche();dessineDialogue();
+  dessusPieges();dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();sablesConsigne();melodiesConsigne();mecasConsigne();grandConsigne();dessineLecon();dessineManche();dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.font='28px VT323,monospace';annonceBut.forEach((t,i)=>{const y=VH*.26+36+i*28;X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';X.strokeText(t,VW/2,y);X.fillStyle='#fff4dc';X.fillText(t,VW/2,y)});X.globalAlpha=1}}
