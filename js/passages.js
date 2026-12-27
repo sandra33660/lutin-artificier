@@ -5,7 +5,7 @@
 let passages=[],caseCachee=new Map;
 if(!sauve.passages||typeof sauve.passages!='object'||Array.isArray(sauve.passages))sauve.passages={};
 function preparePassages(){
-  passages=[];caseCachee=new Map;if(N.paisible||N.ecole)return;
+  passages=[];caseCachee=new Map;if(N.paisible||N.ecole||N.epreuve)return;
   const restent=N.creux.map(r=>[...r]),touche=([a,b,c,d],[e,f,g,k])=>e<=b+1&&f>=a-1&&g<=d+1&&k>=c-1&&!((e>b||f<a)&&(g>d||k<c));
   while(restent.length){const p=[restent.shift()];for(let i=0;i<p.length;i++)for(let j=restent.length-1;j>=0;j--)if(touche(p[i],restent[j]))p.push(...restent.splice(j,1));
     const dedans=(x,y)=>p.some(([a,b,c,d])=>x>=a&&x<=b&&y>=c&&y<=d),mur=(x,y)=>illusions.some(i=>i.k=='mur'&&x>=i.a&&x<=i.b&&y>=i.c&&y<=i.d),faux=(x,y)=>(N.facades||[]).some(([a,b,c,d])=>x>=a&&x<=b&&y>=c&&y<=d);
@@ -35,7 +35,7 @@ const TROP_DIRE=['Tiens ? Ce mur sonne creux.','Il y a un courant d’air dans c
 const mechesDites=()=>['village','confiseries'].includes(royaumeDe(N.id)); // les royaumes où le jeu explique encore ses machines
 const motVisible=t=>N.paisible||N.ecole||t=='Zzz...'||!TROP_DIRE.includes(t)&&(mechesDites()||N.id=='cavernes1');
 /* dans le menu Pause, une aide que l'on demande */
-function indice(){const x=h.x/T,manqueIci=N.secrets.map((s,i)=>[s,i]).filter(([s,i])=>!secretsVus.includes(i)&&besoin(s)&&Math.abs((s[0]+s[1])/2-x)<12)[0];
+function indice(){if(N.epreuve)return indiceEpreuve();const x=h.x/T,manqueIci=N.secrets.map((s,i)=>[s,i]).filter(([s,i])=>!secretsVus.includes(i)&&besoin(s)&&Math.abs((s[0]+s[1])/2-x)<12)[0];
   const m=N.mots.filter(m=>m[2]!='Zzz...'&&m[0]>x-9&&m[0]<x+16).sort((a,b)=>Math.abs(a[0]-x-2)-Math.abs(b[0]-x-2))[0];
   if(m)return m[2];const piege=conseilPiege();if(piege&&!manqueIci)return piege;if(manqueIci)return EQUIPE.includes(besoin(manqueIci[0]))?h.qui==besoin(manqueIci[0])?'Tu as le bon héros pour un secret, tout près d’ici.':'Quelque chose, tout près, attend un autre héros de ton équipe.':'Il y a un secret par ici, mais il attend un héros que tu n’as pas encore rencontré.';
   if(prison)return'Quelqu’un est enfermé tout près. Un bon coup devrait aider.';

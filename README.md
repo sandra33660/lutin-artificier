@@ -42,6 +42,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
 | `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
 | `js/pieges.js` | pièges de chaque royaume : geysers, sables mouvants, lianes, ondes… et leur conseil dans Pause |
+| `js/epreuves.js` | les sept épreuves d’équipe : un petit niveau à plusieurs héros par royaume, construit salle par salle |
 | `js/grands_cases.js` | cases de `images/grands.webp`, écrites par `outils/decoupe_grands.py` |
 | `js/grands.js` | trois grands face-à-face : la Grande Horloge, le Grand Gâteau, le Cœur de cristal ; cœurs des arènes |
 | `js/titre.js` | décor animé de l'écran titre |

@@ -87,7 +87,7 @@ function dessineCoinSables(){const y=11*T+3;if(!aLEcran(210*T,1300)||!SABLES.blo
   if(sauve.dino)dessinePoseDino(X,temps%7>5.4?14:Math.floor(temps*2)&3,219.6*T,y,Math.sign(h.x-219.6*T)||-1,1,.9);dessinePlante(y)}
 function dessineRefuge(){
   const y=11*T+3,n=residents.length,vu=(x,m=200)=>Math.abs(x*T-cam.x-VW/2)<VW/2+m,ecrit=(t,x,yy,s,c='#4a2412')=>{X.font=s+'px VT323,monospace';X.fillStyle=c;X.fillText(t,x,yy)};X.textAlign='center';
-  if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
+  dessineLampions();if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
     obj('fontaine'+(n<FONTAINE?0:calme?1:[1,2,3,2][Math.floor(temps*5)&3]),82*T,y)}
   if(vu(82)){const e=eveil('songes');[[76.6,6],[82.4,2.2],[88.2,6]].forEach(([x,yy],i)=>{const X0=x*T,Y=yy*T+(calme?0:Math.sin(temps*1.4+i*2)*5);if(i<e){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,X0-55,Y-60,110,110);X.globalCompositeOperation='source-over'}if(ouvert('songes'))spr(i<e?S.etoileOn:S.etoileOff,X0,Y+20,1,2)})} // les étoiles des Songes, autour de l'arbre
   dessineCoinSonges();dessineCoinSables();dessineCoinMelodies();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),90.4*T,y,.62); // il fleurit avec le désert
