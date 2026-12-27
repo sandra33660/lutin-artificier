@@ -1,8 +1,10 @@
-# Le lutin artificier
+# BLOOM
+
+*Rends ses couleurs au monde.*
 
 Jeu de plateforme 2D rétro : un lutin artificier rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
-Trois niveaux, trois héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
+Sept royaumes, trente niveaux, six héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
 
 ## Jouer
 
@@ -14,7 +16,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Sauter, puis encore une fois en l'air | Espace |
 | Attaquer | X |
 | Pouvoir | C |
-| Changer de héros | E |
+| Choisir un héros | E, ou Maj pour le suivant |
 
 ## Fichiers
 
@@ -39,6 +41,9 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/sables.js` | les Sables fleuris : cactus-ressorts, runes, dalles, oasis, Dino Cactus |
 | `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
 | `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
+| `js/passages.js` | pièces secrètes cachées jusqu’à leur découverte, indications écrites, indice du menu Pause |
+| `js/coeurs.js` | cœurs à ramasser |
+| `js/choix.js` | grille des héros |
 | `js/mecanismes.js` | communs à tous les royaumes : torches et grilles, course contre la montre, vapeur, mortiers, ascenseurs, leviers, fausses parois, disques perdus |
 | `js/etincelles.js` | le royaume des Étincelles, en trois niveaux |
 | `js/royaumes.js` | les autres royaumes en plusieurs niveaux, et la reprise des anciennes sauvegardes |

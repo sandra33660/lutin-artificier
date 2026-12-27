@@ -4,20 +4,14 @@ function placeHeros(qui){h={qui,def:HEROS[qui],x:cp*T,y:solEn(cp)*T,vx:0,vy:0,d:
 function commence(id,reprise){
   chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.toggle('ecole',!!N.ecole);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];cp=N.depart;let qui=EQUIPE[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...reprise.sauves];deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
-  placeHeros(qui);if(reprise)reprendMecas();prepareVie();prepareEcole()}
+  placeHeros(qui);if(reprise)reprendMecas();preparePassages();prepareCoeurs(reprise?.coeurs);prepareVie();prepareEcole()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux?.includes(r.cp)&&EQUIPE.includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
-function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,monde:plieRestauration()};enregistre()}
+function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,coeurs:[...coeursPris],monde:plieRestauration()};enregistre()}
 let feux=[],rebond={t:0},annonceTxt='',annonceBut=[],annonceT=0;function annonce(t,but=[]){annonceTxt=t;annonceBut=but;annonceT=but.length?4.5:2.4}
 /* ---------- actions ---------- */
 function frappe(){if(scene||h.att>0||h.mal>0||h.mort||finT)return;if(N.paisible){salueProche();return}const a=ATTAQUES[h.def.attaque];h.att=a.duree;h.touches=new Set;a.son();a.couleur?.(h)}
 function tire(){if(scene||N.paisible||h.tir>0||h.mal>0||h.mort||finT)return;const k=h.def.tir,t=TIRS[k];if(t.pose){h.tir=t.attente;h.pose=.35;t.pose(h);return}if(h.fus<t.cout){bip(140,90,.12);return}
   h.fus-=t.cout;h.tir=t.attente;h.pose=.2;tirs.push({k,d:h.d,x0:h.x,x:h.x+h.d*t.x,y:h.y-t.y,vx:h.d*t.vitesse,t:t.duree*(k=='shuriken'&&amelioree('acier')?1.8:1)});t.son()}
-function changeHeros(){if(scene||N.ecole||h.change>0||h.mort||h.mal>0||finT)return;
-  // le suivant qui a la place de tenir ici
-  const place=d=>{for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1))return false;return true};
-  const i=EQUIPE.indexOf(h.qui),qui=[1,2,3,4,5].map(k=>EQUIPE[(i+k)%EQUIPE.length]).find(q=>q!=h.qui&&place(HEROS[q])),d=HEROS[qui];
-  if(!qui){bip(140,90,.12);return}
-  h.qui=qui;h.def=d;h.change=.25;h.att=h.accroche=h.pose=0;h.pilon=false;pouf(h.x,h.y-10,14,'#fff4dc');bip(400,800,.1);bip(600,1200,.1,'square',.05,.07)}
 function blesse(dx){if(h.inv>0||h.mort)return;if(N.ecole){h.vx=dx*260;h.vy=-250;h.mal=.25;h.inv=1.2;bip(300,160,.15);return}h.vie--;h.mal=.4;h.inv=1.5;h.accroche=0;h.vx=dx*260;h.vy=-330;bip(400,90,.3,'sawtooth',.07);if(h.vie<=0)meurt()}
 function meurt(){if(h.mort)return;h.mort=1.5;h.vie=0;bip(440,60,.8,'triangle',.1)}
 /* ---------- un pas de temps ---------- */
@@ -26,7 +20,7 @@ function pas(dt){
   for(const m of mobiles){if(m.v){pasAscenseur(m);continue}const x=m.x0+(Math.sin(temps*.8)*.5+.5)*m.c;m.dx=x-m.x;m.x=x;if(m.pont)m.age+=dt;if(m.pont&&(m.pont-=dt)<=0){pouf(m.x+m.w/2,m.y+20,12,'#a98a5c');mobiles=mobiles.filter(q=>q!=m)}}
   if(scene){if(etat=='jeu')pasScene(dt);pasEffets(dt);return}
   if(etat=='jeu'&&!finT){pasHeros(dt);if(scene)return;pasRencontre(dt);pasDialogues(dt);if(N.ecole)pasEcole(dt)}else if(finT)pasFin(dt);
-  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasMecas(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
+  pasEnnemis(dt);pasBoss(dt);pasLibres(dt);pasTirs(dt);pasGlace(dt);pasVie(dt);pasMachines(dt);pasSonges(dt);pasSables(dt);pasMelodies(dt);pasMecas(dt);pasPassages(dt);pasCoeurs(dt);pasEffets(dt);if(N.paisible)pasRefuge(dt)}
 const surGlace=p=>{const x=Math.floor(p.x/T),y=Math.floor((p.y+4)/T),c=at(x,y);return c==GELEE_EAU||p.fige||c==1&&(N.glissant||[]).some(([a,b])=>x>=a&&x<=b)};
 function pasHeros(dt){
   const p=h,D=p.def,L=D.l,HH=D.h;
@@ -74,7 +68,7 @@ function interactions(p){
   if(p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(boss)&&frappeBoss(p,a))p.touches.add(boss);
   if(p.att>a.duree*.2&&p.att<a.duree*.8)reveilleSables(p.x+p.d*a.portee/2,p.y-50,a.portee/2+44);
   if(prison&&p.att>a.duree*.2&&p.att<a.duree*.8&&!p.touches.has(prison)){const c=prison;if(frappePrison(p,a))p.touches.add(c)}
-  if(amelioree('aimant'))for(const e of etinc){const dx=p.x-e.x,dy=p.y-HH/2-e.y,q=Math.hypot(dx,dy);if(q<150&&q>1){e.x+=dx/q*7;e.y+=dy/q*7}}
+  if(amelioree('aimant'))for(const e of etinc){if(estCache(e.x,e.y))continue;const dx=p.x-e.x,dy=p.y-HH/2-e.y,q=Math.hypot(dx,dy);if(q<150&&q>1){e.x+=dx/q*7;e.y+=dy/q*7}}
   etinc=etinc.filter(e=>{if(Math.abs(e.x-p.x)<p.def.l+17&&e.y>p.y-HH-16&&e.y<p.y+12){score++;pris.push(e.n);bip(880,1320,.09,'square',.04);parts.push({x:e.x,y:e.y,vx:0,vy:-60,t:.3,T:.3,c:'#fff4dc',s:12,g:0,f:0});return false}return true});
   for(const c of caisses)if(c.t>0)c.t-=1/60;else if(p.fus<fuseesMax()&&Math.abs(c.x-p.x)<42&&Math.abs(c.y-(p.y-24))<56){p.fus=Math.min(fuseesMax(),p.fus+3);c.t=7;bip(330,660,.18);pouf(c.x,c.y+20,6)}
   for(const d of N.drapeaux)if(p.x>d*T&&cp<d){cp=d;p.vie=Math.min(vieMax(),p.vie+1);boum(d*T+24,p.y-150,90,30);bip(523,1046,.25);sauvePartie()}

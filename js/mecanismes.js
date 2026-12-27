@@ -6,7 +6,7 @@
    canons      [colonne, vitesse à droite, vitesse vers le haut] : un coup sur la mèche et le héros s'envole
    ascenseurs  [colonne, largeur, ligne basse, ligne haute, secondes, décalage]
    leviers     [colonne, ligne, numéro]     trappes [de, à, ligne, numéro, 0 ou 1] : plateformes là seulement quand le levier est dans cette position
-   facades     [de, à, ligne haute, ligne basse] : fausse paroi, on passe au travers (à mettre aussi dans creux)
+   facades     [de, à, ligne haute, ligne basse] : fausse paroi, on passe au travers (à mettre aussi dans creux ; voir passages.js)
    horloge     colonne de la grande horloge, qui repart avec la dernière grille
    Dans secrets, 5e valeur 'echo' : un disque perdu, que seule la DJ réveille ; 6e valeur : le héros nécessaire, s'il y en a un */
 let meca=null;
@@ -15,7 +15,7 @@ if(!Array.isArray(sauve.disques))sauve.disques=[];
 function prepareMecas(){meca=null;if(!['torches','jets','canons','ascenseurs','leviers','facades'].some(k=>N[k]?.length))return;const m=k=>N[k]||[],bas=(x,r)=>({x:x*T+24,y:r*T});
   meca={torches:m('torches').map(([x,r,g])=>({...bas(x,r),g,ok:false,t:0})),grilles:m('grilles').map(([x,a,b,g])=>({x,a,b,g,ok:false,t:0})),minutes:{},
    jets:m('jets').map(([x,haut,per,dec=0,g])=>({...bas(x,solEn(x)),haut:haut*T,per,dec,g,on:0})),canons:m('canons').map(([x,vx,vy])=>({...bas(x,solEn(x)),vx,vy,t:0})),
-   leviers:m('leviers').map(([x,r,n])=>({...bas(x,r),n,t:0})),pos:{},facades:m('facades').map(([a,b,c,d])=>({a,b,c,d,o:1})),horloge:0};
+   leviers:m('leviers').map(([x,r,n])=>({...bas(x,r),n,t:0})),pos:{},horloge:0};
   for(const g of meca.grilles)for(let y=g.a;y<=g.b;y++)map[y][g.x]=1;
   m('ascenseurs').forEach(([x,w,a,b,per,dec=0])=>mobiles.push({x:x*T,x0:x*T,y:a*T,w:w*T,c:0,dx:0,v:[a*T,b*T,per,dec]}));poseTrappes()}
 function reprendMecas(){if(!meca)return;for(const g of meca.grilles)if(g.x<cp){for(const t of meca.torches)if(t.g==g.g)t.ok=true;ouvreGrille(g,true)}for(const j of meca.jets)if(j.g&&j.x<cp*T)for(const t of meca.torches)if(t.g==j.g)t.ok=true} // une partie reprise retrouve ouvert ce qui est derrière elle
@@ -44,7 +44,7 @@ function pasMecas(dt){
   const c=h.mortier;if(c){c.t-=dt;h.x=c.x;h.y=c.y-30;h.vx=h.vy=0;h.att=0;h.bloc=.1;h.inv=Math.max(h.inv,.3);if(Math.random()<.5)parts.push({x:c.x-22,y:c.y-70,vx:rnd(-60,20),vy:rnd(-130,-30),t:.3,T:.3,c:'#ffd84a',s:6,g:200,f:2});
     if(c.t<=0){h.mortier=null;c.t=0;h.y=c.y-60;h.sol=false;h.coy=0;h.vx=c.vx;h.vy=c.vy;h.d=Math.sign(c.vx)||1;h.vole=true;h.bloc=3;h.air=h.propulse=true;h.buf=0;secoue=calme?0:7;bruit(.4,.24,700);boum(c.x,c.y-90,130,40)}}
   if(h.vole){if(h.sol||h.mort||h.mal>0||h.accroche){h.vole=false;h.bloc=0}else{if(Math.random()<.7)parts.push({x:h.x,y:h.y-20,vx:rnd(-30,30),vy:rnd(0,60),t:.5,T:.5,c:['#facc32','#f48020','#fff4dc'][Math.floor(Math.random()*3)],s:8,g:0,f:2});colore(h.x,h.y-30,120)}}
-  for(const f of meca.facades){const dans=h.x>f.a*T-6&&h.x<(f.b+1)*T-14&&h.y>f.c*T&&h.y<(f.d+1)*T+4;if(dans&&f.o==1)bip(220,330,.4,'sine',.06);f.o=clamp(f.o+(dans?-3:2)*dt,.12,1)}}
+  const g=meca.grilles.find(p=>!p.ok&&Math.abs(p.x*T+T/2-h.x)<3*T&&h.y>p.a*T&&h.y<(p.b+2)*T);meca.devant=g?(meca.devant||0)+dt:0}
 function trouveDisque(i){const r=royaumeDe(N.id);trouveSecret(i,h);if(!sauve.disques.includes(r)){sauve.disques.push(r);enregistre()}annonce('Un disque perdu ! +5',['Au refuge, sur le gramophone','près du banc de l’entrée']);[392,523,659,784,1046].forEach((f,k)=>bip(f,f,.3,'triangle',.09,k*.12))}
 function pasHorloge(dt){const m=meca,a=m.horloge;m.horloge+=dt;for(let i=1;i<9;i++)if(a<i*.45&&m.horloge>=i*.45){const x=N.horloge*T+rnd(-420,420),y=solEn(N.horloge)*T-rnd(200,430);boum(x,y,170,50);bip(i%2?523:392,i%2?523:392,.5,'sine',.12)}}
 /* ---------- dessin : sous le voile gris, puis par-dessus ---------- */
@@ -56,16 +56,15 @@ function mecasNiveau(){N.secrets.forEach(([a,,,d,s],i)=>{if(s!='echo'||!aLEcran(
   for(const j of meca.jets)if(aLEcran(j.x,120))obj('chaudiere',j.x+14,j.y+3,.74);
   for(const v of meca.leviers){if(!aLEcran(v.x,120))continue;const p=meca.pos[v.n]||0;X.save();X.translate(v.x,v.y-18);X.rotate(p?.62:-.62);X.fillStyle='#2b101c';X.fillRect(-6,-58,12,58);X.fillStyle='#d89a48';X.fillRect(-3,-56,6,54);X.fillStyle='#2b101c';X.fillRect(-13,-76,26,26);X.fillStyle=p?'#4fe0c0':'#ec4e3e';X.fillRect(-10,-73,20,20);X.restore();obj('engrenage2',v.x,v.y+4,1.05)}
   for(const t of meca.torches)if(aLEcran(t.x,120))obj(t.ok?'torche':'torcheOff',t.x,t.y+3);
-  for(const c of meca.canons)if(aLEcran(c.x,200)){const k=c.t>0?1+Math.sin(temps*60)*.03:1;X.save();X.translate(Math.round(c.x),c.y+4);X.rotate(.1*Math.sign(c.vx));X.scale(k,1);obj('mortier',0,0,.62);X.restore()}
-  for(const f of meca.facades){X.globalAlpha=f.o;for(let x=f.a;x<=f.b;x++)for(let y=f.c;y<=f.d;y++){X.fillStyle='#2a0f14';const v=map[y][x];map[y][x]=1;bloc(1,x,y,x*T,y*T);map[y][x]=v}X.globalAlpha=1}}
+  for(const c of meca.canons)if(aLEcran(c.x,200)){const k=c.t>0?1+Math.sin(temps*60)*.03:1;X.save();X.translate(Math.round(c.x),c.y+4);X.rotate(.1*Math.sign(c.vx));X.scale(k,1);obj('mortier',0,0,.62);X.restore()}}
 function mecasDessus(){if(!meca)return;X.save();
   for(const j of meca.jets){if(!aLEcran(j.x,120))continue;const y0=j.y-70;if(j.bientot&&Math.random()<.5)parts.push({x:j.x+rnd(-8,8),y:y0,vx:rnd(-20,20),vy:-90,t:.4,T:.4,c:'#e8f4ff',s:9,g:0,f:1});if(!j.on)continue;
     const l=y0-j.haut+30;for(let i=0;i<13;i++){const q=(temps*1.5+i/13)%1,w=22+q*30;X.globalAlpha=.42*(1-q*.75);X.fillStyle=i%3?'#e8f4ff':'#bcd8f4';X.fillRect(Math.round((j.x+Math.sin(i*2.4+temps*5)*9-w/2)/3)*3,Math.round((y0-q*l)/3)*3,Math.round(w/3)*3,Math.round((26+q*22)/3)*3)}X.globalAlpha=1}
   for(const t of meca.torches){if(!aLEcran(t.x,120))continue;if(t.ok){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,t.x-70,t.y-160,140,140);X.globalCompositeOperation='source-over';const r=meca.minutes[t.g];if(r){const q=r/N.minutes[t.g];X.fillStyle='#1d1a3d';X.fillRect(t.x-24,t.y-128,48,10);X.fillStyle=q<.3?'#ec4e3e':'#ffd84a';X.fillRect(t.x-21,t.y-125,42*q,4)}}
     else if(!calme&&Math.floor(temps*2+t.x)%3==0)obj('etincelle',t.x,t.y-84,.42)}
-  for(const c of meca.canons)if(aLEcran(c.x,200)&&!h.mortier&&Math.abs(h.x-c.x)<150&&Math.abs(h.y-c.y)<30){X.font='26px VT323,monospace';X.textAlign='center';X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';const m='Allume la mèche !',y=c.y-122+(calme?0:Math.sin(temps*4)*3);X.strokeText(m,c.x,y);X.fillStyle='#facc32';X.fillText(m,c.x,y)}
+  if(mechesDites())for(const c of meca.canons)if(aLEcran(c.x,200)&&!h.mortier&&Math.abs(h.x-c.x)<150&&Math.abs(h.y-c.y)<30){X.font='26px VT323,monospace';X.textAlign='center';X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';const m='Allume la mèche !',y=c.y-122+(calme?0:Math.sin(temps*4)*3);X.strokeText(m,c.x,y);X.fillStyle='#facc32';X.fillText(m,c.x,y)}
   X.restore()}
-function mecasConsigne(){if(!meca||etat!='jeu'||parle||scene||lecon||annonceT>0)return;const g=Object.keys(meca.minutes)[0];if(!g){const p=meca.grilles.find(p=>!p.ok&&Math.abs(p.x*T+T/2-h.x)<3*T&&h.y>p.a*T&&h.y<(p.b+2)*T),l=p?meca.torches.filter(t=>t.g==p.g):[],loin=l.filter(t=>!t.ok&&Math.abs(t.x-h.x)>VW/2).length; // devant une grille fermée : dire s'il reste des torches hors de l'écran
+function mecasConsigne(){if(!meca||etat!='jeu'||parle||scene||lecon||annonceT>0)return;const g=Object.keys(meca.minutes)[0];if(!g){const p=meca.devant>8&&meca.grilles.find(p=>!p.ok&&Math.abs(p.x*T+T/2-h.x)<3*T&&h.y>p.a*T&&h.y<(p.b+2)*T),l=p?meca.torches.filter(t=>t.g==p.g):[],loin=l.filter(t=>!t.ok&&Math.abs(t.x-h.x)>VW/2).length; // si l'on reste longtemps devant une grille fermée : dire s'il reste des torches hors de l'écran
     if(loin)bandeau(loin>1?loin+' torches sont plus loin en arrière':'Une torche est plus loin en arrière',l.filter(t=>t.ok).length,l.length);return}const l=meca.torches.filter(t=>t.g==g);bandeau('Vite ! Encore '+Math.ceil(meca.minutes[g])+' s',l.filter(t=>t.ok).length,l.length)}
 function disqueQuiTourne(x,y,r){X.save();X.translate(x,y);X.fillStyle='#1d1a3d';X.beginPath();X.arc(0,0,r+3,0,7);X.fill();X.fillStyle='#3a3470';X.beginPath();X.arc(0,0,r,0,7);X.fill();X.rotate(calme?0:temps*3);X.fillStyle='#8f86d8';X.fillRect(-r*.8,-2,r*.5,4);X.fillRect(r*.3,-2,r*.5,4);X.fillStyle='#ff5a8a';X.beginPath();X.arc(0,0,r*.34,0,7);X.fill();X.fillStyle='#fff4dc';X.fillRect(-2,-2,4,4);X.restore()}
 function dessineHorloge(){const x=N.horloge*T+24,y=solEn(N.horloge)*T-250;if(!aLEcran(x,300))return;const[a,w,hh,im]=OBJETS.engrenage,t=meca.horloge,r=t?t*.5:0;

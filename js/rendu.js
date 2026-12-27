@@ -49,11 +49,11 @@ function dessineNiveau(){
   const D=THEMES[N.theme];if(N.paisible){dessineArbre();dessineCaches()}if(N.theme=='songes')arbreSonges();if(N.theme=='sables')murRuines();if(N.theme=='melodies')murTemple();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
   for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
-  for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
+  const bouches=boucheCaches();for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
     bloc(c,x,y,x*T,y*T);
     if(c==1&&y>=0&&y<H){X.fillStyle=N.theme=='songes'?bordSonges(x):D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
-  if(N.theme=='songes')songesNiveau();if(N.theme=='sables')sablesNiveau();if(N.theme=='melodies')melodiesNiveau();
-  N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine)return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else if(N.theme=='sables'){obj('amphore',x,y);if(vu)obj('graineDoree',x,y-84+(calme?0:Math.sin(temps*2)*4))}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
+  deboucheCaches(bouches);if(N.theme=='songes')songesNiveau();if(N.theme=='sables')sablesNiveau();if(N.theme=='melodies')melodiesNiveau();
+  N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine||estCache(x,y-20))return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else if(N.theme=='sables'){obj('amphore',x,y);if(vu)obj('graineDoree',x,y-84+(calme?0:Math.sin(temps*2)*4))}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
   mecasNiveau();
   for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
   for(const d of N.drapeaux)obj(N.theme=='foret'?cp>=d?'drapeauForet':'drapeauForetEteint':cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
@@ -61,7 +61,7 @@ function dessineNiveau(){
   dessineFleurEcole();if(!N.paisible)obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
 function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
   const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);if(e.bas){X.translate(e.s*20,-46);X.scale(e.d,1);X.rotate(e.bas*Math.PI/2)}else X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(e.roule){X.translate(0,-28);X.rotate(e.roule);X.translate(0,28)}{const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}X.restore()};
-  for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0)continue;e.roule=d.roule?.(e)?e.t*14:0;
+  for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0||estCache(e.x,e.y-20))continue;e.roule=d.roule?.(e)?e.t*14:0;
     pose([e.f&&!e.meche?4:d.cas(e),d.ligne+PLANCHES[d.planche][4]],e,e.k=='guimauve'&&e.t>.95&&e.y>=e.sol||e.k=='automate'&&e.t>1.25&&e.y>=e.sol?.86:1);
     if(e.gel>0&&CAV.blocs.complete){const l=(d.l||26)+10,t=d.h+6;X.globalAlpha=e.gel<1.5&&Math.floor(temps*10)%2?.2:.42;X.drawImage(CAV.blocs,480,0,48,48,Math.round(e.x-l),Math.round(e.y-t+4),l*2,t);X.globalAlpha=1}}
   for(const e of libres){X.globalAlpha=clamp((3.2-e.t)*2,0,1);const l=ENNEMIS[e.k].ligne;const s=ENNEMIS[e.k].special?.(e.t);e.roule=0;pose([s?7:5+(Math.floor(e.t*4)&1),l],e,s?1:1+Math.sin(e.t*12)*.08,s?0:-Math.abs(Math.sin(e.t*6))*(ENNEMIS[e.k].vol?10:30))}X.globalAlpha=1}
@@ -72,7 +72,7 @@ function dessineVoile(){
   for(const t of taches){const x=(t.x-cam.x)/8,y=(t.y-cam.y)/8,r=t.r/8,m=r*1.15;if(r<.5||x+m<0||x-m>gris.width||y+m<0||y-m>gris.height)continue;perce(GX,t,x,y,r)}GX.globalAlpha=1
   X.globalCompositeOperation='saturation';X.globalAlpha=.88;X.imageSmoothingEnabled=true;X.drawImage(gris,0,0,gris.width*8,gris.height*8);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over'}
 const hautUtile=(k=.11)=>Math.round(VW<VH?VH*.27:Math.max(VH*k,70*VH/innerHeight)); // sous la barre du haut, quelle que soit la taille de l'écran
-function dessineMots(){if(annonceT>0)return;X.font='24px VT323,monospace';X.textAlign='center';X.lineJoin='round';const haut=(VW<VH?170:70)*VH/innerHeight;for(const[mx,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]=='graine'&&secretsVus.includes(i))||prison&&Math.abs(mx*T-prison.x)<200)continue;
+function dessineMots(){if(annonceT>0)return;X.font='24px VT323,monospace';X.textAlign='center';X.lineJoin='round';const haut=(VW<VH?170:70)*VH/innerHeight;for(const[mx,y,t]of N.mots){if(!motVisible(t)||t=='Zzz...'&&N.secrets.some((s,i)=>s[4]=='graine'&&secretsVus.includes(i))||prison&&Math.abs(mx*T-prison.x)<200)continue;
   const ax=mx*T;if(ax<cam.x-60||ax>cam.x+VW+60)continue;const l=lignes(t,Math.min(430,VW-60)),w=Math.max(...l.map(m=>X.measureText(m).width))/2+10,x=clamp(ax,cam.x+w,cam.x+VW-w); // l'indication reste entière tant que son objet est visible
   l.forEach((m,i)=>{const y0=y*T-l.length*24,yy=y*T+(i-l.length+1)*24+(y0>cam.y-90&&y0<cam.y+haut?cam.y+haut-y0:0);if(['songes','sables','melodies'].includes(N.theme)||meca){X.strokeStyle='#1d1a3d';X.lineWidth=5;X.strokeText(m,x,yy)}X.fillStyle='#1d1a3d';X.fillText(m,x+2,yy+2);X.fillStyle='#fff4dc';X.fillText(m,x,yy)})}}
 function rendu(){
@@ -83,8 +83,8 @@ function rendu(){
   X.save();X.translate(ox,oy);
   dessineMots();
   dessineLueurs();mecasDessus();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessineGolem();dessinePrison();dessineAnneaux();
-  for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
+  for(const c of caisses){if(estCache(c.x,c.y))continue;X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessineGolem();dessinePrison();dessineAnneaux();
+  dessineCoeurs();for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40&&!estCache(e.x,e.y))obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.mixe&&p.assis)&&!p.mortier&&!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
     X.save();X.translate(Math.round(p.x),Math.round(p.y)+2);const bas=solide(p.x,p.y-T-8)&&!p.mort;p.tasse=(p.tasse||0)+((bas&&p.def.h<T?1:0)-(p.tasse||0))*.3; // se baisse sous un plafond
