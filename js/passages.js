@@ -35,6 +35,9 @@ const TROP_DIRE=['Tiens ? Ce mur sonne creux.','Il y a un courant d’air dans c
 const mechesDites=()=>['village','confiseries'].includes(royaumeDe(N.id)); // les royaumes où le jeu explique encore ses machines
 const motVisible=t=>N.paisible||N.ecole||t=='Zzz...'||!TROP_DIRE.includes(t)&&(mechesDites()||N.id=='cavernes1');
 /* dans le menu Pause, une aide que l'on demande */
+/* un secret qui attend un héros pas encore rencontré : on le dit une fois, pour que personne ne s'acharne sur le mur */
+let plusTard=new Set;
+function pasPlusTard(p){if(annonceT>0||parle||lecon||scene||N.ecole||N.epreuve||enCombat()||enCombatGrand())return;const x=p.x/T,y=p.y/T,i=N.secrets.findIndex((s,i)=>s[5]&&!EQUIPE.includes(s[5])&&!secretsVus.includes(i)&&!plusTard.has(i)&&x>s[0]-3.5&&x<s[1]+4.5&&y>s[2]-4&&y<s[3]+3);if(i<0)return;plusTard.add(i);annonce('Un secret pour plus tard',['Il attend un héros que tu n’as pas','encore rencontré : tu reviendras !'])}
 function indice(){if(N.epreuve)return indiceEpreuve();const x=h.x/T,manqueIci=N.secrets.map((s,i)=>[s,i]).filter(([s,i])=>!secretsVus.includes(i)&&besoin(s)&&Math.abs((s[0]+s[1])/2-x)<12)[0];
   const m=N.mots.filter(m=>m[2]!='Zzz...'&&m[0]>x-9&&m[0]<x+16).sort((a,b)=>Math.abs(a[0]-x-2)-Math.abs(b[0]-x-2))[0];
   if(m)return m[2];const piege=conseilPiege();if(piege&&!manqueIci)return piege;if(manqueIci)return EQUIPE.includes(besoin(manqueIci[0]))?h.qui==besoin(manqueIci[0])?'Tu as le bon héros pour un secret, tout près d’ici.':'Quelque chose, tout près, attend un autre héros de ton équipe.':'Il y a un secret par ici, mais il attend un héros que tu n’as pas encore rencontré.';

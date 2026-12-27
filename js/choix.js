@@ -4,7 +4,7 @@ const EN_BREF={artificier:'Explosions, saut-fusée',ninja:'Petits trous, escalad
 const peutChanger=()=>!(scene||N.ecole||h.change>0||h.mort||h.mal>0||finT||h.mortier);
 function tientIci(q){const d=HEROS[q];if(q==h.qui)return true;for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1))return false;return true}
 function prendHeros(q){if(q==h.qui||!equipeIci().includes(q)||!tientIci(q))return false;
-  h.qui=q;h.def=HEROS[q];h.change=.25;h.att=h.accroche=h.pose=0;h.pilon=false;pouf(h.x,h.y-10,14,'#fff4dc');bip(400,800,.1);bip(600,1200,.1,'square',.05,.07);return true}
+  h.qui=q;h.def=HEROS[q];h.change=.25;if(!sansRisque())sauve.qui=q;h.att=h.accroche=h.pose=0;h.pilon=false;pouf(h.x,h.y-10,14,'#fff4dc');bip(400,800,.1);bip(600,1200,.1,'square',.05,.07);return true}
 function changeHeros(){if(!peutChanger())return; // au clavier, Maj passe directement au suivant qui a la place de tenir ici
   const E=equipeIci(),i=E.indexOf(h.qui),q=E.map((_,k)=>E[(i+k+1)%E.length]).find(q=>q!=h.qui&&tientIci(q));if(!q||!prendHeros(q))bip(140,90,.12)}
 let ouvertA=0;

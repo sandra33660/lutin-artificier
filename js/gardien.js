@@ -31,8 +31,9 @@ function choisitActe(b){const p=phase(),pres=Math.abs(h.x-b.x)<200,l=pres?['grif
   const m=l.filter(a=>a!=b.dernier);return b.dernier=m[Math.floor(Math.random()*m.length)]}
 function acte(b,a){b.act=a;b.t=0;b.fin=ACTES[a].duree()}
 let dtBoss=0;
-function bourgeonne(b){const n=2+phase();b.bourgeons=[-.82,.82,-.42,.42].slice(0,n).map(q=>({x:(b.a+b.b)/2+q*(b.b-b.a)/2,y:b.y,ok:false,t:0}));acte(b,'repos');annonce('Il est à bout de forces…')}
-function toucheBourgeons(x,y,l){const b=boss;if(b?.act!='repos'||b.etat!='combat')return false;const f=b.bourgeons.find(f=>!f.ok&&Math.abs(f.x-x)<l&&Math.abs(f.y-40-y)<96);if(!f)return false;f.ok=true;f.t=0;colore(f.x,f.y-40,200);paillettes(f.x,f.y-40,16);petales.push({x:f.x,y:f.y-40,t:0});bip(523,1046,.3,'triangle',.1);
+function bourgeonne(b){const n=2+phase();b.bourgeons=[-.82,.82,-.42,.42].slice(0,n).map(q=>({x:(b.a+b.b)/2+q*(b.b-b.a)/2,y:b.y,ok:false,t:0}));acte(b,'repos');annonce('Il est à bout de forces…',['Réveille les bourgeons gris','pour lui rendre ses couleurs'])}
+// on peut aussi les réveiller depuis la plateforme juste au-dessus
+function toucheBourgeons(x,y,l){const b=boss;if(b?.act!='repos'||b.etat!='combat')return false;const f=b.bourgeons.find(f=>!f.ok&&Math.abs(f.x-x)<l&&f.y-40-y>-96&&f.y-40-y<175);if(!f)return false;f.ok=true;f.t=0;colore(f.x,f.y-40,200);paillettes(f.x,f.y-40,16);petales.push({x:f.x,y:f.y-40,t:0});bip(523,1046,.3,'triangle',.1);
   if(b.bourgeons.every(f=>f.ok)){dangers=[];b.inv=1.4;acte(b,'attente');boum(b.x,b.y-120,170,60);colore(b.x,b.y-100,420);[523,659,784,1046].forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.1));annonce('Ses couleurs reviennent !');coeurArene(clamp(h.x+(h.x<b.x?130:-130),b.a+60,b.b-60),b.y-240,b.y)}return true}
 function pasBoss(dt){const b=boss;if(!b)return;dtBoss=dt;for(const f of b.bourgeons||[])f.t+=dt;b.tt+=dt;b.f=Math.max(0,b.f-dt);b.inv=Math.max(0,b.inv-dt);
   if(b.etat=='libere'||b.etat=='ami')dangers=[];else pasDangers(dt);
@@ -41,6 +42,7 @@ function pasBoss(dt){const b=boss;if(!b)return;dtBoss=dt;for(const f of b.bourge
   if(b.etat=='eveil'){b.t+=dt;if(b.t>1.5){b.etat='combat';Musique.depuisLeDebut();acte(b,'attente')}return}
   if(b.etat=='combat'){
     if(h.mort){b.etat=b.entraine?'ami':'dort';b.pv=PV_BOSS*(3-phase())/3;b.x=b.x0;b.d=-1;b.bourgeons=[];dangers=[];return} // on reprend au début de la phase
+    if(b.act=='repos')for(const t of tirs)if(toucheBourgeons(t.x,t.y,40)){t.t=0;break} // de loin aussi
     const avant=b.t;b.t+=dt;ACTES[b.act].pas(b,b.t,k=>avant<k&&b.t>=k,dt);b.x=clamp(b.x,b.a+70,b.b-70);
     if(b.t>=b.fin)acte(b,b.act=='attente'?choisitActe(b):ACTES[b.act].suite||'attente');
     // le toucher fait mal, sauf étourdi ; on peut rebondir sur sa cime
@@ -98,6 +100,9 @@ function dessineDangers(){for(const d of dangers){
   else if(d.k=='cristal'){const m=d.T-d.t;if(m<.7){X.globalAlpha=.5+.4*Math.sin(m*30);X.fillStyle='#e07aff';X.fillRect(Math.round(d.x-34),d.y-6,68,6);X.globalAlpha=1}else obj('cristal4',d.x,d.y+4,Math.min(1,(m-.7)*9+.3)*Math.min(1,d.t*6))}
   else{const m=1-d.t/d.T;obj('epine'+Math.min(5,1+Math.floor(m*5)),d.x+(m>.8?Math.sin(temps*60)*3:0),d.y+4)}}}
 function lignes(t,l){const o=[''];for(const m of t.split(' ')){const e=(o.at(-1)+' '+m).trim();if(X.measureText(e).width>l&&o.at(-1))o.push(m);else o[o.length-1]=e}return o}
+// à bout de forces, il attend ses bourgeons : on dit quoi faire, et une flèche les montre, même hors de l'écran
+function bourgeonsConsigne(){const b=boss;if(b?.etat!='combat'||b.act!='repos'||etat!='jeu'||annonceT>0)return;const n=b.bourgeons.filter(f=>f.ok).length;bandeau('Frappe les bourgeons gris',n,b.bourgeons.length);
+  for(const f of b.bourgeons){if(f.ok)continue;const x=f.x-cam.x,y=f.y-cam.y,q=calme?0:Math.sin(temps*6)*5,dehors=x<24?-1:x>VW-24?1:0;X.save();X.translate(dehors?dehors<0?34+q:VW-34-q:x,dehors?y-70:y-128+q);if(dehors)X.rotate(dehors<0?Math.PI/2:-Math.PI/2);for(const[c,k]of[['#1d1a3d',1.35],['#facc32',1]]){X.fillStyle=c;for(let i=0;i<4;i++)X.fillRect(-(18-i*5)*k,(i*6-10)*k,(36-i*10)*k,6.5*k)}X.restore()}}
 function dessineLumiere(){const b=boss;if(!b||etat!='jeu')return; // la jauge se remplit : c'est la lumière qu'on lui rend
   if(b.etat=='combat'){const debout=VW<VH,l=Math.min(420,VW-(debout?130:60)),x=debout?24:Math.round((VW-l)/2),y=Math.round(VH*.1)+20,mi=x+l/2;X.font='26px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText('Lumière du gardien',mi+2,y-8);X.fillStyle='#fff4dc';X.fillText('Lumière du gardien',mi,y-10);
     X.fillStyle='#2b101c';X.fillRect(x-3,y-3,l+6,20);X.fillStyle='#4a4560';X.fillRect(x,y,l,14);X.fillStyle=['#b05ae0','#8fd048','#facc32'][phase()];X.fillRect(x,y,Math.round(l*(1-b.pv/PV_BOSS)),14);X.fillStyle='#2b101c';for(const k of[1,2])X.fillRect(Math.round(x+l*k/3)-1,y,3,14)}

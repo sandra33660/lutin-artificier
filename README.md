@@ -4,7 +4,7 @@
 
 Jeu de plateforme 2D rétro : Bloom, un lutin artificier, rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
-Sept royaumes, trente niveaux, six héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
+Sept royaumes, trente niveaux, six héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau. Les cœurs suivent d'un niveau à l'autre ; plus aucun cœur, et le niveau recommence.
 
 ## Jouer
 
@@ -42,7 +42,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/sables_cases.js` | fabriqué par `outils/decoupe_sables.py` : place de chaque objet dans son image |
 | `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
 | `js/pieges.js` | pièges de chaque royaume : geysers, sables mouvants, lianes, ondes… et leur conseil dans Pause |
-| `js/equilibre.js` | réglages de la difficulté : vitesse des créatures par royaume, créatures et drapeaux par niveau, coup de pouce après trois chutes |
+| `js/equilibre.js` | réglages de la difficulté : vitesse des créatures par royaume, créatures et drapeaux par niveau, coup de pouce quand un niveau résiste |
 | `sw.js`, `js/installer.js`, `manifest.webmanifest` | icône sur l'écran d'accueil et jeu sans Internet. Après avoir ajouté un fichier : `node outils/liste_hors_ligne.js` |
 | `js/partie.js` | enregistrement en cours de route et en quittant, page « Ma partie » : code pour reprendre ailleurs |
 | `js/epreuves.js` | les sept épreuves d’équipe : un petit niveau à plusieurs héros par royaume, construit salle par salle |
