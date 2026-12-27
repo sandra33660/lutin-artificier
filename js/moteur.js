@@ -5,7 +5,7 @@ function commence(id,reprise){
   chargeNiveau(id);document.body.classList.toggle('paisible',!!N.paisible);document.body.classList.toggle('ecole',!!N.ecole);document.body.classList.remove('assis');$('ba').setAttribute('aria-label',N.paisible?'Câlin':'Bâton');feux=[];parts=[];tirs=[];petales=[];parle=null;finT=0;score=0;pris=[];sauves=[];chutesIci={cp:-1,n:0};cp=N.depart;let qui=equipeIci()[0];
   if(reprise){({cp,score}=reprise);pris=[...reprise.pris];sauves=[...new Set(reprise.sauves)].filter(n=>n<N.ennemis.length);deplieRestauration(reprise.monde);qui=reprise.qui;etinc=etinc.filter(e=>!pris.includes(e.n));ennemis=ennemis.filter(e=>!sauves.includes(e.n))}
   placeHeros(qui);if(reprise){reprendMecas();reprendEpreuve()}preparePassages();prepareCoeurs(reprise?.coeurs);prepareVie();prepareEcole()}
-function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&NIVEAUX[r.id].drapeaux?.includes(r.cp)&&EQUIPE.includes(r.qui)&&(NIVEAUX[r.id].equipe||EQUIPE).includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
+function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&(NIVEAUX[r.id].drapeaux?.includes(r.cp)||r.cp===NIVEAUX[r.id].depart)&&EQUIPE.includes(r.qui)&&(NIVEAUX[r.id].equipe||EQUIPE).includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,coeurs:[...coeursPris],monde:plieRestauration()};enregistre()}
 let feux=[],rebond={t:0},annonceTxt='',annonceBut=[],annonceT=0;function annonce(t,but=[]){annonceTxt=t;annonceBut=but;annonceT=but.length?4.5:2.4}
 /* ---------- actions ---------- */
