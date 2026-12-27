@@ -1,3 +1,4 @@
+@font-face{font-family:VT323;src:url(../polices/vt323.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:#1d1a3d;color:#fff4dc;font:23px/1.2 'VT323',ui-monospace,monospace;font-variant-ligatures:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -163,5 +164,5 @@ h3{font-weight:400;font-size:29px;line-height:1.05;margin:8px 0 6px}button:disab
 @media(max-width:640px){#infos{grid-template-columns:1fr}#infos .vue{height:96px}}
 .epreuve{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:14px;background:#3a2458;border:3px solid #c79cff;padding:12px 14px}.epreuve>div:not(.amis){flex:1 1 240px;min-width:0}.epreuve h3{margin:0;line-height:1.1}.epreuve p{margin:2px 0 0;font-size:21px;line-height:1.1}.epreuve .amis{display:flex;flex:none}.epreuve canvas{width:75px;height:60px;margin:0 -8px;image-rendering:pixelated}.epreuve .inconnu{filter:brightness(0) opacity(.55)}.epreuve.ferme{border-style:dashed;border-color:#6b6880;background:#2b2650}.epreuve.faite{border-color:#facc32}@media(max-width:560px){.epreuve button{width:100%}}
 /* « Ma partie » */
-.partie{display:grid;gap:16px;max-width:760px!important}.partie section{background:#2b2650;border:3px solid #4a4560;padding:12px 14px}.partie h3{margin:0 0 6px}.partie p{margin:6px 0}.partie textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;background:#17132e;color:#fff4dc;border:3px solid #6655ad;font:16px/1.3 monospace;word-break:break-all;resize:none;touch-action:auto;-webkit-user-select:text;user-select:text}
+.partie{display:grid;gap:16px;max-width:760px!important}.partie section{background:#2b2650;border:3px solid #4a4560;padding:12px 14px}.partie h3{margin:0 0 6px}.partie p{margin:6px 0}.partie ol{margin:6px 0;padding-left:1.3em}.partie textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;background:#17132e;color:#fff4dc;border:3px solid #6655ad;font:16px/1.3 monospace;word-break:break-all;resize:none;touch-action:auto;-webkit-user-select:text;user-select:text}
 @media(max-height:460px) and (max-width:700px){.titre #menu{gap:5px}.titre #menu button{font-size:17px;padding:4px 7px}}

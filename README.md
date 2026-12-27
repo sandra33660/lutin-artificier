@@ -43,6 +43,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/dj.js` | la DJ des Échos, le temps musical (`rythme`) et la musique house des Mélodies |
 | `js/pieges.js` | pièges de chaque royaume : geysers, sables mouvants, lianes, ondes… et leur conseil dans Pause |
 | `js/equilibre.js` | réglages de la difficulté : vitesse des créatures par royaume, créatures et drapeaux par niveau, coup de pouce après trois chutes |
+| `sw.js`, `js/installer.js`, `manifest.webmanifest` | icône sur l'écran d'accueil et jeu sans Internet. Après avoir ajouté un fichier : `node outils/liste_hors_ligne.js` |
 | `js/partie.js` | enregistrement en cours de route et en quittant, page « Ma partie » : code pour reprendre ailleurs |
 | `js/epreuves.js` | les sept épreuves d’équipe : un petit niveau à plusieurs héros par royaume, construit salle par salle |
 | `js/grands_cases.js` | cases de `images/grands.webp`, écrites par `outils/decoupe_grands.py` |
