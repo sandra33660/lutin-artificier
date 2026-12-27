@@ -10,7 +10,7 @@ function cree(royaume,cle,nom,l,h,fin,d){
   const sol=x=>n.sol.find(s=>x>=s[0]&&x<=s[1]);
   n.caisses=n.caisses.map(c=>Array.isArray(c)?c:[c,sol(c)[2]-1]);for(const[a,b,y]of n.lignes||[])for(let x=a;x<=b;x++)n.etincelles.push([x,y]);
   const pris=[...n.drapeaux.flatMap(x=>[x,x+1]),...n.caisses.map(c=>c[0]),...['torches','leviers','jets','canons'].flatMap(k=>(n[k]||[]).map(o=>o[0])),...(n.gelees||[]).flatMap(g=>[g[0],g[1]]),...(n.ressorts||[]).flatMap(x=>[x,x+1]),...(n.figues||[]),...(n.portes||[]).flatMap(p=>[p[0],...(p[3].dalles||[p[3].rune])]),...(n.oasis||[]).map(o=>o[0]),...n.secrets.flatMap(s=>s[4]?[s[0]]:[]),...(n.grilles||[]).map(g=>g[0]),...(n.trappes||[]).flatMap(t=>[t[0],t[1]])];
-  n.decor=[];const D=DECORS[royaume];for(let x=1,i=0;x<l-3;x++){const s=sol(x),large=D[i%D.length]=='arche'||D[i%D.length].startsWith('arche')||D[i%D.length]=='maison'?3:2;if(!s||x-s[0]<large-1&&x>2||s[1]-x<large-1||x>fin&&x<fin+5||pris.some(p=>Math.abs(p-x)<large))continue;n.decor.push([D[i++%D.length],x]);x+=7+i%3*2}
+  n.decor=[];const G=n.grand;const D=DECORS[royaume];for(let x=1,i=0;x<l-3;x++){const s=sol(x),large=D[i%D.length]=='arche'||D[i%D.length].startsWith('arche')||D[i%D.length]=='maison'?3:2;if(!s||x-s[0]<large-1&&x>2||s[1]-x<large-1||x>fin&&x<fin+5||G&&Math.abs(x-G[1])<8||pris.some(p=>Math.abs(p-x)<large))continue;n.decor.push([D[i++%D.length],x]);x+=7+i%3*2}
 }
 /* un royaume : ses niveaux dans l'ordre ; l'ancien niveau unique y prend la clé "ancien" */
 function range(royaume,nom,cles,ancien){const v=NIVEAUX[royaume];if(v&&!v.niveaux){v.royaume=royaume;NIVEAUX[ancien[0]]=v;v.nom=ancien[1]}
@@ -38,14 +38,14 @@ cree('confiseries','confiseries3','Les Geysers de soda',165,20,156,{
  lignes:[[4,6,14],[119,120,8],[122,124,5],[126,127,8],[152,154,14]],etincelles:[[15,12],[15,10],[42,13],[47,12],[48,12],[69,7],[71,9],[73,11],[91,11],[91,8]],
  secrets:[[29,31,6,7],[19,21,14,14,null,'ninja'],[62,64,3,4],[145,145,13,14,'echo']],
  mots:[[44,7.4,'Le geyser dort, puis il jaillit. Attends-le.'],[88,5.6,'Trois sucreries à rallumer avant qu’elles refroidissent !'],[26.5,11.6,'Un tunnel à la taille d’un biscuit.']]});
-cree('confiseries','confiseries4','Le Grand Gâteau',138,30,130,{
- sol:[[0,16,26],[17,28,22],[29,42,14],[43,50,9],[51,60,3],[61,72,9],[73,84,15],[85,98,20],[99,137,24]],
+cree('confiseries','confiseries4','Le Grand Gâteau',166,30,158,{grand:['gateau',140,128,151],
+ sol:[[0,16,26],[17,28,22],[29,42,14],[43,50,9],[51,60,3],[61,72,9],[73,84,15],[85,98,20],[99,165,24]],
  plat:[[8,10,23],[32,34,11],[37,39,8],[65,67,6],[77,79,12],[90,92,17],[106,108,21],[112,114,18],[118,120,21]],
- gelees:[[15,16,25]],creux:[[43,48,13,13],[67,72,13,14]],illusions:[],facades:[[71,72,13,14]],
+ gelees:[[15,16,25],[134,135,23],[145,146,23]],creux:[[43,48,13,13],[67,72,13,14]],illusions:[],facades:[[71,72,13,14]],
  leviers:[[20,22,0]],trappes:[[24,25,20,0,0],[22,23,19,0,1],[26,27,17,0,1]],jets:[[41,7,3.4]],ascenseurs:[[46.6,3,8.6,2.6,6]],
  torches:[[56,3,'a'],[66,9,'a'],[80,15,'a'],[92,20,'a']],grilles:[[103,0,23,'a']],minutes:{a:26},
  ennemis:[['bonbon',10],['guimauve',12],['macaron',21],['bonbon',34],['guimauve',38],['macaron',56],['bonbon',68],['macaron',77],['guimauve',81],['bonbon',94],['macaron',109],['guimauve',114],['bonbon',122]],
- caisses:[6,19,33,44,53,63,75,87,101,117],drapeaux:[18,30,52,105],
+ caisses:[6,19,33,44,53,63,75,87,101,117,130,150],drapeaux:[18,30,52,105,126],
  lignes:[[4,6,25],[57,59,2],[69,70,7],[82,83,13],[96,97,18],[124,127,23]],etincelles:[[15.5,21],[41,11],[41,8]],
  secrets:[[37,39,6,7],[43,45,13,13,null,'ninja'],[67,69,13,14],[112,114,16,17]],
  mots:[[20,18.2,'Un levier sucré.'],[47,5.6,'Tout en haut, la cerise !'],[57,-.4,'Et maintenant… en bas, et vite !'],[74.6,11.2,'Le glaçage sonne creux.']]});
@@ -75,16 +75,16 @@ cree('cavernes','cavernes3','Les Galeries jumelles',160,24,151,{
  lignes:[[4,6,17],[31,33,11],[57,59,11],[87,89,9],[97,98,16],[103,104,16],[137,139,17],[145,148,17]],etincelles:[[74,14],[74,11],[74,9]],
  secrets:[[27,29,15,17,null,'ninja'],[114,116,17,17,null,'renard'],[134,136,10,11]],
  mots:[[25,8.2,'Deux chemins : par-dessus… ou par-dessous ?'],[41,12.6,'Une cascade, un levier. Dans quel ordre ?'],[70,13.6,'Si les trois s’allument, le souffle remonte.'],[108.4,14.4,'Un courant d’air, tout au ras du sol.']]});
-cree('cavernes','cavernes4','Le Cœur de cristal',172,24,163,{
- plafond:[[0,54,3],[55,94,1],[95,171,4]],
- sol:[[0,14,19],[15,26,15],[27,40,22],[41,54,19],[55,66,11],[67,82,19],[83,94,11],[99,112,19],[113,126,13],[127,171,19]],
- eau:[[27,40,18,21]],glissant:[[55,66],[127,146]],plat:[[19,21,12],[33,34,16],[45,47,16],[58,60,8],[74,76,15],[87,89,8],[103,105,16],[117,119,10],[135,137,16],[139,141,13]],
+cree('cavernes','cavernes4','Le Cœur de cristal',202,24,193,{grand:['coeurCristal',176,165,187],
+ plafond:[[0,54,3],[55,94,1],[95,201,4]],
+ sol:[[0,14,19],[15,26,15],[27,40,22],[41,54,19],[55,66,11],[67,82,19],[83,94,11],[99,112,19],[113,126,13],[127,201,19]],
+ eau:[[27,40,18,21]],glissant:[[55,66],[127,146],[170,182]],plat:[[19,21,12],[33,34,16],[45,47,16],[58,60,8],[74,76,15],[87,89,8],[103,105,16],[117,119,10],[135,137,16],[139,141,13],[168,170,16],[182,184,16]],
  creux:[[121,126,17,18]],facades:[[125,126,17,18]],ascenseurs:[[51.8,3,18.5,11,6],[79.8,3,18.5,11,6]],jets:[[111,11,3.4]],
  torches:[[61,11,'a'],[75,15,'a'],[87,11,'a']],grilles:[[92,0,10,'a']],minutes:{a:24},
  stalactites:[[8,4],[18,4],[24,4],[44,4],[71,2],[101,5],[107,5],[118,5],[132,5],[138,5],[144,5],[152,5]],
  ennemis:[['crabe',9],['golem',23],['chauve',33],['crabe',46],['golem',62],['chauve',74],['crabe',72],['chauve',89],['golem',105],['crabe',122],['chauve',136],['golem',148],['crabe',155]],
- caisses:[6,18,43,57,69,85,101,115,130],drapeaux:[16,42,56,100,114,129],
- lignes:[[4,6,18],[30,31,16],[36,38,16],[63,65,10],[70,72,18],[96,97,10],[106,108,18],[156,160,18]],etincelles:[[111,16],[111,13]],
+ caisses:[6,18,43,57,69,85,101,115,130,167,185],drapeaux:[16,42,56,100,114,129,162],
+ lignes:[[4,6,18],[30,31,16],[36,38,16],[63,65,10],[70,72,18],[96,97,10],[106,108,18],[156,159,18]],etincelles:[[111,16],[111,13]],
  secrets:[[139,141,11,12],[121,123,17,18],[87,89,6,7],[143,143,17,18,'echo']],
  mots:[[58,5.6,'Le cœur de la montagne bat encore.'],[97,8.4,'Un petit saut… au-dessus du noir.'],[130,14.4,'La paroi d’à côté est toute fine.']]});
 range('cavernes','Les cavernes de cristal',['cavernes1','cavernes2','cavernes3','cavernes4'],['cavernes1','Le Lac gelé']);

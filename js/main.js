@@ -6,9 +6,10 @@ function compteurs(){const pc=finT&&bilan?bilan.total:pourcent(),k=[h.vie,h.fus,
 function boutonSon(){$('ondes').style.display=son?'':'none';$('son').setAttribute('aria-pressed',son);$('zik').classList.toggle('coupe',!Musique.active);$('zik').setAttribute('aria-pressed',Musique.active)}
 function lance(reprise,id='village'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}
   if(!reprise)id=entree(id);commence(reprise?reprise.id:id,reprise);etat='jeu';fermePanneau();$('pause').hidden=false;if(!reprise&&!N.ecole)annonce(N.nom,ORDRE.includes(royaumeDe(N.id))&&royaumeDe(N.id)=='village'&&!sauve.niveaux[N.id]?.fini?['Rends les couleurs, libère les créatures','et rejoins le grand mortier, tout à droite']:[]);Musique.depuisLeDebut();$('ecran').hidden=true;document.activeElement?.blur()}
-const LOGO=$('titre').innerHTML,texteTitre=$('txt').textContent;
+let logoVu=false;const LOGO=$('titre').innerHTML,texteTitre=$('txt').textContent;
 function menu(titre,txt,aide){$('menu').querySelector('[data-ecole]').hidden=!sauve.appris;$('titre').textContent=titre;$('txt').textContent=txt;$('bilan').hidden=$('record').hidden=true;$('aide').hidden=true;document.querySelectorAll('#ecran ul').forEach(u=>u.hidden=!aide);$('ecran').hidden=false;$('pause').hidden=true}
-function ecranTitre(){etat='titre';suivant=ensuite=null;menu('BLOOM',texteTitre,false);$('titre').innerHTML=LOGO;$('suite').hidden=false;$('suite').textContent=repriseValide(sauve.partie)?'Continuer l’aventure':'Jouer';$('go').hidden=true}
+// le logo se recolore à l'arrivée ; au retour, il est déjà en couleurs
+function ecranTitre(){etat='titre';document.body.classList.add('titre');suivant=ensuite=null;menu('BLOOM',texteTitre,false);$('titre').innerHTML=LOGO;$('titre').firstElementChild.classList.toggle('deja',logoVu);logoVu=true;$('suite').hidden=false;$('suite').textContent=repriseValide(sauve.partie)?'Continuer l’aventure':'Jouer';$('go').hidden=true}
 function ecranPause(){etat='pause';Actions.relacheTout();menu('Pause',N.paisible?N.nom+'. Rien ne presse, ici. Pour repartir, choisis « La carte ».':N.ecole?'Prends ton temps : ici, tu ne risques rien.':N.nom+' : '+pourcent()+' % restauré. Libère les créatures, ramasse les étincelles et va jusqu’au grand mortier, tout à droite. Si tu quittes, tu reprendras au dernier drapeau.',true);$('suite').hidden=false;$('suite').textContent='Reprendre';$('aide').hidden=!!N.paisible||!!N.ecole;$('go').textContent='Recommencer';$('go').hidden=!!N.paisible}
 function ecranFin(){if(N.ecole){finEcole();return}ensuite=null;const b=bilan,rec=sauve.niveaux[N.id].restauration;
   $('titre').textContent=b.total>=100?'Monde restauré\u00a0!':'Bouquet final\u00a0!';
@@ -29,5 +30,5 @@ $('zik').onclick=e=>{Musique.active=sauve.musique=!Musique.active;enregistre();b
 $('qui').onclick=e=>{ouvreChoix();e.currentTarget.blur()};
 son=sauve.son;Musique.active=sauve.musique!==false;boutonSon();commence('village');ecranTitre();
 let der=0,acc=0;
-function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause'&&etat!='choix')pas(1/60);acc-=1/60}if(page)animePanneau();else rendu();compteurs();animeEcole();animeBerto();if(etat=='choix')animeChoix()}
+function boucle(t){requestAnimationFrame(boucle);acc+=Math.min(.1,(t-der)/1000||0);der=t;let n=0;while(acc>=1/60&&n++<6){if(etat!='pause'&&etat!='choix')pas(1/60);acc-=1/60}document.body.classList.toggle('titre',etat=='titre');if(page)animePanneau();else if(etat=='titre'&&!$('intro'))dessineTitre();else rendu();compteurs();animeEcole();animeBerto();if(etat=='choix')animeChoix()}
 requestAnimationFrame(boucle);

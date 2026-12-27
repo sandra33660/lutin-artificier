@@ -147,8 +147,9 @@ function reveilleInstrument(i){paillettes(i.x,i.y-70,24);colore(i.x,i.y-50,260);
 const AIRS=[[[0,1],[2,1],[1,2]],[[0,2,1],[2,1,0],[1,0,2]],[[0,1,2,1],[2,0,1,2],[1,2,0,1]]];
 const TOURS_GOLEM=[['marche','frappe'],['marche','cri','frappe'],['cri','marche','frappe','cri']];
 const limiteGolem=L=>golem&&!['libere','ami'].includes(golem.etat)?golem.b-L:Infinity,departGolem=L=>golem&&['eveil','combat'].includes(golem.etat)?golem.a+L:0;
-const viseGolem=x=>golem.act=='phrase'?clamp(golem.x0,h.x-VW/2+70,h.x+VW/2-70):clamp(x*.6+golem.x*.4,h.x-VW/2+110,h.x+VW/2-110);
-function acteGolem(a){const g=golem;g.act=a;g.t=0;if(a=='centre')mel.fausses=[];if(a=='phrase'){const l=AIRS[Math.min(2,g.n)];g.phrase={pts:g.socles,suite:l[Math.floor(Math.random()*l.length)],etat:'joue',t:-.5,rang:0,rate:0}}}
+const viseGolem=x=>golem.act=='panne'?clamp(x*.8+golem.x*.2,h.x-VW/2+70,h.x+VW/2-70):golem.act=='phrase'?clamp(golem.x0,h.x-VW/2+70,h.x+VW/2-70):clamp(x*.6+golem.x*.4,h.x-VW/2+110,h.x+VW/2-110);
+function toucheAmplis(x,y,l){const g=golem;if(g?.act!='panne'||g.etat!='combat')return false;const a=g.amplis.find(a=>!a.ok&&Math.abs(a.x-x)<l+16&&Math.abs(a.y-46-y)<100);if(!a)return false;a.ok=true;colore(a.x,a.y-46,220);paillettes(a.x,a.y-60,18);anneaux.push({x:a.x,y:a.y-50,t:0,R:150});[392,523,784].forEach((f,i)=>bip(f,f,.25,'square',.05,i*.08));if(g.amplis.every(a=>a.ok)){mel.fausses=[];annonce('Le son revient !');acteGolem('centre')}return true}
+function acteGolem(a){const g=golem;if(a=='centre'&&g.n>0&&g.panneDe!=g.n){g.panneDe=g.n;a='panne';g.amplis=[g.a+2.2*T,g.b-2.2*T].map(x=>({x,y:g.y,ok:false}));mel.fausses=[];bruit(.5,.15,2600);bip(600,80,.7,'sawtooth',.06);annonce('Ses enceintes sont coupées…')}g.act=a;g.t=0;if(a=='centre')mel.fausses=[];if(a=='phrase'){const l=AIRS[Math.min(2,g.n)];g.phrase={pts:g.socles,suite:l[Math.floor(Math.random()*l.length)],etat:'joue',t:-.5,rang:0,rate:0}}}
 function pasGolem(dt){const g=golem;if(!g)return;const avant=g.t,c=k=>avant<k&&g.t>=k;g.t+=dt;g.tt+=dt;g.vu+=clamp(g.n-g.vu,-dt*.8,dt*.8);if(!g.phrase)for(const s of g.socles)s.s=Math.max(0,s.s-dt);if(mel.concert)mel.concert+=dt;
   for(const f of feux)if(g.etat!='combat')f.t+=dt;if(g.etat!='combat')feux=feux.filter(f=>f.t<.7);pasFausses(dt);
   if(g.etat=='dort'){if(h.x>g.a+110&&h.sol&&!h.mort){g.etat='eveil';g.t=0;annonce('Le Golem des Résonances');bruit(1,.18,420);[110,116.5,155].forEach(f=>bip(f,f*.97,1.4,'sawtooth',.05));secoue=calme?0:7}return}
@@ -156,17 +157,18 @@ function pasGolem(dt){const g=golem;if(!g)return;const avant=g.t,c=k=>avant<k&&g
   if(g.etat=='libere'){h.inv=.3;for(let i=1;i<8;i++)if(c(i*.42)){const x=g.x+rnd(-280,280),y=g.y-rnd(170,360);boum(x,y,160,44);feux.push({x,y,t:0});anneaux.push({x:g.x,y:g.y-120,t:0,R:220+i*30});bip(262*1.19**i,524*1.19**i,.3,'triangle',.08)}
     if(g.t>3.4&&h.sol){g.etat='ami';g.t=0;parle={dit:MERCI_GOLEM.filter(([q])=>q=='golem'||EQUIPE.includes(q)),i:0,t:0};voix()}return}
   if(g.etat=='ami')return;
-  if(h.mort){g.etat='dort';g.x=g.x0;g.d=-1;g.phrase=null;mel.fausses=[];return} // les airs déjà retrouvés le restent
+  if(h.mort){g.etat='dort';g.x=g.x0;g.d=-1;g.phrase=null;g.panneDe=0;mel.fausses=[];return} // les airs déjà retrouvés le restent
   g.saut=0;const suite=()=>acteGolem(g.suite.length?g.suite.shift():'centre');
   if(g.act=='marche'){g.d=Math.sign(h.x-g.x)||1;if(Math.abs(h.x-g.x)>120)g.x+=g.d*(82+g.n*16)*dt;if(battement>=0&&battement%2==0){bruit(.1,.07,400);if(!calme)secoue=Math.max(secoue,2)}if(g.t>2.6)suite()}
   else if(g.act=='frappe'){const n=2+g.n;for(let i=0;i<n;i++){const q=.75+i*.97;if(avant<q-.35&&g.t>=q-.35)bip(90,190,.3,'triangle',.08);if(c(q)){bruit(.35,.22,500);bip(110,40,.35,'sine',.22);secoue=calme?0:8;for(const s of[-1,1])mel.fausses.push({k:'vague',x:g.x+s*95,y:g.y,vx:s*(290+g.n*20)})}}if(g.t>.75+n*.97)suite()}
   else if(g.act=='cri'){const n=2+g.n;g.d=Math.sign(h.x-g.x)||1;for(let i=0;i<n;i++)if(c(.6+i*.6)){bip(196,185,.4,'sawtooth',.06);const haut=(i+g.n)%2;mel.fausses.push({k:'note',x:g.x+g.d*80,y:g.y-(haut?128:34),y0:g.y-(haut?128:34),vx:g.d*(235+g.n*20),t:0})}if(g.t>1+n*.6)suite()}
+  else if(g.act=='panne'){const q=g.x0-g.x;if(Math.abs(q)>6)g.x+=Math.sign(q)*Math.min(Math.abs(q),200*dt);else if(battement>=0&&battement%(g.n>1?4:6)==0&&g.t>1){if(!g.pulse){g.pulse=true;bip(98,92,.35,'sine',.2);g.choc=.25;for(const s of[-1,1])mel.fausses.push({k:'vague',x:g.x+s*95,y:g.y,vx:s*250})}}else g.pulse=false} // il pulse en mesure : on passe entre deux battements
   else if(g.act=='centre'){const q=g.x0-g.x;if(Math.abs(q)<6){g.x=g.x0;g.d=-1;acteGolem('phrase');if(!g.explique){g.explique=true;annonce('Écoute-le bien…')}}else{g.d=Math.sign(q);g.x+=g.d*Math.min(Math.abs(q),260*dt)}}
   else if(g.act=='phrase'){const p=g.phrase;pasPhrase(p,dt,.66);if(p.etat=='fini'&&p.t>.45){g.phrase=null;accordeGolem()}}
   else if(g.act=='accord'){if(g.t>1.7){g.suite=[...TOURS_GOLEM[Math.min(2,g.n)]];suite()}}
   g.x=clamp(g.x,g.a+130,g.b-130);
-  if(['marche','frappe','cri'].includes(g.act)&&Math.abs(h.x-g.x)<62+h.def.l&&h.y>g.y-150)blesse(Math.sign(h.x-g.x)||1)}
-function accordeGolem(){const g=golem;g.n++;colore(g.x,g.y-100,320+g.n*140);boum(g.x,g.y-180,170,60);h.vie=Math.min(vieMax(),h.vie+1);[523,659,784,1046].forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.09));
+  if(['marche','frappe','cri','panne'].includes(g.act)&&Math.abs(h.x-g.x)<62+h.def.l&&h.y>g.y-150)blesse(Math.sign(h.x-g.x)||1)}
+function accordeGolem(){const g=golem;g.n++;colore(g.x,g.y-100,320+g.n*140);boum(g.x,g.y-180,170,60);if(g.n<3)coeurArene(clamp(h.x+(h.x<g.x?-120:120),g.a+60,g.b-60),g.y-240,g.y);[523,659,784,1046].forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.09));
   if(g.n<3){acteGolem('accord');annonce(g.n==1?'Il retrouve une note !':'Presque accordé !');return}
   g.etat='libere';g.t=0;mel.fausses=[];tirs=[];score+=20;secoue=calme?0:8;mel.concert=.01;colore(g.x,g.y-120,1900,'gerbe');for(const z of zones)if(z.x>g.a-600&&z.x<g.b+600)z.ok=true;sauve.golem=true;enregistre();annonce('Le royaume retrouve sa musique !');[262,330,392,523,659,784,1046].forEach((f,i)=>bip(f,f,.6,'triangle',.08,i*.1))}
 function toucheGolem(x,y){const g=golem;if(!g||Math.abs(x-g.x)>96||y<g.y-225||y>g.y+10||g.act=='phrase'&&g.etat=='combat')return false;
@@ -203,12 +205,13 @@ function melodiesNiveau(){const B=MEL.blocs;if(!B.complete)return;const e=elan()
   for(const r of mel.relais){for(const[x,y]of[[r.ax,r.ay],[r.bx,r.by]])if(aLEcran(x,200))obj('enceintes',x,y+46,.52*(1+r.s*.12+e*.02))}
   for(const c of mel.crist)if(aLEcran(c.x,200))obj('cristal'+(c.ok?1:0),c.x,c.y+3);
   for(const p of mel.phrases)for(const q of p.pts)if(aLEcran(q.x,200))obj('cristal'+(q.s>0||mel.barr[p.b].ok?1:0),q.x,q.y+3,1+q.s*.12);
+  if(golem?.amplis&&golem.etat=='combat')for(const a of golem.amplis){const on=a.ok;if(on){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,a.x-100,a.y-150,200,200);X.globalCompositeOperation='source-over'}X.globalAlpha=on||golem.act!='panne'?1:.6;obj('enceintes',a.x,a.y+4,.62*(1+(on?e*.05:0)));X.globalAlpha=1;if(!on&&golem.act=='panne')obj('etincelle',a.x,a.y-118+(calme?0:Math.sin(temps*6)*4),.75)}
   if(golem)for(const s of golem.socles)if(aLEcran(s.x,200))obj('socle'+(s.s>0||golem.etat=='ami'?1:0),s.x,s.y+4,1+s.s*.1)}
 function pont(a,b,y,alpha,on){const[sx,w,hh,im,sy]=OBJETS['pontSon'+on],l=(b-a+1)*T,n=Math.max(1,Math.round(l/144));X.globalAlpha=alpha;for(let i=0;i<n;i++)X.drawImage(im,sx,sy,w,hh,Math.round(a*T+i*l/n)-1,y,Math.ceil(l/n)+2,hh);X.globalAlpha=1}
 function barriereSon(b){const n=(b.b-b.a+1)*T,q=b.ok?clamp(1-b.t*1.8,0,1):1;if(!q||!aLEcran(b.x*T,200))return;const[sx,w,hh,im,sy]=OBJETS['barriere'+(b.ok?1:0)],o=calme?0:Math.floor(rythme*2)%2*3,x=b.x*T-6;
   X.globalCompositeOperation='lighter';X.globalAlpha=(.4+elan()*.3)*q;X.drawImage(LUEUR,x-60,b.a*T-40,180,n+80);X.globalCompositeOperation='source-over';X.globalAlpha=q*.94;for(let y=0;y<n;y+=96){const m=Math.min(96,n-y);X.drawImage(im,sx,sy,w,hh*m/96,x+(y/96%2?o:-o),b.a*T+y,60,m)}X.globalAlpha=1}
 function poseGolem(g){const t=g.t,b=Math.floor(rythme);if(g.etat=='dort')return 10;if(g.etat=='eveil')return t<.7?9:8;if(g.etat=='libere')return 12+(t<1?11:0);if(g.etat=='ami')return parle?24+(b&1):[24,26,25,27][((b>>1)%4+4)%4];
-  const pas=[2,0,3,1][Math.floor(g.tt*4)%4];if(g.act=='marche'||g.act=='centre')return pas;if(g.act=='cri')return t<.35?8:6;if(g.act=='accord')return 11;if(g.act=='frappe'){const q=(t-.4)%.97;return q>.35&&q<.75?5:8}
+  const pas=[2,0,3,1][Math.floor(g.tt*4)%4];if(g.act=='marche'||g.act=='centre')return pas;if(g.act=='panne')return g.pulse?5:9+(Math.floor(g.tt*2)&1);if(g.act=='cri')return t<.35?8:6;if(g.act=='accord')return 11;if(g.act=='frappe'){const q=(t-.4)%.97;return q>.35&&q<.75?5:8}
   const p=g.phrase;return p?.etat=='joue'?g.socles.some(s=>s.s>.25)?5:0:g.socles.some(s=>s.s>.25)?1:Math.floor(g.tt*1.5)&1?9:10}
 function dessinePoseGolem(g,i,x,y,d,part,k=1){const im=MEL.golem;if(!im.complete)return;g.save();g.translate(Math.round(x),Math.round(y));g.scale(d*k,k);const f=(i,v)=>g.drawImage(im,i%8*256,Math.floor(i/8)*240+236-v,256,v+4,-128,-v,256,v+4); // les couleurs remontent des pieds jusqu'aux antennes
   if(i>=12)f(i,236);else{if(part<1)f(i,236);if(part>0)f(i+12,Math.round(232*part))}g.restore()}
@@ -237,7 +240,7 @@ function dessineDJ(){const p=prison,s=scene,t=s?s.t:0,n=mel.inst.filter(i=>i.ok&
   if(!s&&n<3){X.font='26px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';const q=temps*.4%1;X.globalAlpha=1-q;X.fillText('…',p.x-40-q*10,p.y-90-q*30);X.globalAlpha=1}}
 function melodiesConsigne(){if(!mel||etat!='jeu'||parle||scene||annonceT>0)return;const g=golem;
   if(prison?.q=='dj'){if(prison.vu&&Math.abs(h.x-prison.x)<760)bandeau('Réveille les instruments',mel.inst.filter(i=>i.ok&&prison.r.instruments.includes(i.n)).length,4);return}
-  if(g?.etat=='combat'){const p=g.phrase;if(p)bandeau(p.etat=='joue'?'Écoute son petit air…':'À toi : frappe dans le même ordre',p.rang,p.suite.length);else bandeau('Airs retrouvés',g.n,3);return}
+  if(g?.etat=='combat'){const p=g.phrase;if(p)bandeau(p.etat=='joue'?'Écoute son petit air…':'À toi : frappe dans le même ordre',p.rang,p.suite.length);else if(g.act=='panne')bandeau(' ',g.amplis.filter(a=>a.ok).length,2);else bandeau('Airs retrouvés',g.n,3);return}
   const p=mel.phrases.find(p=>!mel.barr[p.b].ok&&(p.etat=='joue'||p.etat=='ecoute'));if(p)bandeau(p.etat=='joue'?'Écoute leur petit air…':'À toi : frappe dans le même ordre',p.rang,p.suite.length)}
 /* ---------- au refuge : le coin des Mélodies. La DJ y mixe, et peut faire danser tout le monde autour d'elle ---------- */
 const PLATINES=240.5,CENTRE_FETE=82;let centreFete=CENTRE_FETE;

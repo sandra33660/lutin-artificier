@@ -7,7 +7,6 @@
    ascenseurs  [colonne, largeur, ligne basse, ligne haute, secondes, décalage]
    leviers     [colonne, ligne, numéro]     trappes [de, à, ligne, numéro, 0 ou 1] : plateformes là seulement quand le levier est dans cette position
    facades     [de, à, ligne haute, ligne basse] : fausse paroi, on passe au travers (à mettre aussi dans creux ; voir passages.js)
-   horloge     colonne de la grande horloge, qui repart avec la dernière grille
    Dans secrets, 5e valeur 'echo' : un disque perdu, que seule la DJ réveille ; 6e valeur : le héros nécessaire, s'il y en a un */
 let meca=null;
 const besoin=s=>s[5]||{graine:'gardien',echo:'dj'}[s[4]];
@@ -15,7 +14,7 @@ if(!Array.isArray(sauve.disques))sauve.disques=[];
 function prepareMecas(){meca=null;if(!['torches','jets','canons','ascenseurs','leviers','facades'].some(k=>N[k]?.length))return;const m=k=>N[k]||[],bas=(x,r)=>({x:x*T+24,y:r*T});
   meca={torches:m('torches').map(([x,r,g])=>({...bas(x,r),g,ok:false,t:0})),grilles:m('grilles').map(([x,a,b,g])=>({x,a,b,g,ok:false,t:0})),minutes:{},
    jets:m('jets').map(([x,haut,per,dec=0,g])=>({...bas(x,solEn(x)),haut:haut*T,per,dec,g,on:0})),canons:m('canons').map(([x,vx,vy])=>({...bas(x,solEn(x)),vx,vy,t:0})),
-   leviers:m('leviers').map(([x,r,n])=>({...bas(x,r),n,t:0})),pos:{},horloge:0};
+   leviers:m('leviers').map(([x,r,n])=>({...bas(x,r),n,t:0})),pos:{}};
   for(const g of meca.grilles)for(let y=g.a;y<=g.b;y++)map[y][g.x]=1;
   m('ascenseurs').forEach(([x,w,a,b,per,dec=0])=>mobiles.push({x:x*T,x0:x*T,y:a*T,w:w*T,c:0,dx:0,v:[a*T,b*T,per,dec]}));poseTrappes()}
 function reprendMecas(){if(!meca)return;for(const g of meca.grilles)if(g.x<cp){for(const t of meca.torches)if(t.g==g.g)t.ok=true;ouvreGrille(g,true)}for(const j of meca.jets)if(j.g&&j.x<cp*T)for(const t of meca.torches)if(t.g==j.g)t.ok=true} // une partie reprise retrouve ouvert ce qui est derrière elle
@@ -25,7 +24,7 @@ const groupeOk=g=>meca.torches.every(t=>t.g!=g||t.ok);
 function allumeTorche(t){if(t.ok)return;t.ok=true;t.t=0;colore(t.x,t.y-60,135);bip(420,1100,.22,'triangle',.09);for(let i=0;i<12;i++)parts.push({x:t.x,y:t.y-92,vx:rnd(-110,110),vy:rnd(-200,-20),t:.6,T:.6,c:i%2?'#ffd84a':'#ff8a2a',s:7,g:200,f:2});
   const s=N.minutes?.[t.g];if(s&&!meca.minutes[t.g]&&!groupeOk(t.g))meca.minutes[t.g]=s;if(!groupeOk(t.g))return;delete meca.minutes[t.g];
   [523,659,784,1046].forEach((f,i)=>bip(f,f,.25,'triangle',.08,i*.09));for(const g of meca.grilles)if(g.g==t.g&&!g.ok)ouvreGrille(g)}
-function ouvreGrille(g,vite){g.ok=true;for(let y=g.a;y<=g.b;y++)map[y][g.x]=0;if(vite){g.t=9;return}bruit(.7,.14,500);secoue=calme?0:4;if(N.horloge&&g==meca.grilles.at(-1)){meca.horloge=.01;colore(N.horloge*T,g.b*T-200,1500,'gerbe');annonce('La Grande Horloge repart !');score+=5}}
+function ouvreGrille(g,vite){g.ok=true;for(let y=g.a;y<=g.b;y++)map[y][g.x]=0;if(vite){g.t=9;return}bruit(.7,.14,500);secoue=calme?0:4;}
 /* un coup ou un tir : renvoie true s'il a servi */
 function toucheMecas(x,y,l){if(!meca)return false;const pres=(o,h1=60)=>Math.abs(o.x-x)<l&&Math.abs(o.y-h1-y)<92;
   const t=meca.torches.find(t=>!t.ok&&pres(t));if(t){allumeTorche(t);return true}
@@ -36,7 +35,7 @@ function exploseMecas(x,y){if(meca)for(const t of meca.torches)if(!t.ok&&Math.hy
 function pasMecas(dt){
   for(const t of tirs)if(t.k=='echo')N.secrets.forEach(([a,,,d,s],i)=>{if(s=='echo'&&!secretsVus.includes(i)&&Math.abs((a+.5)*T-t.x)<70&&Math.abs((d+1)*T-46-t.y)<90)trouveDisque(i)});
   if(!meca)return;if(h.y<-150&&N.grilles)h.vy=Math.max(h.vy,0);
-  for(const t of meca.torches)t.t+=dt;for(const g of meca.grilles)if(g.ok)g.t+=dt;for(const v of meca.leviers)v.t-=dt;if(meca.horloge)pasHorloge(dt);
+  for(const t of meca.torches)t.t+=dt;for(const g of meca.grilles)if(g.ok)g.t+=dt;for(const v of meca.leviers)v.t-=dt;
   for(const g in meca.minutes){const a=meca.minutes[g];meca.minutes[g]-=dt;if(Math.floor(a*2)!=Math.floor((a-dt)*2)&&a<30)bip(a<5?1300:900,a<5?1300:900,.04,'square',a<5?.05:.025);
     if(a-dt<=0){delete meca.minutes[g];for(const t of meca.torches)if(t.g==g&&t.ok){t.ok=false;pouf(t.x,t.y-90,8,'#8a84a0')}bip(300,110,.5,'triangle',.1)}}
   for(const j of meca.jets){const q=((temps+j.dec)%(j.per||1)+(j.per||1))%(j.per||1),pret=!j.g||groupeOk(j.g);j.on=pret&&(!j.per||q<j.per*.62);j.bientot=pret&&!!j.per&&q>j.per*.85;
@@ -46,10 +45,9 @@ function pasMecas(dt){
   if(h.vole){if(h.sol||h.mort||h.mal>0||h.accroche){h.vole=false;h.bloc=0}else{if(Math.random()<.7)parts.push({x:h.x,y:h.y-20,vx:rnd(-30,30),vy:rnd(0,60),t:.5,T:.5,c:['#facc32','#f48020','#fff4dc'][Math.floor(Math.random()*3)],s:8,g:0,f:2});colore(h.x,h.y-30,120)}}
   const g=meca.grilles.find(p=>!p.ok&&Math.abs(p.x*T+T/2-h.x)<3*T&&h.y>p.a*T&&h.y<(p.b+2)*T);meca.devant=g?(meca.devant||0)+dt:0}
 function trouveDisque(i){const r=royaumeDe(N.id);trouveSecret(i,h);if(!sauve.disques.includes(r)){sauve.disques.push(r);enregistre()}annonce('Un disque perdu ! +5',['Au refuge, sur le gramophone','près du banc de l’entrée']);[392,523,659,784,1046].forEach((f,k)=>bip(f,f,.3,'triangle',.09,k*.12))}
-function pasHorloge(dt){const m=meca,a=m.horloge;m.horloge+=dt;for(let i=1;i<9;i++)if(a<i*.45&&m.horloge>=i*.45){const x=N.horloge*T+rnd(-420,420),y=solEn(N.horloge)*T-rnd(200,430);boum(x,y,170,50);bip(i%2?523:392,i%2?523:392,.5,'sine',.12)}}
 /* ---------- dessin : sous le voile gris, puis par-dessus ---------- */
 function mecasNiveau(){N.secrets.forEach(([a,,,d,s],i)=>{if(s!='echo'||!aLEcran(a*T,200))return;const x=(a+.5)*T,y=(d+1)*T+3;obj('gramophone',x,y);if(secretsVus.includes(i))disqueQuiTourne(x+4,y-124+(calme?0:Math.sin(temps*2)*4),22)});
-  if(!meca)return;if(N.horloge)dessineHorloge();
+  if(!meca)return;
   for(const[a,b,r,n,v]of N.trappes||[])if((meca.pos[n]||0)!=v){X.strokeStyle='rgba(255,244,220,.35)';X.lineWidth=3;X.setLineDash([9,9]);X.strokeRect(a*T+3,r*T+3,(b-a+1)*T-6,18);X.setLineDash([])}
   for(const g of meca.grilles){const n=(g.b-g.a+1)*T,q=clamp(g.t*1.6,0,1);if(q>=1||!aLEcran(g.x*T,120))continue;const x=g.x*T,y=g.a*T,l=n*(1-q);X.fillStyle='#2b101c';X.fillRect(x+2,y,44,l);for(const[o,c]of[[7,'#a8743a'],[20,'#d89a48'],[33,'#a8743a']]){X.fillStyle=c;X.fillRect(x+o,y,8,l)}for(let k=l-30;k>0;k-=96){X.fillStyle='#2b101c';X.fillRect(x-3,y+k-3,54,20);X.fillStyle='#e8b45c';X.fillRect(x,y+k,48,14)}
     const reste=meca.torches.filter(t=>t.g==g.g);reste.forEach((t,i)=>{const yy=y+l-150-i*34;X.fillStyle='#2b101c';X.fillRect(x+10,yy-3,28,28);X.fillStyle=t.ok?'#ffd84a':'#5a5470';X.fillRect(x+13,yy,22,22)})}
@@ -67,10 +65,6 @@ function mecasDessus(){if(!meca)return;X.save();
 function mecasConsigne(){if(!meca||etat!='jeu'||parle||scene||lecon||annonceT>0)return;const g=Object.keys(meca.minutes)[0];if(!g){const p=meca.devant>8&&meca.grilles.find(p=>!p.ok&&Math.abs(p.x*T+T/2-h.x)<3*T&&h.y>p.a*T&&h.y<(p.b+2)*T),l=p?meca.torches.filter(t=>t.g==p.g):[],loin=l.filter(t=>!t.ok&&Math.abs(t.x-h.x)>VW/2).length; // si l'on reste longtemps devant une grille fermée : dire s'il reste des torches hors de l'écran
     if(loin)bandeau(loin>1?loin+' torches sont plus loin en arrière':'Une torche est plus loin en arrière',l.filter(t=>t.ok).length,l.length);return}const l=meca.torches.filter(t=>t.g==g);bandeau('Vite ! Encore '+Math.ceil(meca.minutes[g])+' s',l.filter(t=>t.ok).length,l.length)}
 function disqueQuiTourne(x,y,r){X.save();X.translate(x,y);X.fillStyle='#1d1a3d';X.beginPath();X.arc(0,0,r+3,0,7);X.fill();X.fillStyle='#3a3470';X.beginPath();X.arc(0,0,r,0,7);X.fill();X.rotate(calme?0:temps*3);X.fillStyle='#8f86d8';X.fillRect(-r*.8,-2,r*.5,4);X.fillRect(r*.3,-2,r*.5,4);X.fillStyle='#ff5a8a';X.beginPath();X.arc(0,0,r*.34,0,7);X.fill();X.fillStyle='#fff4dc';X.fillRect(-2,-2,4,4);X.restore()}
-function dessineHorloge(){const x=N.horloge*T+24,y=solEn(N.horloge)*T-250;if(!aLEcran(x,300))return;const[a,w,hh,im]=OBJETS.engrenage,t=meca.horloge,r=t?t*.5:0;
-  for(const[dx,dy,k,s]of[[0,0,3.3,1],[190,120,1.7,-1.9],[-185,130,1.5,-2.1]]){X.save();X.translate(x+dx,y+dy);X.rotate(calme?0:r*s);X.scale(k,k);if(im.complete)X.drawImage(im,a,0,w,hh,-w/2,-hh/2,w,hh);X.restore()}
-  X.fillStyle='#2b101c';X.beginPath();X.arc(x,y,112,0,7);X.fill();X.fillStyle='#fff0c8';X.beginPath();X.arc(x,y,102,0,7);X.fill();X.fillStyle='#6a3420';for(let i=0;i<12;i++){X.save();X.translate(x,y);X.rotate(i*Math.PI/6);X.fillRect(-4,-94,8,i%3?12:22);X.restore()}
-  for(const[l,w2,v]of[[52,12,.35],[78,8,4.2]]){X.save();X.translate(x,y);X.rotate(t?t*v:l==52?-.9:.5);X.fillStyle='#2b101c';X.fillRect(-w2/2,-l,w2,l+12);X.restore()}X.fillStyle='#d02630';X.beginPath();X.arc(x,y,12,0,7);X.fill()}
 /* ---------- au refuge : les disques perdus changent la musique ---------- */
 const GRAMO=72.7;let disqueRefuge=null; // sur la place, juste à gauche du banc où l'on arrive
 function annonceDisques(){const n=sauve.disques.length;if(n>(sauve.disquesVus||0)){nouvelles.push('Un disque à écouter !');sauve.disquesVus=n;enregistre()}}

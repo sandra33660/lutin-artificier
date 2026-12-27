@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),path=require('path');
 const explore=([id0,qui,max,LIMITE])=>{const[id,dep]=id0.split('@'); // exécuté dans la page
   const rien=()=>{};for(const f of['bip','bruit','boum','pouf','givre','paillettes','annonce','enregistre','sauvePartie','colore'])window[f]=rien;
-  EQUIPE.length=0;EQUIPE.push(...qui);commence(id);if(dep){cp=+dep;placeHeros(qui[0]);reprendMecas()}etat='jeu';ennemis=[];stalactites=[];prison=null;scene=null;boss=null;if(cauchemar)cauchemar=null;dino=null;golem=null;parle=null;
+  EQUIPE.length=0;EQUIPE.push(...qui);commence(id);if(dep){cp=+dep;placeHeros(qui[0]);reprendMecas()}etat='jeu';ennemis=[];stalactites=[];prison=null;scene=null;boss=null;grand=null;mobiles=mobiles.filter(m=>!m.cache);if(cauchemar)cauchemar=null;dino=null;golem=null;parle=null;
   // ce qu'un peu de couleur réveille est réveillé d'avance
   for(const r of reves){r.ok=true;for(let x=r.a;x<=r.b;x++)map[r.r][x]=2}for(const r of ressorts)r.ok=true;for(const p of portes){p.ok=true;for(let y=p.a;y<=p.b;y++)map[y][p.x]=0}
   for(const b of bassins)remplitBassin(b);for(const i of illusions)if(qui.includes('renard')&&i.k!='faux')remplit(i,i.k=='mur'?0:2);

@@ -74,7 +74,7 @@ function remplitBassin(b){ // l'eau remonte et porte des nénuphars
   if(h.x>b.a*T-30&&h.x<(b.b+1)*T+30&&h.y>b.r*T+4&&!h.mort){pouf(h.x,h.y-20,14,'#9ff0e0');h.x=h.x<(b.a+b.b+1)/2*T?(b.a-1)*T:(b.b+2)*T;h.y=b.r*T;h.vx=h.vy=0}} // l'eau repose sur la berge ceux qui étaient au fond
 // ce qui attend un peu de couleur : un coup ou un tir le réveille à coup sûr, quel que soit le héros
 const endormis=()=>N.theme!='sables'?[]:[...ressorts.filter(r=>!r.ok).map(r=>[(r.x+1)*T,r.y*T-50]),...portes.filter(p=>p.rune&&!p.ok).map(p=>[p.rune.x,p.rune.y-60]),...bassins.filter(b=>!b.ok).map(b=>[b.x,b.y-60])];
-function reveilleSables(x,y,l){if(toucheMecas(x,y,l))return true;if(N.theme=='melodies')return toucheMelodies(x,y,l);const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
+function reveilleSables(x,y,l){if(toucheGrand(x,y,l)||toucheMecas(x,y,l))return true;if(N.theme=='melodies')return toucheMelodies(x,y,l);const c=endormis().find(([a,b])=>Math.abs(a-x)<l&&Math.abs(b-y)<104);if(c)colore(c[0],c[1],130);return!!c}
 function ouvrePorte(p){p.ok=true;for(let y=p.a;y<=p.b;y++)map[y][p.x]=0;bruit(.7,.16,500);secoue=calme?0:4;[392,523,659,784].forEach((f,i)=>bip(f,f,.25,'triangle',.08,i*.1));for(let y=p.a;y<=p.b;y++)pouf(p.x*T+24,y*T+30,4,'#e8b46a')}
 function pasSables(dt){if(N.theme!='sables')return;
   if(!sablesVus)for(const z of zones)if(ressorts.some(r=>z.y<r.y*T-60&&z.y>r.y*T-150&&z.x>r.x*T&&z.x<(r.x+2)*T))z.fleur=null; // pas de petite fleur sur la grande
@@ -92,8 +92,8 @@ function pasSables(dt){if(N.theme!='sables')return;
    etat : dort, eveil, combat, libere, ami     n : fleurs rouvertes     suite : ce qu'il va faire ensuite */
 const enCombatDino=()=>dino?.etat=='combat'||dino?.etat=='eveil';
 const limiteSables=L=>dino&&!['libere','ami'].includes(dino.etat)?dino.b-L:Infinity,departSables=L=>enCombatDino()?dino.a+L:0;
-const TOURS=[['vise','charge','etourdi'],['jet','vise','charge','etourdi'],['bond','jet','vise','charge','vise','charge','etourdi']];
-const DUREES={attente:()=>1.2-dino.n*.15,vise:()=>.85-dino.n*.08,charge:()=>9,etourdi:()=>3.6,jet:()=>1.5,bond:()=>1.35,surprise:()=>1.4};
+const TOURS=[['vise','charge','etourdi'],['jet','vise','charge','etourdi'],['tempete','bond','vise','feinte','vise','charge','etourdi']]; // n : aussi les rochers qui tombent quand il heurte la paroi
+const DUREES={attente:()=>1.2-dino.n*.15,vise:()=>.85-dino.n*.08,charge:()=>9,etourdi:()=>3.6,jet:()=>1.5,bond:()=>1.35,feinte:()=>1,tempete:()=>4.2,surprise:()=>1.4};
 function acteDino(a){const d=dino;d.act=a;d.t=0;d.fin=DUREES[a]();if(a=='vise'){d.d=Math.sign(h.x-d.x)||1;bip(110,190,.6,'sawtooth',.05)}if(a=='etourdi')d.suite=[]}
 function pasDino(dt){const d=dino;if(!d)return;d.tt+=dt;d.t+=dt;d.inv=Math.max(0,d.inv-dt);d.vu+=clamp(d.n-d.vu,-dt*.8,dt*.8);
   if(etat!='jeu'||finT)return;pasPiquants(dt);
@@ -106,7 +106,10 @@ function pasDino(dt){const d=dino;if(!d)return;d.tt+=dt;d.t+=dt;d.inv=Math.max(0
   const passe=k=>d.t-dt<k&&d.t>=k;d.saut=0;
   if(d.act=='attente'){d.d=Math.sign(h.x-d.x)||1;if(Math.abs(h.x-d.x)>190)d.x+=d.d*58*dt}
   else if(d.act=='charge'){d.x+=d.d*(460+d.n*45)*dt;if(Math.random()<dt*30)pouf(d.x-d.d*60,d.y,1,'#e8b46a');const bord=d.d>0?d.b-100:d.a+100;
-    if((bord-d.x)*d.d<=0){d.x=bord;bruit(.5,.26,500);bip(120,50,.4,'sine',.2);secoue=calme?0:11;for(let i=0;i<5;i++)pouf(d.x+d.d*70,d.y-i*36,5,'#d98a52');d.t=d.fin}}
+    if((bord-d.x)*d.d<=0){d.x=bord;bruit(.5,.26,500);bip(120,50,.4,'sine',.2);secoue=calme?0:11;for(let i=0;i<5;i++)pouf(d.x+d.d*70,d.y-i*36,5,'#d98a52');d.t=d.fin;for(let i=0;i<(d.n?2+d.n:0);i++)piquants.push({k:'roche',x:clamp(h.x+(i-1)*150+rnd(-30,30),d.a+30,d.b-30),y:d.y-560-i*190,vx:0,vy:0});for(const q of piquants)if(q.k=='roche')q.but=q.x}}
+  else if(d.act=='feinte'){d.x+=d.d*(d.t<.5?480:Math.max(0,480-(d.t-.5)*1500))*dt;if(passe(.5)){bruit(.35,.14,1800);bip(300,150,.3,'sawtooth',.04)}if(d.t>.5&&Math.random()<dt*40)pouf(d.x+d.d*60,d.y,1,'#e8b46a')} // il freine d'un coup, et recommence
+  else if(d.act=='tempete'){if(passe(.05)){bruit(4,.12,700);d.vent=h.x<(d.a+d.b)/2?-1:1}if(d.t>.9){if(!h.mort)h.x+=d.vent*(h.sol?120:170)*dt;for(let i=0;i<2;i++)parts.push({x:h.x-d.vent*rnd(200,700),y:d.y-rnd(0,330),vx:d.vent*rnd(700,1000),vy:rnd(-20,20),t:.9,T:.9,c:i?'#f0c070':'#fff0c8',s:5,g:0,f:0})}
+    for(const k of[1.3,2.3,3.3])if(passe(k))piquants.push({k:'boule',x:d.vent>0?d.a+20:d.b-20,y:d.y,vx:d.vent*330,r:0})}
   else if(d.act=='jet'){if(passe(.05))bip(300,620,.35,'square',.03);if(passe(.6)){bruit(.2,.12,2600);const n=3+d.n;for(let i=0;i<n;i++){const but=clamp(h.x+(i-(n-1)/2)*105,d.a+20,d.b-20),v=1.15;piquants.push({k:'epine',x:d.x-d.d*40,y:d.y-150,vx:(but-d.x+d.d*40)/v,vy:(150-1100*v*v/2)/v,but})}}}
   else if(d.act=='bond'){const q=clamp((d.t-.35)/.6,0,1);d.saut=Math.sin(q*Math.PI)*120;if(passe(.95)){bruit(.4,.24,500);secoue=calme?0:9;for(const s of[-1,1])piquants.push({k:'vague',x:d.x+s*70,y:d.y,vx:s*330})}}
   d.x=clamp(d.x,d.a+100,d.b-100);
@@ -118,13 +121,14 @@ function toucheDino(x,y){const d=dino;if(!d||d.etat!='combat'||Math.abs(x-d.x)>9
   d.inv=.4;bip(1500,900,.06,'square',.05);for(let i=0;i<5;i++)parts.push({x,y:y-10,vx:rnd(-160,160),vy:rnd(-200,-20),t:.4,T:.4,c:'#ffe9b0',s:6,g:500,f:1});
   if(!d.conseil&&!parle){d.conseil=true;parle={dit:[['artificier','Aïe ! Ses épines le protègent… Et s’il fonçait dans un rocher ?']],i:0,t:0};voix()}return true}
 const frappeDino=(p,a)=>{if(!dino)return false;const q=(dino.x-p.x)*p.d;return q>-30&&q<a.portee+58&&toucheDino(dino.x,p.y-a.y)};
-function fleurDino(){const d=dino;d.n++;d.inv=1;piquants=[];colore(d.x,d.y-100,300+d.n*120);boum(d.x,d.y-170,170,60);petales.push({x:d.x+d.d*20,y:d.y-190,t:0});h.vie=Math.min(vieMax(),h.vie+1);
+function fleurDino(){const d=dino;d.n++;d.inv=1;piquants=[];colore(d.x,d.y-100,300+d.n*120);boum(d.x,d.y-170,170,60);petales.push({x:d.x+d.d*20,y:d.y-190,t:0});if(d.n<3)coeurArene(clamp(h.x+(h.x<d.x?-120:120),d.a+60,d.b-60),d.y-240,d.y);
   if(d.n<3){acteDino('surprise');annonce(d.n==1?'Une fleur se rouvre !':'Encore une !');[523,659,784].forEach((f,i)=>bip(f,f,.3,'triangle',.09,i*.1));return}
   d.etat='libere';d.t=0;tirs=[];secoue=calme?0:8;score+=20;colore(d.x,d.y-120,1700,'gerbe');for(const z of zones)if(z.x>d.a-600&&z.x<d.b+600)z.ok=true;sauve.dino=true;enregistre();annonce('Le désert refleurit !');[523,659,784,1046,1318,1568].forEach((f,i)=>bip(f,f,.4,'triangle',.08,i*.12))}
 function pasPiquants(dt){piquants=piquants.filter(q=>{q.x+=q.vx*dt;if(q.k=='vague'){if(Math.random()<.5)pouf(q.x,q.y,1,'#e8b46a');if(!h.mort&&Math.abs(h.x-q.x)<16+h.def.l&&h.y>q.y-34)blesse(Math.sign(q.vx));return q.x>dino.a&&q.x<dino.b}
+  if(q.k=='boule'){q.r+=q.vx*dt/20;if(!h.mort&&Math.abs(h.x-q.x)<17+h.def.l&&h.y>q.y-34){blesse(Math.sign(q.vx));return false}if(h.att>0&&(q.x-h.x)*h.d>-20&&(q.x-h.x)*h.d<ATTAQUES[h.def.attaque].portee&&Math.abs(q.y-h.y)<60){colore(q.x,q.y-20,110);pouf(q.x,q.y-20,8,'#c98a4a');return false}return q.x>dino.a+8&&q.x<dino.b-8}
   q.vy+=1100*dt;q.y+=q.vy*dt;
-  if(h.att>0&&(q.x-h.x)*h.d>-20&&(q.x-h.x)*h.d<ATTAQUES[h.def.attaque].portee&&Math.abs(q.y-(h.y-40))<70){colore(q.x,q.y,110);petales.push({x:q.x,y:q.y,t:0});bip(800,1500,.12,'triangle',.07);return false}
-  if(!h.mort&&Math.abs(h.x-q.x)<h.def.l+9&&q.y>h.y-h.def.h&&q.y<h.y+6){blesse(Math.sign(q.vx)||1);return false}
+  if(q.k!='roche'&&h.att>0&&(q.x-h.x)*h.d>-20&&(q.x-h.x)*h.d<ATTAQUES[h.def.attaque].portee&&Math.abs(q.y-(h.y-40))<70){colore(q.x,q.y,110);petales.push({x:q.x,y:q.y,t:0});bip(800,1500,.12,'triangle',.07);return false}
+  if(!h.mort&&Math.abs(h.x-q.x)<h.def.l+(q.k=='roche'?20:9)&&q.y>h.y-h.def.h&&q.y<h.y+6){blesse(Math.sign(q.vx)||1);return false}
   if(q.y>dino.y-4){pouf(q.x,dino.y,4,'#e8b46a');return false}return true})}
 /* ---------- dessin ---------- */
 function fondSables(){const cy=cam.y-(H*T-VH);X.fillStyle='#3e93d8';X.fillRect(0,0,VW,VH);
@@ -156,7 +160,7 @@ function sablesNiveau(){ // sous le voile gris
 function nenuphar(u,v,b){const q=clamp((b.t-1.2)*1.5,0,1);if(!q)return;const x=(u+v+1)/2*T,w=(v-u+1)*T*q,y=b.r*T+(calme?0:Math.round(Math.sin(temps*1.6+u)*1.5));for(const[c,l,t,dy]of[['#0c4a3a',w+8,14,1],['#3f9a3a',w+2,10,0],['#7fcf4a',w-14,4,0]]){X.fillStyle=c;X.fillRect(Math.round(x-l/2),y+dy,l,t)}
   if(u%2){X.fillStyle='#c93a72';X.fillRect(x+w*.22,y-12,24,12);X.fillStyle='#ff8ab8';X.fillRect(x+w*.22+3,y-15,6,12);X.fillRect(x+w*.22+15,y-15,6,12);X.fillRect(x+w*.22+9,y-18,6,15);X.fillStyle='#ffe07a';X.fillRect(x+w*.22+9,y-9,6,6)}}
 function poseDino(d){const t=d.t,k=Math.floor(d.tt*3)&3;if(d.etat=='dort')return 15;if(d.etat=='eveil')return t<.6?15:10;if(d.etat=='libere')return t<1.4?12:14;if(d.etat=='ami')return d.tt%5>3.6?14:k;
-  return{vise:8,charge:Math.floor(t*9)&1?8:9,etourdi:13,surprise:t<.7?12:0,jet:t<.6?8:10,bond:t<.35?8:t<.95?10:8}[d.act]??(Math.abs(h.x-d.x)>190?4+(Math.floor(d.tt*4)&3):k)}
+  return{vise:8,charge:Math.floor(t*9)&1?8:9,feinte:t<.5?Math.floor(t*9)&1?8:9:10,tempete:Math.floor(t*4)&1?10:8,etourdi:13,surprise:t<.7?12:0,jet:t<.6?8:10,bond:t<.35?8:t<.95?10:8}[d.act]??(Math.abs(h.x-d.x)>190?4+(Math.floor(d.tt*4)&3):k)}
 function dessinePoseDino(g,i,x,y,d,part,k=1){const im=SABLES.dino;if(!im.complete)return;const sx=i%8*210,sy=Math.floor(i/8)*216;g.save();g.translate(Math.round(x),Math.round(y));g.scale(d*k,k);if(part<1)g.drawImage(im,sx,sy,210,216,-105,-212,210,216); // les couleurs remontent des pattes jusqu'aux fleurs
   if(part>0){const v=Math.round(212*part);g.drawImage(im,sx,sy+432+212-v,210,v+4,-105,-v,210,v+4)}g.restore()}
 function dessineDino(){const d=dino;if(!d||!aLEcran(d.x,260))return;const dors=d.etat=='dort',i=poseDino(d),tr=d.act=='vise'&&d.etat=='combat'&&!calme?Math.sin(temps*50)*3:0,s=calme?1:1+Math.sin(d.tt*(dors?1.6:2.6))*.012;
@@ -166,5 +170,7 @@ function dessineDino(){const d=dino;if(!d||!aLEcran(d.x,260))return;const dors=d
   if(dors&&!calme){const q=temps*.5%1;X.globalAlpha=1-q;X.font='30px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';X.fillText('Grr…',d.x-110-q*12,d.y-170-q*26);X.globalAlpha=1}
   if(d.etat=='ami'&&parle?.dit==MERCI_DINO&&parle.i==6)obj('graineDoree',d.x+d.d*92,d.y-88+(calme?0:Math.sin(temps*3)*5),1.1);
   for(const q of piquants)if(q.k=='vague'){X.fillStyle='#c97a34';X.fillRect(Math.round(q.x)-21,q.y-18,42,20);X.fillStyle='#f2b45c';X.fillRect(Math.round(q.x)-15,q.y-30,30,15);X.fillRect(Math.round(q.x)-9,q.y-39,18,12)}
+    else if(q.k=='boule'){X.save();X.translate(Math.round(q.x),q.y-20);X.rotate(q.r);for(let i=0;i<5;i++){X.rotate(Math.PI/5);X.fillStyle='#6a3a1a';X.fillRect(-21,-3,42,6);X.fillStyle='#d8a05a';X.fillRect(-15,-6,30,3)}X.restore()}
+    else if(q.k=='roche'){ombre(q.x,d.y,16+clamp((q.y-d.y+900)/900,0,1)*18);X.save();X.translate(Math.round(q.x),Math.round(q.y)-24);X.fillStyle='#3a1a14';X.fillRect(-24,-24,48,48);X.fillStyle='#b8623a';X.fillRect(-21,-21,42,42);X.fillStyle='#e08a52';X.fillRect(-21,-21,33,12);X.fillStyle='#8a4632';X.fillRect(-6,3,27,18);X.restore()}
     else{X.globalAlpha=.45;X.fillStyle='#3a1414';X.fillRect(Math.round(q.but)-15,d.y-3,30,6);X.globalAlpha=1;X.save();X.translate(Math.round(q.x),Math.round(q.y));X.rotate(Math.atan2(q.vy,q.vx));X.fillStyle='#4a2412';X.fillRect(-18,-6,30,12);X.fillStyle='#ffe0a0';X.fillRect(-15,-3,30,6);X.fillStyle='#fff8d8';X.fillRect(9,-3,9,3);X.restore()}}
 function sablesConsigne(){if(!dino||dino.etat!='combat'||etat!='jeu'||parle||annonceT>0)return;const e=dino.act=='etourdi';bandeau(e?'Vite, touche sa fleur !':dino.n?' ':'Fais-le foncer dans un rocher',dino.n,3)}

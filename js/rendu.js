@@ -55,7 +55,7 @@ function dessineNiveau(){
   deboucheCaches(bouches);if(N.theme=='songes')songesNiveau();if(N.theme=='sables')sablesNiveau();if(N.theme=='melodies')melodiesNiveau();
   N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine||estCache(x,y-20))return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else if(N.theme=='sables'){obj('amphore',x,y);if(vu)obj('graineDoree',x,y-84+(calme?0:Math.sin(temps*2)*4))}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
   mecasNiveau();
-  for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
+  for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else if(!m.cache)X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
   for(const d of N.drapeaux)obj(N.theme=='foret'?cp>=d?'drapeauForet':'drapeauForetEteint':cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
   for(const s of stalactites)if(s.etat!='absente'&&CAV.blocs.complete)X.drawImage(CAV.blocs,624,0,64,64,Math.round(s.x-32+(s.etat=='tremble'?Math.sin(temps*70)*3:0)),Math.round(s.y)-4,64,64);
   dessineFleurEcole();if(!N.paisible)obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
@@ -83,7 +83,7 @@ function rendu(){
   X.save();X.translate(ox,oy);
   dessineMots();
   dessineLueurs();mecasDessus();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
-  for(const c of caisses){if(estCache(c.x,c.y))continue;X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessineGolem();dessinePrison();dessineAnneaux();
+  for(const c of caisses){if(estCache(c.x,c.y))continue;X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessineGolem();dessineGrand();dessinePrison();dessineAnneaux();
   dessineCoeurs();for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40&&!estCache(e.x,e.y))obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.mixe&&p.assis)&&!p.mortier&&!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
@@ -93,5 +93,5 @@ function rendu(){
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();sablesConsigne();melodiesConsigne();mecasConsigne();dessineLecon();dessineManche();dessineDialogue();
+  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();sablesConsigne();melodiesConsigne();mecasConsigne();grandConsigne();dessineLecon();dessineManche();dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.font='28px VT323,monospace';annonceBut.forEach((t,i)=>{const y=VH*.26+36+i*28;X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';X.strokeText(t,VW/2,y);X.fillStyle='#fff4dc';X.fillText(t,VW/2,y)});X.globalAlpha=1}}

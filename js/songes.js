@@ -63,7 +63,7 @@ function prepareSonges(){tachesVues=0;halos=[];gouttes=[];cauchemar=null;
   illusions=(N.illusions||[]).map(([k,a,b,c,d])=>{const i={k,a,b,c,d,t:0};if(k=='mur')remplit(i,1);return i});
   etoiles=prison?.r.etoiles?prison.r.etoiles.map(([x,y])=>({x:x*T+24,y:y*T,ok:false,t:0})):[];
   veilleuses=(N.veilleuses||[]).map(([x,y])=>({x:x*T+24,y:y*T,vue:0,ok:false}));
-  if(N.cauchemar){const[x,a,b]=N.cauchemar;cauchemar={x:x*T+24,x0:x*T+24,y:6.5*T,a:a*T,b:b*T,t:0,prochaine:2,vu:false,paix:0,choc:0}}}
+  if(N.cauchemar){const[x,a,b]=N.cauchemar;cauchemar={x:x*T+24,x0:x*T+24,y:6.5*T,a:a*T,b:b*T,t:0,prochaine:2,vu:false,paix:0,choc:0,calin:0,faux:[],brumes:[]}}}
 function remplit(i,v){for(let x=i.a;x<=i.b;x++)for(let y=i.c;y<=i.d;y++)map[y][x]=v}
 const dedans=(i,x,y,l,hh)=>x+l>i.a*T&&x-l<(i.b+1)*T&&y>i.c*T&&y-hh<(i.d+1)*T;
 const touchee=(t,x,y,m=30)=>couvre(t,x,y)||[[0,m],[0,-m],[m,0],[-m,0]].some(([a,b])=>couvre(t,x+a,y+b));
@@ -72,6 +72,7 @@ const limiteSonges=L=>cauchemar&&!cauchemar.paix?cauchemar.b-L:Infinity; // la b
 function paillettes(x,y,n,l=30){for(let i=0;i<n;i++)parts.push({x:x+rnd(-l,l),y:y+rnd(-16,16),vx:rnd(-50,50),vy:rnd(-110,-10),t:rnd(.5,1.1),T:1.1,c:['#fff8d8','#ffd84a','#ffc6e6','#c79cff'][i%4],s:6,g:40,f:1})}
 function revele(x,y){halos.push({x,y,t:0});[660,880,1320].forEach((f,i)=>bip(f,f*1.02,.4,'sine',.06,i*.07));
   let n=0;for(const i of illusions){const dx=x-clamp(x,i.a*T,(i.b+1)*T),dy=y-clamp(y,i.c*T,(i.d+1)*T);if(Math.hypot(dx,dy)<PORTEE_LUEUR){if(i.t<=0)n++;i.t=dureeLueur();if(i.k!='faux')remplit(i,i.k=='mur'?0:2)}}
+  if(cauchemar)for(const f of cauchemar.faux)if(Math.hypot(f.x-x,f.y-y)<PORTEE_LUEUR&&f.parti<=0){f.parti=8;paillettes(f.x,f.y,20,70);n++}
   for(const v of veilleuses)if(!v.ok&&Math.hypot(v.x-x,v.y-y)<PORTEE_LUEUR)v.vue=dureeLueur();
   if(n)bip(990,1980,.3,'triangle',.05,.2)}
 function discute(dit){const l=dit.filter(([q])=>EQUIPE.includes(q));if(l.length){parle={dit:l,i:0,t:0};voix()}}
@@ -93,17 +94,32 @@ function pasCauchemar(dt){const c=cauchemar;if(!c)return;c.t+=dt;c.choc=Math.max
   if(c.paix){c.paix+=dt;c.y+=(8.4*T-c.y)*Math.min(1,dt*.8);if(c.paix>1.6&&!c.dit){c.dit=true;discute([['renard','Voilà… Il est enfin rassuré. Il peut dormir paisiblement.'],['artificier','Mais ces cauchemars… ce ne sont pas les tiens ?'],['renard','Non… La brume est faite de cauchemars. Je crois qu’ils viennent de quelqu’un de très grand… et de très fatigué.'],['artificier','Alors peut-être que lui aussi a besoin de nous…']])}return}
   for(const v of veilleuses){if(v.ok)continue;v.vue=Math.max(0,v.vue-dt);
     if(v.vue>0&&taches.some(t=>touchee(t,v.x,v.y,36))){v.ok=true;const n=allumees();c.choc=.6;gouttes=[];c.prochaine=3;paillettes(v.x,v.y,26);[523,659,784,1046].slice(0,n+1).forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.1));colore(v.x,v.y,300+n*60);
-      if(n==veilleuses.length){c.paix=.01;colore(c.x,c.y+100,1300);paillettes(c.x,c.y+60,60,130);[523,659,784,1046,1318,1568].forEach((f,i)=>bip(f,f,.5,'sine',.08,i*.13));annonce('Le cauchemar s’apaise…')}
+      if(n<3)coeurArene(clamp(h.x+(h.x<c.x?-110:110),c.a+60,c.b-60),solEn(Math.floor(h.x/T))*T-260,12*T);
+      if(n==1)c.faux=[-1,1].map(s=>({s,x:c.x,y:c.y,parti:0,prochaine:2+s}));if(n==2)c.brumes=[c.a+150,c.b-150].map((x,i)=>({x,d:i?-1:1,partie:0}));
+      if(n==veilleuses.length){c.tendre=true;c.faux=[];c.brumes=[];annonce('Il n’a presque plus peur…')}
       else annonce(n==1?'Une veilleuse rallumée !':'Encore une !')}}
+  if(c.tendre&&!c.paix){pasCalin(c,dt);if(c.calin>=1){c.paix=.01;colore(c.x,c.y+100,1300);paillettes(c.x,c.y+60,60,130);[523,659,784,1046,1318,1568].forEach((f,i)=>bip(f,f,.5,'sine',.08,i*.13));annonce('Le cauchemar s’apaise…')}return}
   if(c.paix)return;
   if(!(h.x>c.a&&h.x<c.b+20)||h.mort){gouttes=[];return}
   if(!c.vu){c.vu=true;bip(180,70,1,'triangle',.12);discute([['renard','Il ne nous veut pas de mal. Il a peur du noir.'],['renard','Des veilleuses sont cachées ici. Ma lueur les montre, vos couleurs les rallument.']])}
   c.x+=clamp(h.x-c.x,-1,1)*(46-allumees()*9)*dt;c.x=clamp(c.x,c.a+130,c.b-130);c.y=6.5*T+Math.sin(c.t*1.3)*14;
   if(!c.conseil&&(tirs.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<130)||h.att>0&&Math.hypot(h.x-c.x,h.y-40-c.y)<170)){c.conseil=true;c.choc=.4;if(!parle)discute([['renard','Le frapper ne sert à rien. Il lui faut de la lumière.']])}
+  pasMensonges(c,dt);
   c.prochaine-=dt;if(c.prochaine<=0&&!parle){c.prochaine=[2.1,2.8,3.6][allumees()];const x=clamp(h.x+h.vx*.35,c.a+20,c.b-20);gouttes.push({x,y:c.y+60,t:1,sol:solEn(Math.floor(x/T))*T});bip(260,130,.4,'triangle',.05)}
   gouttes=gouttes.filter(g=>{if(g.t>0){g.t-=dt;return true}g.y+=430*dt; // l'ombre au sol prévient d'abord
     if(Math.abs(h.x-g.x)<h.def.l+16&&g.y>h.y-h.def.h&&g.y<h.y+16){blesse(Math.sign(h.x-g.x)||1);pouf(g.x,g.y,8,'#5a4596');return false}
     if(g.y>g.sol){pouf(g.x,g.sol,8,'#5a4596');bruit(.1,.05,700);return false}return true})}
+/* il ment, parce qu'il a peur : d'abord des reflets de lui-même (la lueur du renard les dissipe), puis des nappes de brume (un peu de couleur les efface) */
+function pasMensonges(c,dt){
+  for(const f of c.faux){f.parti=Math.max(0,f.parti-dt);const bx=clamp(c.x+f.s*4.6*T,c.a+60,c.b-60);f.x+=clamp(bx-f.x,-120*dt,120*dt);f.y=c.y+20+Math.sin(c.t*1.3+f.s*2)*16;if(f.parti>0||parle)continue;f.prochaine-=dt;
+    if(f.prochaine<=0){f.prochaine=allumees()>1?4.6:3.6;const x=clamp(f.x+rnd(-90,90),c.a+20,c.b-20);gouttes.push({x,y:f.y+50,t:1,sol:solEn(Math.floor(x/T))*T});bip(220,120,.3,'triangle',.03)}}
+  for(const b of c.brumes){if(b.partie>0){b.partie-=dt;if(b.partie<=0)b.x=b.d>0?c.a+80:c.b-80;continue}b.x+=b.d*62*dt;if(b.x<c.a+70)b.d=1;if(b.x>c.b-70)b.d=-1;const y=solEn(Math.floor(b.x/T))*T;b.y=y;b.ne=Math.min(1,(b.ne||0)+dt);
+    if(h.att>0&&(b.x-h.x)*h.d>-30&&(b.x-h.x)*h.d<ATTAQUES[h.def.attaque].portee+30&&Math.abs(y-h.y)<70||tirs.some(t=>Math.abs(t.x-b.x)<46&&Math.abs(t.y-y+30)<50)||halos.some(o=>o.t<.1&&Math.hypot(o.x-b.x,o.y-y)<240)){b.partie=6;b.ne=0;colore(b.x,y-24,150);paillettes(b.x,y-24,16);bip(500,1000,.25,'sine',.08);continue}
+    if(b.ne>=1&&!h.mort&&Math.abs(h.x-b.x)<30+h.def.l&&h.y>y-30)blesse(Math.sign(h.x-b.x)||1)}}
+/* les trois veilleuses brillent : il ne reste qu'à s'approcher, sans gestes brusques, et à rester un instant près de lui */
+function pasCalin(c,dt){gouttes=[];const y=9.6*T;c.y+=clamp(y-c.y,-60*dt,60*dt);if(h.mort)return;const loin=Math.abs(h.x-c.x),brusque=h.att>0||tirs.length>0;
+  if(brusque&&loin<330){if(c.calin>0||c.choc<=0)bip(300,180,.3,'triangle',.06);c.calin=0;c.choc=.4;c.x=clamp(c.x+Math.sign(c.x-h.x||1)*170*dt,c.a+130,c.b-130);return}
+  if(loin<130&&h.sol){c.calin=Math.min(1,c.calin+dt/2.4);if(Math.random()<dt*9)paillettes(c.x,c.y+40,1,70);if(Math.floor(c.calin*6)!=Math.floor((c.calin-dt/2.4)*6))bip(392+c.calin*400,392+c.calin*400,.4,'sine',.07)}else c.calin=Math.max(0,c.calin-dt*.3)}
 /* ---------- dessin ---------- */
 const secteurSonges=x=>N.secteur??(x<58?0:x<94?1:x<140?2:1),blocsSonges=x=>SOLS_SONGES[secteurSonges(x)],bordSonges=x=>['#33202e','#a99ad8','#17122a'][secteurSonges(x)];
 const estReve=(x,y)=>reves.some(r=>r.r==y&&x>=r.a&&x<=r.b)||illusions.some(i=>i.k=='chemin'&&i.c==y&&x>=i.a&&x<=i.b);
@@ -131,6 +147,8 @@ function songesDessus(){ // par-dessus le voile
   for(const i of illusions){if(!aLEcran(i.a*T,500))continue;
     if(i.t>0){if(i.k=='chemin'){X.globalAlpha=i.t<1.8&&Math.floor(temps*8)%2?.35:.9;poseReve(i.a,i.b,i.c*T);X.fillStyle='#8fe8ff';X.fillRect(i.a*T,i.c*T-3,(i.b-i.a+1)*T,6);X.globalAlpha=1}else contour(i.a,i.b,i.c,i.d,'#8fe8ff')}
     else if(i.k!='faux')scintille((i.a+i.b+1)/2*T+(alea(i.a)-.5)*40,(i.c+i.d)/2*T+20,i.a)}
+  if(cauchemar&&!cauchemar.paix){const c=cauchemar;for(const f of c.faux){if(f.parti>0&&f.parti<7.4||!CAUCHEMARS.complete)continue;X.globalAlpha=(f.parti>0?(f.parti-7.4)*1.6:1)*(.5+(calme?0:Math.sin(c.t*5+f.s)*.12));X.save();X.translate(Math.round(f.x),Math.round(f.y));X.scale(-1,1);X.drawImage(CAUCHEMARS,0,0,300,256,-105,-95,210,179);X.restore();X.globalAlpha=1}
+    for(const b of c.brumes)if(b.partie<=0&&b.y)for(let i=0;i<4;i++){X.globalAlpha=.72*(b.ne||0);X.fillStyle=i%2?'#2c1f4a':'#5a4596';X.beginPath();X.ellipse(b.x-33+i*22,b.y-15-(i%2)*9+(calme?0:Math.sin(temps*2.4+i)*4),24,19,0,0,7);X.fill();X.globalAlpha=1}}
   const c=cauchemar;if(c&&aLEcran(c.x,200)){const n=allumees(),k=c.paix?Math.max(.6,.85-c.paix*.1):.85+Math.sin(c.t*2)*.02,tr=c.choc>0&&!calme?Math.sin(temps*60)*5:0;X.drawImage(CAUCHEMARS,n*300,0,300,256,Math.round(c.x-150*k+tr),Math.round(c.y-136*k+(c.paix?Math.sin(temps*1.5)*6:0)),300*k,256*k);
     if(c.paix>1){X.font='24px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';X.fillText('Zzz…',c.x+70,c.y-70*k+Math.sin(temps*2)*4)}}
   for(const v of veilleuses){if(!aLEcran(v.x,60))continue;const y=v.y+(calme?0:Math.sin(temps*2+v.x)*4);
@@ -148,6 +166,7 @@ function dessineDormeur(){const p=prison,s=scene,t=s?s.t:0,n=etoiles.filter(e=>e
   if(!s){X.font='26px VT323,monospace';X.textAlign='center';X.fillStyle='#fff4dc';const q=temps*.5%1;X.globalAlpha=1-q;X.fillText('z',x-46-q*14,branche-50-q*34);X.fillText('Z',x-58-q*18,branche-70-q*40);X.globalAlpha=1}}
 function songesConsigne(){if(N.theme!='songes'||etat!='jeu'||parle||scene||annonceT>0)return;let m='',n=0,l=0;
   if(prison?.r.doux&&prison.vu&&Math.abs(h.x-prison.x)<760){m='Rends leurs couleurs aux étoiles';n=etoiles.filter(e=>e.ok).length;l=etoiles.length}
+  else if(cauchemar?.tendre&&!cauchemar.paix&&h.x>cauchemar.a){m='Approche, tout doucement';n=Math.floor(cauchemar.calin*5);l=5}
   else if(cauchemar?.vu&&!cauchemar.paix&&h.x>cauchemar.a&&h.x<cauchemar.b+20){m=(cauchemar.vuT=(cauchemar.vuT||0)+1)<420?'Trouve et rallume les veilleuses':' ';n=allumees();l=veilleuses.length}
   if(m)bandeau(m,n,l)}
 function bandeau(m,n,l){ // une consigne et des cases qui se remplissent ; ' ' : les cases seules

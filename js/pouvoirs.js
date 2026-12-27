@@ -14,7 +14,7 @@ const ATTAQUES={ // duree, portee devant le héros, hauteur visée
  baton:{duree:.3,portee:104,y:46,degats:1,son(){bip(300,120,.12,'sawtooth',.05);bruit(.12,.06,5000)}},
  coup:{duree:.22,portee:74,y:24,degats:1,son(){bip(500,200,.09,'square',.05)},couleur(p){colore(p.x+p.d*55,p.y-30,125,'entaille',p.d*.7);eclat(p.x+p.d*50,p.y-30,p.d*.7,62)}}
 };
-function explose(x,y){exploseMecas(x,y);boum(x,y,120);for(const e of ennemis)if(!e.mort&&Math.hypot(e.x-x,e.y-26-y)<105)toucheEnnemi(e,2);
+function explose(x,y){toucheGrand(x,y,100);exploseMecas(x,y);boum(x,y,120);for(const e of ennemis)if(!e.mort&&Math.hypot(e.x-x,e.y-26-y)<105)toucheEnnemi(e,2);
   const a=Math.floor((x-70)/T),b=Math.floor((x+70)/T);let casse=false;
   for(let i=a;i<=b;i++)for(let j=0;j<H;j++)if(at(i,j)==3&&Math.abs(j*T+24-y)<130)casse=true;
   if(casse){for(let j=0;j<H;j++)for(let i=a;i<=b;i++)if(at(i,j)==3){map[j][i]=0;pouf(i*T+24,j*T+40,10,'#a98aa4')}[523,659,784,1046].forEach((f,i)=>bip(f,f,.14,'square',.05,i*.08))}}

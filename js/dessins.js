@@ -13,7 +13,7 @@ const S={
 S.shuriken=dessin(11,11,p=>{p('#c8ccd8',5,1,1,9);p('#c8ccd8',1,5,9,1);p('#8e95ad',4,3,3,5);p('#8e95ad',3,4,5,3);p('#2b101c',5,5)});
 S.shuriken2=dessin(11,11,p=>{for(let i=2;i<9;i++){p('#c8ccd8',i,i);p('#c8ccd8',i,10-i)}p('#8e95ad',4,4,3,3);p('#2b101c',5,5)});
 /* Vraies planches : objets [position, largeur, hauteur] et royaume des confiseries (outils/decoupe_confiseries.py) */
-const image=n=>{const i=new Image();i.src='images/'+n+'.png';return i};
+const image=n=>{const i=new Image();i.src='images/'+n+(n.includes('.')?'':'.png');return i};
 const OBJ=image('objets'),OBJETS={sucette:[0,78,120],sapin:[82,118,170],maison:[204,226,215],barriere:[434,166,92],etincelle:[604,38,38],coeur:[646,32,30],drapeau:[682,116,112],caisse:[802,67,64],drapeauEteint:[873,116,112]};
 const OBJ2=image('cavernes_objets');
 for(const[n,x,w,hh]of[['cristalBleu',0,121,130],['cristalViolet',125,117,130],['champignon',246,101,112],['lanterne',351,80,124],['arche',435,270,216],['mortier',709,202,150],['souffle1',915,68,40],['souffle2',987,95,56],['souffle3',1086,123,78],['eclat1',1213,27,40],['eclat2',1244,17,28],['eclat3',1265,20,20],['feu1',1289,121,150],['feu2',1414,148,170],['feu3',1566,282,230]])OBJETS[n]=[x,w,hh,OBJ2];

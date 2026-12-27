@@ -15,7 +15,7 @@ NIVEAUX.village2={...ETINCELLES,nom:'Les Grands Fourneaux',l:169,h:17,fin:162,
  secrets:[[142,144,1,2],[144,146,11,12],[110,114,12,12,null,'ninja'],[126,126,11,12,'echo']],
  decor:[['lampe',1],['panneau',5],['fourneau',9.6],['engrenage',21],['lampe',23],['banniere',30],['torche',37.6],['wagon',40],['lampe',50],['engrenage',57],['tonneau',63.6],['banniere',78],['fourneau',81],['lampe',88],['chaudiere',91.4],['engrenage',103],['corde',111],['lampe',115],['fourneau',118.4],['engrenage',122],['lampe',130.4],['manche',133],['lampe',140],['fourneau',147],['wagon',152],['lampe',157],['banniere',160],['engrenage',166]],
  mots:[[13,8.4,'Une torche éteinte… et une grille fermée.'],[26,4.2,'La vapeur monte. Et toi ?'],[62,7.4,'Ce mortier ne sert pas qu’aux fusées.'],[96.5,5.6,'Les deux torches, vite, avant qu’elles s’éteignent !'],[152,8.6,'Tiens ? Ce mur sonne creux.']]};
-NIVEAUX.village3={...ETINCELLES,nom:'La Grande Horloge',l:172,h:20,fin:164,horloge:147,
+NIVEAUX.village3={...ETINCELLES,nom:'La Grande Horloge',l:172,h:20,fin:164,
  sol:[[0,21,16],[31,50,16],[51,60,9],[72,84,9],[85,114,16],[124,133,10],[134,171,16]],
  plat:[[17,20,10],[39,41,14],[43,45,12],[44,46,5],[92,94,14],[96,98,12],[103,105,9],[127,129,7],[139,141,14],[142,144,12],[149,151,8]],
  creux:[[79,84,14,15]],facades:[[79,84,14,15]],
@@ -35,5 +35,5 @@ Object.assign(DIALOGUES,{
  'village-disque':{id:'village2',x:120,sans:'dj',dit:[['artificier','Cette drôle de machine vibre… mais rien ne la réveille.'],['artificier','Je reviendrai. Quelqu’un saura sûrement lui parler.']]},
  'village-disque-dj':{id:'village2',x:118,dit:[['dj','Un disque perdu ! Je l’entends d’ici.'],['artificier','Moi, je n’entends rien.'],['dj','Laisse-moi lui envoyer un petit écho.']]},
  'village-horloge':{id:'village3',x:4,dit:[['artificier','La Grande Horloge s’est arrêtée. Voilà pourquoi il fait toujours nuit, ici.']]},
- 'village-cadran':{id:'village3',x:134,dit:[['artificier','Quatre torches, une par quart d’heure. Et il faudra courir !']]}
+ 'village-cadran':{id:'village3',x:134,dit:[['artificier','L’Horloge est juste derrière cette grille. Quatre torches, et il faudra courir !']]}
 });
