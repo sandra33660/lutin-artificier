@@ -12,7 +12,7 @@ const AMELIORATIONS={ // prix en étincelles ; heros : à qui elle sert (absent 
 };
 const amelioree=n=>sauve.ameliorations.includes(n),vieMax=()=>amelioree('coeur')?4:3,fuseesMax=()=>amelioree('poudre')?7:5,fuseesDepart=()=>amelioree('poudre')?5:3;
 const FICHES={
- artificier:{dessin:'village',texte:'Le plus explosif de la bande.',pouvoirs:['Coup de bâton','Fusée qui fait éclater les murs fissurés','Saut-fusée : un très haut 2ᵉ saut']},
+ artificier:{dessin:'village',texte:'Le lutin artificier, le plus explosif de la bande.',pouvoirs:['Coup de bâton','Fusée qui fait éclater les murs fissurés','Saut-fusée : un très haut 2ᵉ saut']},
  ninja:{dessin:'confiseries',rumeur:'Quelqu’un renifle, au royaume des confiseries…',texte:'Petit, rapide, un peu croustillant.',pouvoirs:['Grimpe aux murs','Passe dans les petits trous','Shurikens et double saut']},
  neige:{dessin:'cavernes',rumeur:'Une silhouette, au cœur d’un cristal des cavernes…',texte:'Lent, costaud, et glacial.',pouvoirs:['Souffle qui gèle l’eau, les cascades et les créatures','Gros coup de poing','2ᵉ saut : retombe de tout son poids']},
  gardien:{rumeur:'Un grondement, au fond de la forêt enchantée…',texte:'L’ancien boss, devenu un ami.',pouvoirs:['Coup de feuilles qui porte loin','Pont de racines : une marche, ou un passage au-dessus du vide','2ᵉ saut : plane tant que tu gardes Sauter appuyé','Réveille les graines endormies des autres royaumes']},

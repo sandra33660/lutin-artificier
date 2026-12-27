@@ -1,8 +1,8 @@
-# BLOOM
+# BLOOM : Le lutin artificier
 
 *Rends ses couleurs au monde.*
 
-Jeu de plateforme 2D rétro : un lutin artificier rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
+Jeu de plateforme 2D rétro : Bloom, un lutin artificier, rend ses couleurs à un monde devenu gris, à coups de feux d'artifice.
 
 Sept royaumes, trente niveaux, six héros, jouable au clavier ou au doigt. La partie est sauvegardée sur l'appareil à chaque drapeau.
 

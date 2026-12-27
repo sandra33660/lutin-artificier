@@ -10,7 +10,7 @@ const auSol=()=>boss.act=='racines'&&boss.t>.75&&boss.t<boss.fin-.6; // caché s
 function prepareBoss(){boss=null;dangers=[];if(!N.boss)return;const[x,a,b]=N.boss;
   boss={x:x*T+24,x0:x*T+24,y:solEn(x)*T,a:a*T,b:(b+1)*T,d:-1,etat:sauve.gardien?'ami':'dort',pv:PV_BOSS,t:0,tt:0,f:0,inv:0,act:'attente',fin:1,dernier:'',mots:sauve.gardien?RETOUR:[],mot:0,motT:0}}
 const RETOUR=[[2,'Te revoilà ! Écoute, la forêt respire.'],[1,'Au-delà de la brume, d’autres royaumes dorment encore…'],[3,'Envie de t’entraîner ? Donne-moi un petit coup !']];
-const MERCI=[[5,'Cette lumière… Je l’avais oubliée.'],[2,'Merci. La brume m’avait tout pris, même mes couleurs.'],[1,'D’autres royaumes dorment encore, là-bas. Je les ai vus.'],[4,'Emmène-moi ! Mes racines te feront des ponts.']];
+const MERCI=[[5,'Cette lumière… Je l’avais oubliée.'],[2,'Merci. La brume m’avait tout pris, même mes couleurs.'],[1,'D’autres royaumes dorment encore, là-bas. Je les ai vus.'],[4,'Emmène-moi, Bloom ! Mes racines te feront des ponts.']];
 const bornes=L=>enCombat()?[boss.a+L,boss.b-L]:[L+2,W*T-L-2]; // la clairière se ferme pendant le combat
 const viseBoss=x=>enCombatGrand()?clamp(x*.65+grand.x*.35,h.x-VW/2+110,h.x+VW/2-110):golem?.etat=='combat'?viseGolem(x):enCombatDino()?clamp(x*.6+dino.x*.4,h.x-VW/2+110,h.x+VW/2-110):enCombat()?clamp(x*.6+boss.x*.4,h.x-VW/2+110,h.x+VW/2-110):x;
 const ACTES={ // debut(b), puis pas(b,t,avant) à chaque instant ; duree en secondes ; coup(k) vrai au moment k

@@ -4,7 +4,7 @@
    anims : numéros des cases ; marche et course avancent selon la distance parcourue ("foulee", en pixels) */
 const planche=src=>{const i=new Image();i.src=src;return i};
 const HEROS={
- artificier:{nom:'Artificier',l:19,h:82,vitesse:310,saut:790,air:'sautFusee',attaque:'baton',tir:'fusee',
+ artificier:{nom:'Bloom',l:19,h:82,vitesse:310,saut:790,air:'sautFusee',attaque:'baton',tir:'fusee',
   image:planche('images/lutin.png'),c:184,hc:124,pied:120,foulee:{marche:62,course:112},
   anims:{idle:[0,1,2,3,4],marche:[5,6,7,8,9],course:[10,11,12,13,14],monte:[15],haut:[16],apex:[17],chute:[18],pose:[19],att:[20,21,22,22],tir:[24,23],mal:[25,26],ko:[27,28],assis:[18]}},
  ninja:{nom:'Biscuit ninja',l:15,h:42,vitesse:350,saut:740,air:'doubleSaut',mur:true,attaque:'coup',tir:'shuriken',

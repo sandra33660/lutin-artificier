@@ -4,11 +4,11 @@
 const RENCONTRES={
  ninja:{id:'confiseries',x:49,ligne:0,l:102,h:102,matiere:'le sucre',teintes:['#ffe3f1','#ff9ccb','#e0609e','#7d2458'],tache:'entaille',loin:72,
   avant:[['artificier','Un biscuit tout gris, coincé dans du sucre ! Tiens bon, j’arrive !']],
-  apres:[['ninja','Mes couleurs ! Enfin retrouvées ! Allez, on a un monde à sauver !'],['artificier','Moi, je suis trop grand pour ce petit trou…'],['ninja','Les petits trous, c’est ma spécialité.']],
+  apres:[['ninja','Mes couleurs ! Enfin retrouvées ! Allez, on a un monde à sauver !'],['artificier','Moi, c’est Bloom ! Mais je suis trop grand pour ce petit trou…'],['ninja','Les petits trous, c’est ma spécialité.']],
   lecons:[['En l’air, appuie encore sur {sauter} : double saut',()=>!h.sol&&!h.air],['Appuie sur {pouvoir} : un shuriken',()=>tirs.some(t=>t.k=='shuriken')],['Avance contre le mur et saute : il grimpe',()=>!!h.accroche],['Passe dans le petit trou',()=>h.x>54*T&&h.y>12*T]]},
  neige:{id:'cavernes',x:20,ligne:1,l:138,h:150,matiere:'le cristal',teintes:['#e6faff','#93dcff','#4a9be0','#1d3f86'],tache:'flocon',loin:48,
-  avant:[['ninja','Il y a quelqu’un dans ce cristal !'],['artificier','Recule un peu. Je vais taper tout doucement.']],
-  apres:[['neige','Merci ! J’étais complètement gelé… Et pourtant, j’ai l’habitude !'],['ninja','Et ce lac, tu saurais le traverser ?'],['neige','Un souffle, et on marche dessus.']],
+  avant:[['ninja','Bloom ! Il y a quelqu’un dans ce cristal !'],['artificier','Recule un peu. Je vais taper tout doucement.']],
+  apres:[['neige','Merci, Bloom ! J’étais complètement gelé… Et pourtant, j’ai l’habitude !'],['ninja','Et ce lac, tu saurais le traverser ?'],['neige','Un souffle, et on marche dessus.']],
   lecons:[['Face au lac, appuie sur {pouvoir} : l’eau gèle',()=>geles.length>0],['Appuie sur {attaquer} : gros coup de poing',()=>h.att>0],['En l’air, appuie encore sur {sauter} : il retombe de tout son poids',()=>!!h.pilon]]}
 };
 const POSES=new Image();POSES.src='images/rencontres.png';

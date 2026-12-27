@@ -6,7 +6,7 @@ const SCENES=[
  {n:2,d:10,texte:'Une nuit, la brume est venue.',cam:[[.62,.5,1.02],[.5,.5,1.12]],portrait:[.84,.34]},
  {n:3,d:9.5,texte:'',cam:[[.52,.5,1.02],[.42,.56,1.2]],portrait:[.5,.4]},
  {n:4,d:10.5,texte:'Mais il restait une étincelle.',cam:[[.5,.62,1.22],[.5,.52,1.02]],portrait:[.5,.4]},
- {n:5,d:11.5,texte:'Alors, il se mit en route.',cam:[[.5,.5,1.02],[.38,.54,1.1]],portrait:[.5,.02]}];
+ {n:5,d:11.5,texte:'Alors Bloom, un petit lutin artificier, se mit en route.',cam:[[.5,.5,1.02],[.38,.54,1.1]],portrait:[.5,.02]}];
 const FONDU=1.6,IL=1672,IH=941,GRIS_INTRO='#8d8d96';
 // trois mesures par scène environ ; la musique se tait presque quand la luciole s'éteint
 const AIR_INTRO={tempo:70,doux:true,
