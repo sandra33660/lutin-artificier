@@ -32,7 +32,8 @@ function choisitActe(b){const p=phase(),pres=Math.abs(h.x-b.x)<200,l=pres?['grif
 function acte(b,a){b.act=a;b.t=0;b.fin=ACTES[a].duree()}
 let dtBoss=0;
 function bourgeonne(b){const n=2+phase();b.bourgeons=[-.82,.82,-.42,.42].slice(0,n).map(q=>({x:(b.a+b.b)/2+q*(b.b-b.a)/2,y:b.y,ok:false,t:0}));acte(b,'repos');annonce('Il est à bout de forces…',['Réveille les bourgeons gris','pour lui rendre ses couleurs'])}
-function toucheBourgeons(x,y,l){const b=boss;if(b?.act!='repos'||b.etat!='combat')return false;const f=b.bourgeons.find(f=>!f.ok&&Math.abs(f.x-x)<l&&Math.abs(f.y-40-y)<96);if(!f)return false;f.ok=true;f.t=0;colore(f.x,f.y-40,200);paillettes(f.x,f.y-40,16);petales.push({x:f.x,y:f.y-40,t:0});bip(523,1046,.3,'triangle',.1);
+// on peut aussi les réveiller depuis la plateforme juste au-dessus
+function toucheBourgeons(x,y,l){const b=boss;if(b?.act!='repos'||b.etat!='combat')return false;const f=b.bourgeons.find(f=>!f.ok&&Math.abs(f.x-x)<l&&f.y-40-y>-96&&f.y-40-y<175);if(!f)return false;f.ok=true;f.t=0;colore(f.x,f.y-40,200);paillettes(f.x,f.y-40,16);petales.push({x:f.x,y:f.y-40,t:0});bip(523,1046,.3,'triangle',.1);
   if(b.bourgeons.every(f=>f.ok)){dangers=[];b.inv=1.4;acte(b,'attente');boum(b.x,b.y-120,170,60);colore(b.x,b.y-100,420);[523,659,784,1046].forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.1));annonce('Ses couleurs reviennent !');coeurArene(clamp(h.x+(h.x<b.x?130:-130),b.a+60,b.b-60),b.y-240,b.y)}return true}
 function pasBoss(dt){const b=boss;if(!b)return;dtBoss=dt;for(const f of b.bourgeons||[])f.t+=dt;b.tt+=dt;b.f=Math.max(0,b.f-dt);b.inv=Math.max(0,b.inv-dt);
   if(b.etat=='libere'||b.etat=='ami')dangers=[];else pasDangers(dt);
