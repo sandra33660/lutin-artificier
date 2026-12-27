@@ -42,7 +42,7 @@ let ensuite=null;
 function dabord(va){const suite=()=>{if(sauve.appris)va();else{ensuite=va;lance(null,'ecole')}};if(jamaisJoue())introduction(suite);else suite()}
 function vaEnsuite(){const va=ensuite;ensuite=null;va()}
 const demarre=id=>dabord(()=>lance(null,id));
-const aFaire=()=>ORDRE.find(id=>ouvert(id)&&!sauve.niveaux[id]?.fini);
+const aFaire=()=>ORDRE.find(id=>ouvert(id)&&!sauve.niveaux[id]?.fini)||ORDRE.find(id=>ouvert(id)&&niveauxDe(id).some(k=>!sauve.niveaux[k]?.fini)); // d'abord les royaumes jamais finis, puis les niveaux ajoutés depuis
 function commenceAventure(){if(repriseValide(sauve.partie)){dabord(()=>lance(sauve.partie));return}const id=aFaire();if(id)demarre(id);else dabord(()=>ouvre('carte',ecranTitre))}
 function finEcole(){sauve.appris=true;enregistre();const neuf=!sauve.partie&&!Object.keys(sauve.niveaux).length;
   menu('Bravo !','Tu sais tout ce qu’il faut savoir. Les royaumes ont perdu leurs couleurs, et les créatures attendent leur lumière…',false);

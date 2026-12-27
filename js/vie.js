@@ -26,7 +26,7 @@ function pasVie(dt){
     if(d<95){vx+=dx/d*240;vy+=dy/d*200-60} // s'écarte du héros
     p.x+=vx*dt;p.y+=vy*dt;p.d=vx<0?-1:1;
     if(Math.abs(p.z.x-h.x)>VW){p.z.pap=false;return false}return true})}
-function dessineFleurs(){const l=FLEURS[N.id]||FLEURS.village;
+function dessineFleurs(){const l=FLEURS[royaumeDe(N.id)]||FLEURS.village;
   for(const z of zones){if(!z.fleur||!z.vie||z.x<cam.x-60||z.x>cam.x+VW+60)continue;
     const f=l[z.fleur.k],etape=Math.min(f.length-1,Math.floor(z.vie*f.length)),reste=z.vie<1?z.vie*f.length%1:1,pousse=.8+.2*Math.min(1,reste*4),x=z.x+z.fleur.dx,pres=Math.abs(h.x-x)<30&&Math.abs(h.y-z.y-20)<30?clamp(h.vx/900,-.3,.3):0;
     X.save();X.translate(Math.round(x),Math.round(z.y+22));X.transform(1,0,-(calme?0:Math.sin(temps*1.7+z.x*.02)*.07)-pres,1,0,0);caseVie(f[etape],0,0,1,pousse);X.restore()}}

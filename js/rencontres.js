@@ -65,7 +65,7 @@ function dessinePrison(){if(prison?.r.doux){prison.q=='dj'?dessineDJ():dessineDo
   X.fillStyle='#fff';for(let f=0;f<p.coups;f++)for(let k=0;k<3;k++){const[a,b]=FISSURES[f][k],[d,e]=FISSURES[f][k+1];for(let j=0;j<=12;j++)X.fillRect(Math.round((x+(a+(d-a)*j/12)*c.width*3)/3)*3,Math.round((y+(b+(e-b)*j/12)*c.height*3)/3)*3,6,3)}}
 function dessineConsigne(){const p=prison;if(!p||p.r.doux||scene||!p.vu||parle||etat!='jeu')return;const m=touche('{attaquer} : brise ')+p.r.matiere+' !';X.font='28px VT323,monospace';X.textAlign='center';const w=Math.round(X.measureText(m).width/2)+12,x=clamp(Math.round(p.x-cam.x),w+6,VW-w-6),y=Math.round(p.y-cam.y-p.r.h-23+(calme?0:Math.sin(temps*4)*3));X.fillStyle='#1d1a3d';X.fillRect(x-w,y-24,w*2,33);X.fillStyle='#facc32';X.fillText(m,x,y)}
 function dessineLecon(){if(!lecon||parle||etat!='jeu'||annonceT>0)return;const L=lecon,r=L.r,n=r.lecons.length,i=r.lecons.findIndex((_,i)=>!L.faits.includes(i));
-  const m=L.fini?'Bravo, tu sais tout faire !':touche(h.qui==L.q?r.lecons[i][0]:'{changer} : reprends '+(HEROS[L.q].la?'la ':'le ')+HEROS[L.q].nom),l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=Math.round(VH*(VW<VH?.27:.11));
+  const m=L.fini?'Bravo, tu sais tout faire !':touche(h.qui==L.q?r.lecons[i][0]:'{changer} : reprends '+(HEROS[L.q].la?'la ':'le ')+HEROS[L.q].nom),l=Math.min(620,VW-24),x=Math.round((VW-l)/2),y=hautUtile();
   X.font='28px VT323,monospace';X.textAlign='left';const lg=lignes(m,l-32),hh=lg.length*30+42;X.fillStyle='#facc32';X.fillRect(x-3,y-3,l+6,hh+6);X.fillStyle='#2b2650';X.fillRect(x,y,l,hh);
   X.fillStyle='#fff4dc';lg.forEach((s,k)=>X.fillText(s,x+16,y+30+k*30));
   for(let k=0;k<n;k++){X.fillStyle=L.faits.includes(k)?'#4fe0c0':'#4a4560';X.fillRect(x+16+k*30,y+hh-18,24,9)}}

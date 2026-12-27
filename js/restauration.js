@@ -27,9 +27,9 @@ function trouveSecret(i,p){const[a,b,c,d]=N.secrets[i],x=(a+b+1)/2*T,y=(d+1)*T;s
   for(let k=0;k<18;k++)parts.push({x,y:y-24,vx:rnd(-150,150),vy:rnd(-360,-120),t:rnd(.6,1.1),T:1.1,c:k%2?'#facc32':'#fff4dc',s:6,g:520,f:1});[523,659,784,1046].forEach((f,k)=>bip(f,f,.16,'square',.05,k*.09))}
 function chercheSecrets(p){N.secrets.forEach(([a,b,c,d,graine],i)=>{const x=p.x/T,y=(p.y-10)/T;if(!graine&&!secretsVus.includes(i)&&x>a&&x<b+1&&y>c&&y<d+1)trouveSecret(i,p)})}
 function eveilleGraine(p){ // les racines du Gardien, lancées vers une graine endormie toute proche ; renvoie true si elles ont servi
-  const i=N.secrets.findIndex(([a,,,d,graine],i)=>graine&&!secretsVus.includes(i)&&Math.abs((d+1)*T-p.y)<100&&((a+.5)*T-p.x)*p.d>-30&&((a+.5)*T-p.x)*p.d<230);if(i<0)return false;
+  const i=N.secrets.findIndex(([a,,,d,graine],i)=>graine=='graine'&&!secretsVus.includes(i)&&Math.abs((d+1)*T-p.y)<100&&((a+.5)*T-p.x)*p.d>-30&&((a+.5)*T-p.x)*p.d<230);if(i<0)return false;
   const[a,,,d]=N.secrets[i],x=(a+.5)*T,y=(d+1)*T;trouveSecret(i,p);annonce('La graine s\u2019éveille ! +5');colore(x,y-60,330);petales.push({x,y:y-50,t:0},{x:x-70,y:y-20,t:-.12},{x:x+70,y:y-20,t:-.12});
-  bruit(.3,.12,700);bip(150,900,.6,'triangle',.09);if(!sauve.graines.includes(N.id)){sauve.graines.push(N.id);enregistre()}return true}
+  bruit(.3,.12,700);bip(150,900,.6,'triangle',.09);if(!sauve.graines.includes(royaumeDe(N.id))){sauve.graines.push(royaumeDe(N.id));enregistre()}return true}
 /* sauvegarde compacte */
 const plieRestauration=()=>({taches:taches.slice(-500).map(t=>[t.f,t.x,t.y,t.R,+t.a.toFixed(2)]),zones:zones.map(z=>z.ok?1:0).join(''),secrets:[...secretsVus]});
 function deplieRestauration(r){if(!r||!Array.isArray(r.taches)||typeof r.zones!='string'||!Array.isArray(r.secrets))return;

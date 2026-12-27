@@ -54,7 +54,7 @@ const Musique={
   if(!AC||AC.state!='running')return;
   if(!this.bus){this.bus=AC.createGain();this.bus.gain.value=0;this.bus.connect(AC.destination)}
   const joue=son&&this.active&&etat!='titre';this.bus.gain.setTargetAtTime(joue?(h.mort?.2:.6):0,AC.currentTime,.15);
-  const nom=enCombat()?'gardien':feteDJ()?'melodies':N.musique,m=MORCEAUX[nom];this.enMaison=!!m?.maison&&joue;if(!m||!joue){this.suivant=0;return}
+  const nom=enCombat()?'gardien':feteDJ()?'melodies':N.paisible&&disqueRefuge||N.musique,m=MORCEAUX[nom];this.enMaison=!!m?.maison&&joue;if(!m||!joue){this.suivant=0;return}
   if(this.suivant<AC.currentTime)this.suivant=AC.currentTime+.05;
   while(this.suivant<AC.currentTime+.25){this.croche(AC,this.bus,m,this.pas++,this.suivant,finT?100:m.maison?forceMelodies():enCombat()?40+30*(1-boss.pv/PV_BOSS):pourcent());this.suivant+=30/m.tempo}},
  depuisLeDebut(){this.pas=0}
