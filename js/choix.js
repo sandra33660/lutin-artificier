@@ -1,6 +1,6 @@
 /* La grille des héros : un appui sur les doubles flèches l'ouvre, le jeu attend, on touche le héros voulu.
    Tout vient de EQUIPE : un nouveau héros y apparaît tout seul. */
-const EN_BREF={artificier:'Explosions, saut-fusée',ninja:'Petits trous, escalade',neige:'Gèle l’eau, saut lourd',gardien:'Racines, vol plané',renard:'Révèle les illusions',dj:'Réveille par l’écho'};
+const EN_BREF={artificier:'Explosions, saut-fusée',ninja:'Petits trous, escalade',neige:'Gel, saut lourd',gardien:'Racines, vol plané',renard:'Révèle les illusions',dj:'Réveille par l’écho'};
 const peutChanger=()=>!(scene||N.ecole||h.change>0||h.mort||h.mal>0||finT||h.mortier);
 function tientIci(q){const d=HEROS[q];if(q==h.qui)return true;for(const o of[-d.l+1,d.l-1])for(let y=4;y<d.h;y+=20)if(solide(h.x+o,h.y-y)||solide(h.x+o,h.y-d.h+1))return false;return true}
 function prendHeros(q){if(q==h.qui||!equipeIci().includes(q)||!tientIci(q))return false;
