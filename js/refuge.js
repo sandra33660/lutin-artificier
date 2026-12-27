@@ -23,7 +23,7 @@ function prepareRefuge(){
   nouvelles=[];if(n)nouvelles.push(n>1?n+' nouveaux habitants !':'Un nouvel habitant !');
   if(avant<FONTAINE&&l.length>=FONTAINE)nouvelles.push('La fontaine coule !');if(avant<JARDINIERES&&l.length>=JARDINIERES)nouvelles.push('La place a fleuri !');if(n&&l.length==Object.keys(FOYERS).length)nouvelles.push('L’arbre a toute sa lumière !');
   if(ouvert('songes')&&!sauve.niveaux.songes||ouvert('sables')&&!sauve.niveaux.sables||ouvert('melodies')&&!sauve.niveaux.melodies)nouvelles.push('Un nouveau royaume, sur la carte !');
-  if(n){sauve.refuge=l;enregistre()}
+  annonceDisques();if(n){sauve.refuge=l;enregistre()}
   residents=l.map((k,i)=>{const f=FOYERS[k],r={k,f,x:rnd(f.de,f.a)*T,y:11*T,d:i%2?1:-1,t:rnd(0,9),fait:'pause',reste:rnd(0,2),saut:0,bouge:false};if(k=='herisson'){r.x=f.lit*T;r.fait='dodo';r.reste=14}return r});
   ami=null;amiT=0;$('connaitre').hidden=true;prepareRefugeVivant();prepareBerto()}
 function choisit(r){ // que faire maintenant ?
@@ -88,7 +88,8 @@ function dessineRefuge(){
   if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
     obj('fontaine'+(n<FONTAINE?0:calme?1:[1,2,3,2][Math.floor(temps*5)&3]),82*T,y)}
   if(vu(82)){const e=eveil('songes');[[76.6,6],[82.4,2.2],[88.2,6]].forEach(([x,yy],i)=>{const X0=x*T,Y=yy*T+(calme?0:Math.sin(temps*1.4+i*2)*5);if(i<e){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,X0-55,Y-60,110,110);X.globalCompositeOperation='source-over'}if(ouvert('songes'))spr(i<e?S.etoileOn:S.etoileOff,X0,Y+20,1,2)})} // les étoiles des Songes, autour de l'arbre
-  dessineCoinSonges();dessineCoinSables();dessineCoinMelodies();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),73*T,y,.62); // il fleurit avec le désert
+  dessineCoinSonges();dessineCoinSables();dessineCoinMelodies();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),90.4*T,y,.62); // il fleurit avec le désert
+  dessineGramophone();
   if(n>=JARDINIERES)for(const x of[66.9,98.4])obj('jardiniere',x*T,y);
   ['village','confiseries','cavernes'].forEach((id,i)=>{if(sauve.graines.includes(id))obj('pousse'+eveil(id),(91.6+i*2.3)*T,y,1.1)}); // les graines réveillées par le Gardien
   ORDRE.forEach((id,i)=>{if(restaure(id)>=100){const[dx,dy]=[[-71,108],[0,129],[71,108],[-34,62],[34,62],[-36,20],[36,20]][i];obj({sables:'coupeSables',melodies:'coupeMelodies'}[id]||'coupe',70*T+24+dx,y-dy+4)}});

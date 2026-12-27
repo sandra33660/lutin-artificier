@@ -247,5 +247,5 @@ function lanceFeteDJ(){centreFete=PLATINES;lanceFete();Musique.depuisLeDebut();r
 function dessineCoinMelodies(){if(!aLEcran(240*T,1400)||!MEL.blocs.complete)return;const y=11*T+3,f=feteDJ();for(let x=225;x<=254;x++)if(aLEcran(x*T,60))X.drawImage(MEL.blocs,x%6*48,0,48,16,x*T,11*T-2,48,16);
   if(f)projecteursRefuge();for(const x of[235.9,245.2])obj('enceintes',x*T,y,.8+(f?elan()*.05:0));if(!f)obj('egaliseur',249.6*T,y,.9);else{const q=.9+elan()*.06;obj('egaliseur',249.6*T,y,q)}
   if(sauve.golem){const i=f?[24,26,25,27][((Math.floor(rythme/2))%4+4)%4]:temps%8>6.5?25:24;dessinePoseGolem(X,i,230.6*T,y+2+(f?elan()*4:0),1,1,.8)}
-  if(EQUIPE.includes('dj')&&(h.qui!='dj'||h.mixe&&h.assis))dessinePlatines(PLATINES*T,y,f);else obj('tablePlatines',PLATINES*T,y,1.05);dessineGramophone()}
+  if(EQUIPE.includes('dj')&&(h.qui!='dj'||h.mixe&&h.assis))dessinePlatines(PLATINES*T,y,f);else obj('tablePlatines',PLATINES*T,y,1.05)}
 function projecteursRefuge(){if(calme)return;X.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=(233+i*3.8)*T,a=Math.sin(rythme*.39+i*1.3)*190;X.globalAlpha=.1+elan()*.12;X.fillStyle=['#f04de0','#5fe8ff','#ffd84a'][(i+Math.floor(rythme/4))%3];X.beginPath();X.moveTo(x-8,11*T);X.lineTo(x+8,11*T);X.lineTo(x+a+80,11*T-760);X.lineTo(x+a-80,11*T-760);X.fill()}X.globalAlpha=1;X.globalCompositeOperation='source-over'}

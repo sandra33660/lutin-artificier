@@ -45,7 +45,7 @@ function pasMecas(dt){
     if(c.t<=0){h.mortier=null;c.t=0;h.y=c.y-60;h.sol=false;h.coy=0;h.vx=c.vx;h.vy=c.vy;h.d=Math.sign(c.vx)||1;h.vole=true;h.bloc=3;h.air=h.propulse=true;h.buf=0;secoue=calme?0:7;bruit(.4,.24,700);boum(c.x,c.y-90,130,40)}}
   if(h.vole){if(h.sol||h.mort||h.mal>0||h.accroche){h.vole=false;h.bloc=0}else{if(Math.random()<.7)parts.push({x:h.x,y:h.y-20,vx:rnd(-30,30),vy:rnd(0,60),t:.5,T:.5,c:['#facc32','#f48020','#fff4dc'][Math.floor(Math.random()*3)],s:8,g:0,f:2});colore(h.x,h.y-30,120)}}
   for(const f of meca.facades){const dans=h.x>f.a*T-6&&h.x<(f.b+1)*T-14&&h.y>f.c*T&&h.y<(f.d+1)*T+4;if(dans&&f.o==1)bip(220,330,.4,'sine',.06);f.o=clamp(f.o+(dans?-3:2)*dt,.12,1)}}
-function trouveDisque(i){const r=royaumeDe(N.id);trouveSecret(i,h);if(!sauve.disques.includes(r)){sauve.disques.push(r);enregistre()}annonce('Un disque perdu ! +5',['Va l’écouter au refuge']);[392,523,659,784,1046].forEach((f,k)=>bip(f,f,.3,'triangle',.09,k*.12))}
+function trouveDisque(i){const r=royaumeDe(N.id);trouveSecret(i,h);if(!sauve.disques.includes(r)){sauve.disques.push(r);enregistre()}annonce('Un disque perdu ! +5',['Au refuge, sur le gramophone','près du banc de l’entrée']);[392,523,659,784,1046].forEach((f,k)=>bip(f,f,.3,'triangle',.09,k*.12))}
 function pasHorloge(dt){const m=meca,a=m.horloge;m.horloge+=dt;for(let i=1;i<9;i++)if(a<i*.45&&m.horloge>=i*.45){const x=N.horloge*T+rnd(-420,420),y=solEn(N.horloge)*T-rnd(200,430);boum(x,y,170,50);bip(i%2?523:392,i%2?523:392,.5,'sine',.12)}}
 /* ---------- dessin : sous le voile gris, puis par-dessus ---------- */
 function mecasNiveau(){N.secrets.forEach(([a,,,d,s],i)=>{if(s!='echo'||!aLEcran(a*T,200))return;const x=(a+.5)*T,y=(d+1)*T+3;obj('gramophone',x,y);if(secretsVus.includes(i))disqueQuiTourne(x+4,y-124+(calme?0:Math.sin(temps*2)*4),22)});
@@ -73,6 +73,7 @@ function dessineHorloge(){const x=N.horloge*T+24,y=solEn(N.horloge)*T-250;if(!aL
   X.fillStyle='#2b101c';X.beginPath();X.arc(x,y,112,0,7);X.fill();X.fillStyle='#fff0c8';X.beginPath();X.arc(x,y,102,0,7);X.fill();X.fillStyle='#6a3420';for(let i=0;i<12;i++){X.save();X.translate(x,y);X.rotate(i*Math.PI/6);X.fillRect(-4,-94,8,i%3?12:22);X.restore()}
   for(const[l,w2,v]of[[52,12,.35],[78,8,4.2]]){X.save();X.translate(x,y);X.rotate(t?t*v:l==52?-.9:.5);X.fillStyle='#2b101c';X.fillRect(-w2/2,-l,w2,l+12);X.restore()}X.fillStyle='#d02630';X.beginPath();X.arc(x,y,12,0,7);X.fill()}
 /* ---------- au refuge : les disques perdus changent la musique ---------- */
-const GRAMO=237.7;let disqueRefuge=null;
-function lieuDisques(){if(!sauve.disques.length||fetons>0||Math.abs(GRAMO*T-h.x)>42)return null;return{nom:'Changer de disque',x:GRAMO*T,y:122,fait(){const l=[null,...sauve.disques];disqueRefuge=l[(l.indexOf(disqueRefuge)+1)%l.length];Musique.depuisLeDebut();annonce(disqueRefuge?'♪ '+LIEUX[disqueRefuge].court:'♪ Le refuge')}}}
-function dessineGramophone(){if(!sauve.disques.length||!aLEcran(GRAMO*T,200))return;obj('gramophone',GRAMO*T,11*T+3,.72);if(disqueRefuge)disqueQuiTourne(GRAMO*T,11*T-104+(calme?0:Math.sin(temps*2)*3),15)}
+const GRAMO=72.7;let disqueRefuge=null; // sur la place, juste à gauche du banc où l'on arrive
+function annonceDisques(){const n=sauve.disques.length;if(n>(sauve.disquesVus||0)){nouvelles.push('Un disque à écouter !');sauve.disquesVus=n;enregistre()}}
+function lieuDisques(){if(!sauve.disques.length||fetons>0||Math.abs(GRAMO*T-h.x)>66)return null;return{nom:disqueRefuge?'Changer de disque':'Écouter un disque',x:GRAMO*T,y:122,fait(){const l=[null,...sauve.disques];disqueRefuge=l[(l.indexOf(disqueRefuge)+1)%l.length];Musique.depuisLeDebut();annonce(disqueRefuge?'♪ '+LIEUX[disqueRefuge].court:'♪ Le refuge',sauve.musique?[]:['La musique est coupée :','touche la note en haut'])}}}
+function dessineGramophone(){if(!sauve.disques.length||!aLEcran(GRAMO*T,200))return;obj('gramophone',GRAMO*T,11*T+3,.9);if(disqueRefuge)disqueQuiTourne(GRAMO*T,11*T-104+(calme?0:Math.sin(temps*2)*3),15)}

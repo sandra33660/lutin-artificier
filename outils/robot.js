@@ -447,6 +447,8 @@ const royaumes=async()=>{const p=await ouvre();const r=await p.evaluate(()=>{con
   met(26.5,13);av(60);o.vapeur=h.y<8*T;met(62.5,13);h.d=1;frappe();av(20);o.dansLeMortier=!!h.mortier;let haut=0;for(let i=0;i<200;i++){pas(1/60);haut=Math.max(haut,13*T-h.y)}o.vol=haut>5*T&&h.x>72*T&&!h.mortier&&!h.vole;
   va('village3');met(7.6,16);const l=map[16][23],t=map[14][11];frappe();av(20);o.levier=l==0&&map[16][23]==2&&t==2&&map[14][11]==0;const a=mobiles.find(m=>m.v),y0=a.y;av(150);o.ascenseur=Math.abs(a.y-y0)>T;met(a.x/T+1,a.y/T);h.y=a.y;h.mob=a;av(90);o.porte=Math.abs(h.y-a.y)<3;
   va('village3');met(86,16);av(5);cp=109;const m={id:'village3',cp:109,score:0,pris:[],sauves:[],qui:'artificier',monde:plieRestauration()};commence('village3',m);o.reprise=meca.grilles[0].ok&&meca.grilles[1].ok&&!meca.grilles[2].ok;
+  // au refuge : le gramophone est tout près de l'arrivée, annoncé une fois, et chaque disque joue
+  sauve.disques=ORDRE.slice(0,6);sauve.disquesVus=0;lance(null,'refuge');o.disqueAnnonce=nouvelles.some(t=>t.includes('disque'));lance(null,'refuge');o.disqueUneFois=!nouvelles.some(t=>t.includes('disque'));o.gramoPres=Math.abs(GRAMO-N.depart)<3;residents=[];h.x=GRAMO*T;h.y=11*T;h.sol=true;o.disqueBouton=quoiFaire().nom=='Écouter un disque';o.disquesTous=ORDRE.slice(0,6).every(k=>{quoiFaire().fait();return disqueRefuge==k&&!!MORCEAUX[k]});quoiFaire().fait();o.disqueRetour=!disqueRefuge;sauve.disques=[];va('village3');
   // l'horloge : les quatre torches
   for(const t of meca.torches)if(t.g=='c')allumeTorche(t);av(30);o.horloge=meca.horloge>0;
   // devant une grille fermée, les torches hors de l'écran sont annoncées, et seulement elles
