@@ -210,12 +210,12 @@ cree('sables','sables4','La Tempête dorée',172,20,163,{...DUNES,
  sol:[[0,14,14],[15,26,10],[40,50,14],[51,60,8],[70,80,14],[81,90,6],[100,110,14],[111,120,9],[134,171,13]],
  plat:[[8,10,11],[12,13,12],[19,21,7],[44,46,11],[55,57,5],[62,63,9],[66,67,11],[74,76,11],[85,87,3],[92,93,8],[96,97,11],[104,106,11],[115,117,6],[140,142,10],[146,148,7]],
  canons:[[24,760,-1150],[118,760,-1150]],ressorts:[48,108],jets:[[79,4.6,3.4]],figues:[42,72,103,137,152],
- torches:[[56,5,'a'],[75,11,'a'],[86,3,'a']],minutes:{a:26},grilles:[[89,0,5,'a']],
+ torches:[[75,11,'a'],[77,14,'a'],[86,3,'a']],minutes:{a:22},grilles:[[89,0,5,'a']],
  ennemis:[['fennec',9],['solaire',21],['fennec',45],['epineux',57],['solaire',75],['fennec',78],['epineux',87],['solaire',105],['epineux',117],['fennec',142],['epineux',147],['solaire',153]],
  caisses:[6,17,43,53,71,84,102,113,139],drapeaux:[16,41,52,101,112,136],
  lignes:[[4,6,13],[28,29,5],[31,33,3],[35,36,5],[122,123,4],[125,127,2],[129,130,4],[157,160,12]],etincelles:[[48.5,10],[48.5,7],[79,10],[79,7],[108.5,10]],
  secrets:[[55,57,3,4],[146,148,5,6],[115,117,4,5]],
- mots:[[24,5.6,'Le vent est trop fort pour marcher. Alors, vole !'],[79,2.6,'Attends la rafale.'],[118,4.4,'Encore un petit tour ?']]});
+ mots:[[24,5.6,'Le vent est trop fort pour marcher. Alors, vole !'],[74,7.6,'Trois torches : en bas, au milieu, tout en haut.'],[80,2.6,'Attends la rafale.'],[118,4.4,'Encore un petit tour ?']]});
 range('sables','Les Sables fleuris',['sables1','sables2','sables3','sables4','sables5'],['sables5','Le Sanctuaire du Dino Cactus']);
 /* ceux qui arrivent les premiers parlent au premier niveau */
 for(const[k,id,x]of[['foret-equipe','foret1',5],['foret-silence','foret1',58],['songes-arrivee','songes1',4],['sables-arrivee','sables1',4]])Object.assign(DIALOGUES[k],{id,x});

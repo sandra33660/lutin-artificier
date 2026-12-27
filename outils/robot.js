@@ -449,6 +449,8 @@ const royaumes=async()=>{const p=await ouvre();const r=await p.evaluate(()=>{con
   va('village3');met(86,16);av(5);cp=109;const m={id:'village3',cp:109,score:0,pris:[],sauves:[],qui:'artificier',monde:plieRestauration()};commence('village3',m);o.reprise=meca.grilles[0].ok&&meca.grilles[1].ok&&!meca.grilles[2].ok;
   // l'horloge : les quatre torches
   for(const t of meca.torches)if(t.g=='c')allumeTorche(t);av(30);o.horloge=meca.horloge>0;
+  // devant une grille fermée, les torches hors de l'écran sont annoncées, et seulement elles
+  {const vus=[],b=X.fillText;const dit=()=>{vus.length=0;X.fillText=m=>vus.push(m);mecasConsigne();X.fillText=b;return vus.join()};va('sables2');parle=null;met(129,solEn(129));o.torchesLoin=dit().includes('en arrière');meca.torches.forEach(t=>t.ok=true);o.torchesRien=!dit();va('sables4');parle=null;o.tempete=meca.torches.every(t=>t.x>70*T&&t.x<89*T)}
   // le disque perdu : la DJ seulement
   const q=NIVEAUX.village2.secrets.findIndex(s=>s[4]=='echo');for(const x of['artificier','ninja','neige','gardien','renard']){va('village2');met(124.6,13,x);h.fus=3;frappe();av(30);tire();av(60);if(secretsVus.includes(q))o['disque_'+x]=false}va('village2');met(124,13,'dj');tire();av(60);o.disque=secretsVus.includes(q)&&sauve.disques.join()=='village';
   // la fausse paroi en chocolat : le Renard seulement
