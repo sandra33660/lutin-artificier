@@ -2,8 +2,9 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>BLOOM</title>
-<meta name="claude:search" content="BLOOM : jeu de plateforme 2D rétro en pixel art, dans l'esprit des jeux des années 90. On dirige un lutin roux au bonnet rouge qui court, saute, frappe au bâton et tire des fusées de feu d'artifice pour rendre ses couleurs à un monde gris. On peut changer de héros en pleine partie pour prendre un biscuit ninja qui grimpe aux murs. On libère des créatures corrompues et un pourcentage mesure les couleurs rendues au monde. Trois niveaux, partie sauvegardée, jouable au clavier ou au doigt.">
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<meta name="claude:search" content="BLOOM : jeu de plateforme 2D rétro en pixel art, dans l'esprit des jeux des années 90. On dirige un lutin roux au bonnet rouge qui court, saute, frappe au bâton et tire des fusées de feu d'artifice pour rendre ses couleurs à un monde gris. On peut changer de héros en pleine partie pour prendre un biscuit ninja qui grimpe aux murs. On libère des créatures corrompues et un pourcentage mesure les couleurs rendues au monde. Sept royaumes et trente niveaux, partie sauvegardée, jouable au clavier ou au doigt.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="images/icone_192.png"><link rel="apple-touch-icon" href="images/icone_apple.png">
+<meta name="theme-color" content="#1d1650"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BLOOM"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="css/style.css"></head><body>
 <canvas id="g"></canvas>
 <div id="hud"><span id="vie"></span><span><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#d02630" d="M3 1h2v5H3z"/><path fill="#facc32" d="M3 2h2v1H3zM3 4h2v1H3z"/><path fill="#ffb23a" d="M3 0h2v1H3zM3 6h1v2H3z"/></svg><span id="nf">3</span></span><span><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#facc32" d="M3 0h2v8H3zM0 3h8v2H0zM2 2h4v4H2z"/><path fill="#fff" d="M3 3h2v2H3z"/></svg><span id="ne">0</span></span><button id="qui" title="Changer de héros (E)"></button><span id="monde" aria-label="Couleurs rendues au monde"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#ff5a8a" d="M3 0h2v1h1v2H2V1h1z"/><path fill="#facc32" d="M1 3h6v2H1z"/><path fill="#4fe0c0" d="M1 5h6v2H6v1H2V7H1z"/></svg><i><b id="jauge"></b></i><span id="pc">0</span> %</span><span id="sons"><button id="pause" aria-label="Pause"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fff4dc" d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button><button id="zik" aria-pressed="true" aria-label="Musique"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fff4dc" d="M3 0h5v2H4v4H3zM7 2h1v4H7zM1 5h3v2H1zM5 5h3v2H5z"/></svg></button><button id="son" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 9 8" shape-rendering="crispEdges"><path fill="#fff4dc" d="M0 3h2V2h1V1h1v6H3V6H2V5H0z"/><path id="ondes" fill="#facc32" d="M5 3h1v2H5zM7 2h1v4H7z"/></svg></button></span></div>
@@ -66,5 +67,6 @@
 <script src="js/intro.js"></script>
 <script src="js/ecole.js"></script>
 <script src="js/partie.js"></script>
+<script src="js/installer.js"></script>
 <script src="js/titre.js"></script>
 <script src="js/main.js"></script></body></html>
