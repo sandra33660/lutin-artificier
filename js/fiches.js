@@ -19,7 +19,11 @@ const FICHES_CREATURES={
  mouton:{caractere:'Moelleux, placide, toujours à moitié endormi.',habitudes:'Se laisse rebondir dessus sans se réveiller tout à fait.',anecdote:'Pour s’endormir, il compte les gens. Il n’est jamais arrivé à trois.'},
  luciole:{caractere:'Attentionnée, discrète, un peu insomniaque.',habitudes:'Fait sa ronde chaque nuit et laisse toujours une lumière allumée.',anecdote:'Elle connaît tous les rêves par leur prénom. Elle ne répète rien.'},
  fantome:{caractere:'Très timide, encore plus gentil.',habitudes:'Suit les visiteurs de loin et se cache les yeux dès qu’on se retourne.',anecdote:'Il a essayé de faire « bouh » une fois. Il s’est fait peur tout seul.'},
- ombre:{caractere:'Il grogne, mais surtout parce qu’il a peur.',habitudes:'Libéré, il fait enfin la sieste. Avec une veilleuse, c’est non négociable.',anecdote:'On croyait qu’il donnait des cauchemars. En fait, il en faisait.'}
+ ombre:{caractere:'Il grogne, mais surtout parce qu’il a peur.',habitudes:'Libéré, il fait enfin la sieste. Avec une veilleuse, c’est non négociable.',anecdote:'On croyait qu’il donnait des cauchemars. En fait, il en faisait.'},
+ fennec:{caractere:'Joueur, rapide, tout en oreilles.',habitudes:'Bondit de dune en dune et s’assoit pour faire semblant de rien.',anecdote:'Il entend une étincelle tomber à trois royaumes d’ici. Mais pas quand on l’appelle.'},
+ gecko:{caractere:'Curieux et toujours collé à quelque chose.',habitudes:'Grimpe aux murs des ruines pour regarder le soleil se coucher deux fois.',anecdote:'Sa queue s’enroule quand il réfléchit. Elle est très souvent enroulée.'},
+ epineux:{caractere:'Tendre, prudent, un peu piquant.',habitudes:'Se met en boule dès qu’il a peur, puis attend qu’on oublie.',anecdote:'Sa fleur s’ouvre quand on lui fait un compliment. Il fait comme si de rien n’était.'},
+ solaire:{caractere:'Fier, lumineux, un brin théâtral.',habitudes:'Déploie ses ailes à midi pile, même quand personne ne regarde.',anecdote:'Il dit qu’il porte le soleil sur son dos. En vérité, c’est sa sieste qui le réchauffe.'}
 };
 PAGES.fiche={titre:'',html(){const k=bete,f=FICHES_CREATURES[k],id=ORDRE.find(id=>creaturesDe(id).includes(k));this.titre=NOMS_CREATURES[k];
   return`<div class="fiche"><figure><canvas data-bete="${k}" data-forme="corrompue" width="130" height="110"></canvas><figcaption>Corrompue</figcaption></figure><figure><button id="coucou" aria-label="Dire bonjour"><canvas data-bete="${k}" width="130" height="110"></canvas></button><figcaption>Libérée : touche-la !</figcaption></figure></div>

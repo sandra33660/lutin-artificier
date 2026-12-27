@@ -7,7 +7,7 @@ function taille(){const r=innerWidth/innerHeight;VH=r<1?Math.min(1040,585/r):680
 addEventListener('resize',taille);taille();
 const spr=(im,x,y,d=1,k=3)=>{X.save();X.translate(Math.round(x),Math.round(y));X.scale(d,1);X.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k);X.restore()};
 const obj=(n,x,y,k=1)=>{const[a,w,hh,im=OBJ,b=0]=OBJETS[n];if(im.complete)X.drawImage(im,a,b,w,hh,Math.round(x-w*k/2),Math.round(y-hh*k),w*k,hh*k)};
-const THEMES={refuge:{trou:'#24123a',bord:'#2a1a12',blocs:REFUGE.blocs},etincelles:{trou:'#24123a',bord:'#2a0f14',blocs:ETI.blocs},foret:{trou:'#1c2a26',bord:'#16211c',blocs:FORET.blocs},confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs},songes:{trou:'#120c26',bord:'#1d1440',blocs:SOLS_SONGES[0]}};
+const THEMES={refuge:{trou:'#24123a',bord:'#2a1a12',blocs:REFUGE.blocs},etincelles:{trou:'#24123a',bord:'#2a0f14',blocs:ETI.blocs},foret:{trou:'#1c2a26',bord:'#16211c',blocs:FORET.blocs},confiseries:{trou:'#5e2a24',bord:'#3a1414',blocs:CONF.blocs},cavernes:{trou:'#1a1638',bord:'#0c0a20',blocs:CAV.blocs},songes:{trou:'#120c26',bord:'#1d1440',blocs:SOLS_SONGES[0]},sables:{trou:'#5a2430',bord:'#7a3a34',blocs:SABLES.blocs}};
 function couche(im,vitesse,y,k){if(!im.complete||!im.width)return;const w=im.width*k;for(let x=-((cam.x*vitesse)%w);x<VW;x+=w)X.drawImage(im,Math.floor(x),Math.round(y),Math.ceil(w)+1,im.height*k)}
 function dessineFond(){
   const cy=cam.y-(H*T-VH); // 0 tout en bas du niveau, négatif quand on grimpe
@@ -22,6 +22,7 @@ function dessineFond(){
     const b=VH*.9-cy*.2,k=Math.max(1.75,b/355);couche(FORET.pres,.3,b-362*k,k);X.fillStyle='#0f3b40';X.fillRect(0,b-3,VW,VH);
     couche(FORET.sousbois,.6,VH-cy*.3-362*1.2+30,1.2);X.fillStyle='#0d2a2c';X.fillRect(0,VH-cy*.3+27,VW,VH);return}
   if(N.theme=='songes'){fondSonges();return}
+  if(N.theme=='sables'){fondSables();return}
   // royaume des Étincelles : ciel, village au loin, ateliers tout près
   X.fillStyle='#5630a0';X.fillRect(0,0,VW,VH);couche(ETI.ciel,.1,-cy*.03,VH*.95/362);
   couche(ETI.village,.3,VH*.7-cy*.15-245*1.6,1.6);const f=VH*.82-cy*.3;X.fillStyle='#4a2c80';X.fillRect(0,VH*.7-cy*.15-22,VW,VH);
@@ -29,7 +30,7 @@ function dessineFond(){
 function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   const v=(x*7+y*3)%4;
   const th=THEMES[N.theme];
-  if(!th.blocs.complete)return;const B=N.theme=='songes'?blocsSonges(x):th.blocs;
+  if(!th.blocs.complete)return;if(N.theme=='sables'){blocSables(c,x,y,px,py);return}const B=N.theme=='songes'?blocsSonges(x):th.blocs;
   if(c==2&&N.theme=='songes'&&estReve(x,y))return; // dessinée par songesDessus
   if(c==EAU){const q=Math.round(Math.sin(temps*2+x*.9)*3);X.fillStyle='#1a86dc';X.fillRect(px,py+24,T,24);X.drawImage(B,528,0,48,48,px,py+q,T,T-q);return}
   if(c==FOND_EAU){let p=1;while(at(x,y-p)==FOND_EAU)p++;X.fillStyle=['#0f63b8','#0d58a8','#0b4d98','#094388'][Math.min(3,p-1)];X.fillRect(px,py,T,T);
@@ -44,20 +45,20 @@ function bloc(c,x,y,px,py){ // une case du décor, selon le thème
   else X.drawImage(B,i*48,0,48,48,px,py,T,T)}
 function dessineNiveau(){
   const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(W-1,x0+Math.ceil(VW/T)+2);
-  const D=THEMES[N.theme];if(N.paisible){dessineArbre();dessineCaches()}if(N.theme=='songes')arbreSonges();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
+  const D=THEMES[N.theme];if(N.paisible){dessineArbre();dessineCaches()}if(N.theme=='songes')arbreSonges();if(N.theme=='sables')murRuines();for(const[n,x]of N.decor||[])if(!MACHINES[n]&&Math.abs(x*T-cam.x-VW/2)<VW/2+200)obj(n,x*T+24,solEn(Math.floor(x))*T+3);
   for(const m of machines)if(Math.abs(m.x-cam.x-VW/2)<VW/2+200)dessineMachine(m);
   X.fillStyle=D.trou;for(const[a,b,c,d]of N.creux)X.fillRect(a*T,c*T,(b-a+1)*T,(d-c+1)*T);
   for(let x=x0;x<=x1;x++)for(let y=N.plafond?-7:0;y<H+5;y++){const c=y<0?(at(x,0)==1?1:0):y<H?map[y][x]:(map[H-1][x]==1?1:0);if(!c)continue;
     bloc(c,x,y,x*T,y*T);
     if(c==1&&y>=0&&y<H){X.fillStyle=N.theme=='songes'?bordSonges(x):D.bord;if(x>0&&at(x-1,y)!=1)X.fillRect(x*T,y*T,3,T);if(x<W-1&&at(x+1,y)!=1)X.fillRect(x*T+T-3,y*T,3,T);if(y<H-1&&at(x,y+1)!=1)X.fillRect(x*T,y*T+T-3,T,3)}}
-  if(N.theme=='songes')songesNiveau();
-  N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine)return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
+  if(N.theme=='songes')songesNiveau();if(N.theme=='sables')sablesNiveau();
+  N.secrets.forEach(([a,b,c,d,graine],i)=>{const vu=secretsVus.includes(i),x=(a+b+1)/2*T,y=(d+1)*T+2;if(graine)return;if(N.theme=='foret'){obj('coffreForet',x,y);if(vu)obj('petales1',x,y-46,.8)}else if(N.theme=='sables'){obj('amphore',x,y);if(vu)obj('graineDoree',x,y-84+(calme?0:Math.sin(temps*2)*4))}else obj(vu?'coffreOuvert':'coffre',x,y)}); // un coffre par secret
   for(const m of mobiles)if(m.pont){if(m.pont>1||Math.floor(temps*10)%2){const n=1+Math.min(3,Math.floor(m.age*14)),[a,w,hh]=OBJETS['racine'+n];if(OBJ5.complete){X.save();X.translate(Math.round(m.x+m.w/2),m.y);X.scale((m.d||1)*m.w/176,1);X.drawImage(OBJ5,a,0,w,hh,-103,-10,w,hh);X.restore()}}}else X.drawImage(ETI.blocs,528,0,168,70,m.x,m.y-2,m.w,70*m.w/168);
   for(const d of N.drapeaux)obj(N.theme=='foret'?cp>=d?'drapeauForet':'drapeauForetEteint':cp>=d?'drapeau':'drapeauEteint',d*T+50,solEn(d)*T+3);
   for(const s of stalactites)if(s.etat!='absente'&&CAV.blocs.complete)X.drawImage(CAV.blocs,624,0,64,64,Math.round(s.x-32+(s.etat=='tremble'?Math.sin(temps*70)*3:0)),Math.round(s.y)-4,64,64);
   dessineFleurEcole();if(!N.paisible)obj('mortier',N.fin*T+90,solEn(N.fin)*T+4);}
 function dessineCreatures(){ // par-dessus le voile : corrompues, sombres aux yeux rouges ; libérées, en couleurs
-  const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(e.roule){X.translate(0,-28);X.rotate(e.roule);X.translate(0,28)}{const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}X.restore()};
+  const pose=(im,e,ec,dy=0)=>{X.save();X.translate(Math.round(e.x),Math.round(e.y+dy)+3);if(e.bas){X.translate(e.s*20,-46);X.scale(e.d,1);X.rotate(e.bas*Math.PI/2)}else X.scale(e.d*(2-ec),ec);if(e.f)X.filter='brightness(2)';if(e.roule){X.translate(0,-28);X.rotate(e.roule);X.translate(0,28)}{const[P,c,hc,pied]=PLANCHES[ENNEMIS[e.k].planche];X.drawImage(P,im[0]*c,im[1]*hc,c,hc,-c/2,-pied,c,hc)}X.restore()};
   for(const e of ennemis){const d=ENNEMIS[e.k];if(e.absent>0)continue;e.roule=d.roule?.(e)?e.t*14:0;
     pose([e.f&&!e.meche?4:d.cas(e),d.ligne+PLANCHES[d.planche][4]],e,e.k=='guimauve'&&e.t>.95&&e.y>=e.sol||e.k=='automate'&&e.t>1.25&&e.y>=e.sol?.86:1);
     if(e.gel>0&&CAV.blocs.complete){const l=(d.l||26)+10,t=d.h+6;X.globalAlpha=e.gel<1.5&&Math.floor(temps*10)%2?.2:.42;X.drawImage(CAV.blocs,480,0,48,48,Math.round(e.x-l),Math.round(e.y-t+4),l*2,t);X.globalAlpha=1}}
@@ -74,9 +75,9 @@ function rendu(){
   const ox=-Math.round(cam.x)+(secoue?rnd(-secoue,secoue):0),oy=-Math.round(cam.y)+(secoue?rnd(-secoue,secoue):0);
   dessineFond();X.save();X.translate(ox,oy);dessineNiveau();X.restore();if(!N.paisible)dessineVoile();
   X.save();X.translate(ox,oy);
-  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i))||prison&&Math.abs(x*T-prison.x)<200)continue;if(N.theme=='songes'){X.strokeStyle='#1d1a3d';X.lineWidth=5;X.lineJoin='round';X.strokeText(t,x*T,y*T)}X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
+  X.font="24px VT323,monospace";X.textAlign='center';for(const[x,y,t]of N.mots){if(t=='Zzz...'&&N.secrets.some((s,i)=>s[4]&&secretsVus.includes(i))||prison&&Math.abs(x*T-prison.x)<200)continue;if(N.theme=='songes'||N.theme=='sables'){X.strokeStyle='#1d1a3d';X.lineWidth=5;X.lineJoin='round';X.strokeText(t,x*T,y*T)}X.fillStyle='#1d1a3d';X.fillText(t,x*T+2,y*T+2);X.fillStyle='#fff4dc';X.fillText(t,x*T,y*T)}
   dessineLueurs();if(N.theme=='songes')songesDessus();dessineFleurs();dessineGraines();
-  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessinePrison();
+  for(const c of caisses){X.globalAlpha=c.t>0?.25:1;obj('caisse',c.x,c.y+27)}X.globalAlpha=1;dessinePapillons();if(N.paisible)dessineRefuge();dessineCreatures();dessineBoss();dessineDino();dessinePrison();
   for(const e of etinc)if(e.x>cam.x-40&&e.x<cam.x+VW+40)obj('etincelle',e.x,e.y+19+Math.sin(temps*4+e.x)*4);
   const p=h;if(!(p.inv>0&&!p.mort&&Math.floor(temps*18)%2)){
     const ec=p.land>0?1-p.land*.9:!p.sol&&p.vy<-500?1.04:1; // écrasement et étirement
@@ -86,5 +87,5 @@ function rendu(){
   for(const q of petales)if(q.t>=0){X.globalAlpha=Math.min(1,(.6-q.t)*5);obj('petales'+(1+Math.min(2,Math.floor(q.t*9))),q.x,q.y+36)}X.globalAlpha=1;
   for(const t of tirs)if(TIRS[t.k].objet){const n=TIRS[t.k].objet(t);X.save();X.translate(Math.round(t.x),0);X.scale(t.d,1);obj(n,-20,t.y+OBJETS[n][2]/2);X.restore()}else spr(TIRS[t.k].image(t),t.x,t.y+14,t.d);
   for(const q of parts){X.globalAlpha=Math.min(1,q.t/q.T*1.6);X.fillStyle=q.c;const s=Math.ceil(q.s*Math.min(1,q.t/q.T+.3)/3)*3;X.fillRect(Math.round(q.x/3)*3,Math.round(q.y/3)*3,s,s)}
-  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();dessineLecon();dessineManche();dessineDialogue();
+  dessineDangers();X.restore();X.globalAlpha=1;dessineLumiere();if(N.paisible)couche(REFUGE.premier,1.25,VH-98*1.3+4,1.3);dessineConsigne();songesConsigne();sablesConsigne();dessineLecon();dessineManche();dessineDialogue();
   if(annonceT>0){X.globalAlpha=Math.min(1,annonceT*2);X.font='44px VT323,monospace';X.textAlign='center';X.fillStyle='#1d1a3d';X.fillText(annonceTxt,VW/2+3,VH*.26+3);X.fillStyle='#facc32';X.fillText(annonceTxt,VW/2,VH*.26);X.font='28px VT323,monospace';annonceBut.forEach((t,i)=>{const y=VH*.26+36+i*28;X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#1d1a3d';X.strokeText(t,VW/2,y);X.fillStyle='#fff4dc';X.fillText(t,VW/2,y)});X.globalAlpha=1}}

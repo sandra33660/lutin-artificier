@@ -9,18 +9,19 @@ const CARNET=[ // royaume : la page s'écrit quand il est terminé ; pose : case
  {id:'confiseries',titre:'Les Confiseries',pose:15,texte:'J’ai goûté le mur : délicieux. J’ai goûté le pont : délicieux. J’ai goûté la porte. C’était une vraie porte.'},
  {id:'cavernes',titre:'Les Cavernes',pose:10,texte:'Il fait très noir, là-dessous. J’ai allumé ma lampe, et il faisait toujours noir. Il fallait la tenir dans l’autre sens.'},
  {id:'foret',titre:'La Forêt',pose:4,texte:'Le Gardien ne dit presque rien. Moi, je parle beaucoup. On s’entend très bien.'},
- {id:'songes',titre:'Les Songes',pose:13,texte:'La brume avance, puis recule. Toujours au même rythme. J’ai compté toute la nuit… Je crois que je me suis endormi avant la réponse.'}];
+ {id:'songes',titre:'Les Songes',pose:13,texte:'La brume avance, puis recule. Toujours au même rythme. J’ai compté toute la nuit… Je crois que je me suis endormi avant la réponse.'},
+ {id:'sables',titre:'Les Sables',pose:9,texte:'J’ai découvert que les cactus avaient besoin d’affection. J’ai essayé de leur faire un câlin. Conclusion scientifique : l’affection à distance fonctionne très bien aussi.'}];
 /* Les BD de Berto, dessinées à la main par Sandra Brun : images/bd_*.jpg (voir outils/recadre_bd.py).
    Dans cet ordre : une au départ, deux par royaume terminé, une par partie réussie avec Berto. */
 const BD=[['carte','Perdu, moi ?'],['loupe','Cherche encore'],['crepe','Crêpe : presque'],['fete','Aujourd’hui, on fête… quelque chose'],['canape','Journée très active'],['tabouret','Essai de vol n° 1'],['pomme','Déjà habitée'],['lampe','Mission de nuit'],['canard','J’arrive, canard !'],['machine','Encore deux bras et c’est bon'],['moustique','Raté'],['squelette','La photo de famille'],['cactus','Câlin (aïe)'],['echasses','Vu d’en haut'],['chaise','À quoi sert cette vis ?'],['ombre','Comment je me vois'],['boite','Oubliée au fond du frigo'],['miroir','Prêt pour la soirée'],['magie','La formule était bonne, pourtant'],['etoiles','Trop d’étoiles'],['ogre','Euh… bonjour ?'],['meteore','Oh. Oh non.']];
 // Certaines s'ouvrent aussi, tout de suite, quand il se passe la bonne chose. Aucune n'est jamais reprise.
-const BD_MOMENTS={loupe:()=>sauve.jeux.cache,crepe:()=>sauve.jeux.crepe,fete:()=>sauve.jeux.fete||sauve.feteRefuge.length,lampe:()=>sauve.niveaux.cavernes?.fini};
+const BD_MOMENTS={loupe:()=>sauve.jeux.cache,crepe:()=>sauve.jeux.crepe,fete:()=>sauve.jeux.fete||sauve.feteRefuge.length,lampe:()=>sauve.niveaux.cavernes?.fini,cactus:()=>sauve.dino};
 function bdOuvertes(){const n=1+2*CARNET.filter(c=>c.id&&sauve.niveaux[c.id]?.fini).length+(sauve.jeux.bd||0);return BD.filter(([k],i)=>i<n||BD_MOMENTS[k]?.())}
 function gagneBD(){const n=bdOuvertes().length;if(n<BD.length)do sauve.jeux.bd=(sauve.jeux.bd||0)+1;while(bdOuvertes().length==n)}
 const MOTS_BERTO=['Mon carnet, à l’envers ? Pas du tout. C’est le monde qui l’est.','J’ai fait une grande découverte ! Mais je l’ai posée quelque part…','Je ne suis pas perdu. J’explore très lentement.','Chut. J’observe une créature. Ah non, c’est un buisson.','Un bon explorateur a toujours une lampe. Et un goûter.'];
 Object.assign(DIALOGUES,{'refuge-berto':{id:'refuge',x:70,dit:[['berto','Un visiteur ! Je suis Berto, grand explorateur du refuge.'],['berto','Approche d’un banc ou d’une créature : un bouton te dira quoi faire.'],['berto','Pour repartir, c’est « Sortir », en haut. Et pour t’amuser, viens me parler !']]}});
 VOIX.berto=300;
-const CACHETTES=[['auvent',31],['painEpices',42],['kiosque',52.5],['guimauves',58],['grotte',106],['couchette',124],['arbreMaison',135.5]];
+const CACHETTES=[['auvent',31],['painEpices',42],['kiosque',52.5],['guimauves',58],['grotte',106],['couchette',124],['arbreMaison',135.5],['rocherSable',210]];
 const DUREE_PLUIE=30;
 let berto=null,manche=null,motBerto=0,vuAgir='';
 function prepareBerto(){berto={x:79*T,d:-1,t:0,fait:'attend',reste:4,bouge:false};manche=null}

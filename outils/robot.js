@@ -90,7 +90,7 @@ const etincelles=async()=>{const p=await ouvre();await p.evaluate(()=>lance(null
  const vue=async(n,x,y,c,q,fn)=>{await p.evaluate(([x,y,c,q,fn])=>{commence('village');annonceT=0;for(let i=0;i<9&&h.qui!=q;i++){h.change=0;changeHeros()}h.x=x*T;h.y=y*T;h.inv=0;h.vie=3;temps=1;cam.x=clamp(h.x+70-VW/2,0,W*T-VW);cam.y=clamp(h.y-VH*.62,-300,H*T-VH);for(const t of c)colore(t[0]*T,t[1]*T,t[2],'gerbe');if(fn)eval(fn)},[x,y,c,q,fn]);await p.waitForTimeout(700);if(shots)await p.screenshot({path:shots+'/e_'+n+'.png'})};
  await vue('depart',6,11,[],'artificier');await vue('milieu',58,11,[[58,8,520]],'artificier');await vue('ressort',84,10,[[86,5,1100]],'ninja');await vue('mobile',120,10,[[122,7,900]],'neige');await vue('lave',144.5,11,[[145,8,1100]],'artificier');await vue('fin',165,10,[[164,7,1100]],'ninja');await p.close()};
 const ecrans=async()=>{const p=await ouvre();if(shots)await p.screenshot({path:shots+'/x_titre.png'});dit('menu',await p.isVisible('#menu')&&await p.isHidden('#panneau')&&await p.isHidden('#pause'));
- await p.click('[data-page=carte]');dit('royaumes à débloquer',await p.evaluate(()=>[...document.querySelectorAll('[data-niveau]')].map(b=>b.disabled).join())=='false,true,true,true,true');await p.click('[data-niveau=village]');await p.click('#intro button');await p.evaluate(()=>quitteEcole());
+ await p.click('[data-page=carte]');dit('royaumes à débloquer',await p.evaluate(()=>[...document.querySelectorAll('[data-niveau]')].map(b=>b.disabled).join())=='false,true,true,true,true,true');await p.click('[data-niveau=village]');await p.click('#intro button');await p.evaluate(()=>quitteEcole());
  dit('départ depuis la carte',await p.evaluate(()=>etat=='jeu'&&N.id=='village'));await p.waitForTimeout(300);await p.keyboard.press('Escape');const x=await p.evaluate(()=>temps);await p.waitForTimeout(300);if(shots)await p.screenshot({path:shots+'/x_pause.png'});dit('pause',await p.evaluate(x=>etat=='pause'&&temps==x,x));await p.click('[data-page=heros]');await p.click('#retour');await p.click('#suite');dit('reprendre',await p.evaluate(()=>etat=='jeu'));
  // ancienne sauvegarde, sans bourse ni créatures
  await p.evaluate(()=>localStorage.setItem(CLE,'{"v":1,"appris":true,"son":true,"niveaux":{"village":{"fini":true,"meilleur":80,"restauration":88},"confiseries":{"fini":true,"meilleur":70,"restauration":40}}}'));await p.reload();await p.waitForTimeout(500);
@@ -196,13 +196,13 @@ const vivant=async()=>{const p=await ouvre();
 const refuge=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o',null],['t',devices['iPhone 13']]]){const p=await ouvre(o);
  await p.click('[data-page=carte]');const ferme=await p.evaluate(()=>!$('ile'));await p.click('#retour');
  const r=await p.evaluate(()=>{const o={},av=(n,f)=>{for(let i=0;i<n;i++){f?.();pas(1/60)}};sauve.gardien=true;rejoint();sauve.dialogues=Object.keys(DIALOGUES);sauve.partie={id:'village',cp:52,score:4,pris:[],sauves:[],qui:'ninja',monde:null};const partie=JSON.stringify(sauve.partie);
-  sauve.appris=true;sauve.creatures=['flamme','macaron','herisson'];ouvre('carte');document.querySelector('#ile').click();o.ouvert=N.id=='refuge'&&etat=='jeu'&&residents.length==3;o.arrivee=nouvelles.length==1&&sauve.refuge.length==3;o.lumiere=pourcent()==15;
+  sauve.appris=true;sauve.creatures=['flamme','macaron','herisson'];ouvre('carte');document.querySelector('#ile').click();o.ouvert=N.id=='refuge'&&etat=='jeu'&&residents.length==3;o.arrivee=nouvelles.length==1&&sauve.refuge.length==3;o.lumiere=pourcent()==12;
   o.foyers=Object.keys(NOMS_CREATURES).every(k=>FOYERS[k])&&Object.values(FOYERS).every(f=>f.de<f.a&&f.a<W);
-  sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==20&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
+  sauve.creatures=Object.keys(ENNEMIS);lance(null,'refuge');o.tous=residents.length==24&&pourcent()==100;av(60*60);o.chezEux=residents.every(r=>r.x>=r.f.de*T-9&&r.x<=r.f.a*T+9&&r.y<=11*T+1);o.vivants=new Set(residents.map(r=>r.fait)).size>1;
   const e=residents.find(r=>r.k=='crabe');h.x=e.x-40;const q=h.qui;frappe();o.salut=!!ami&&h.att==0;av(2);o.bouton=!$('connaitre').hidden;const k=ami.k;$('connaitre').click();o.fiche=page=='fiche'&&bete==k&&etat=='pause';$('retour').click();o.revient=N.id=='refuge'&&etat=='jeu'&&page==null&&$('ecran').hidden;
   h.x=30*T;for(const r of residents)r.x=140*T;tire();frappe();av(30);o.sansDanger=h.vie==vieMax()&&!tirs.length&&h.att==0;
   h.x=4*T;K.g=1;av(60);K.g=0;o.porte=page=='carte'&&etat=='pause';$('retour').click();av(5);o.porteRetour=etat=='jeu'&&h.x>5*T;
-  h.x=189*T;K.d=1;av(60);K.d=0;o.porte2=page=='carte';$('retour').click();
+  h.x=225*T;K.d=1;av(60);K.d=0;o.porte2=page=='carte';$('retour').click();
   ecranPause();o.pause=$('go').hidden;$('suite').click();o.partieGardee=JSON.stringify(sauve.partie)==partie;o.sansScore=!sauve.niveaux.refuge;
   const t=performance.now();for(let i=0;i<200;i++){h.x=(60+i*.2)*T;pas(1/60);rendu()}o.ms=+((performance.now()-t)/200).toFixed(1);o.vite=o.ms<30;
   lance(null,'village');o.quitte=!document.body.classList.contains('paisible')&&!N.paisible;return o});
@@ -277,19 +277,64 @@ const songesParcours=async()=>{const p=await songesPret();
   return{fini:!!finT,morts,x:+(h.x/T).toFixed(1),y:+(h.y/T).toFixed(1),s:Math.round(f/60),pc:bilan?.total,veil:allumees(),reves:reves.filter(r=>r.ok).length}});
  dit('songes : parcours',r.fini&&r.morts.length<4,JSON.stringify(r));await p.close()};
 // une partie d'avant les Songes : la carte s'ouvre, le refuge l'annonce, tout le monde trouve sa place
+// même trop long pour l'écran, le menu se lit depuis tout en haut
+const menuHaut=async()=>{for(const[w,hh]of[[375,667],[568,320],[1100,640]]){const p=await b.newPage({viewport:{width:w,height:hh}});await p.goto(url);await p.waitForTimeout(300);
+ const y=await p.evaluate(()=>{for(let i=0;i<14;i++)$('menu').insertAdjacentHTML('afterend','<p>Essai</p><p>Essai</p><p>Essai</p>');$('ecran').scrollTop=0;return Math.min(...[...$('ecran').children,$('titre')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))});dit('menu lisible '+w,y>=0&&y<60,y);await p.close()}};
+const sables=async()=>{const p=await songesPret();
+ const r=await p.evaluate(()=>{rejoint('renard');sauve.dino=false;const o={},M=(x,y,q)=>{met(x,y,q);h.inv=9;h.berge=null},neuf=()=>{lance(null,'sables');etat='jeu';ennemis=[];annonceT=0;parle=null};
+  const saute=()=>{K.s=1;appui('s')},R=(n,f)=>av(n,()=>{h.inv=9;f?.()});
+  for(const q of['artificier','ninja','neige','gardien','renard']){neuf();M(12.9,12,q);h.d=1;frappe();R(80);o['fleurit_'+q]=ressorts[0].ok; // chacun fait fleurir un cactus, et le cactus propulse
+   M(15,9.5,q);h.sol=false;let haut=99;K.s=0;R(70,()=>haut=Math.min(haut,h.y/T));o['propulse_'+q]=haut<6;
+   colore(79.5*T,11*T,130);R(3);o['rune_'+q]=map[8][82]==0;M(110,12,q);colore(110.5*T,11*T,130);R(3);o['eau_'+q]=map[12][116]==EAU&&map[12][114]==2;
+   M(115,11.5,q);R(30);o['nenuphar_'+q]=h.sol&&Math.abs(h.y-12*T)<2;const v=h.vie;h.inv=0;h.berge=[111*T,12*T];h.x=116.5*T;h.y=13.5*T;h.sol=false;pas(1/60);o['baigne_'+q]=h.vie==v&&h.y<=12*T+1}
+  neuf();M(16,12,'ninja');R(20);o.cactusEndormi=!ressorts[0].ok&&at(82,8)==1;
+  M(87.5,12,'ninja');R(10);o.uneDalle=portes[1].dalles[0].t>5&&!portes[1].ok;R(620,()=>{h.x=85*T});o.dalleEteinte=portes[1].dalles[0].t==0;
+  M(87.5,12,'ninja');R(5);M(94.5,12,'ninja');R(5);o.deuxDalles=portes[1].ok&&at(96,9)==0;
+  neuf();M(114,16,'ninja');colore(110.5*T,11*T,130);R(20);o.sorsDuBassin=h.y<=12*T+1&&h.x<113*T; // l'eau monte alors qu'on est au fond
+  colore(15*T,11*T,130);R(3);const m=plieRestauration();commence('sables',{id:'sables',cp:106,score:0,pris:[],sauves:[],qui:'ninja',monde:m});av(3);o.repris=ressorts[0].ok&&bassins[0].ok&&map[12][116]==EAU;
+  o.graine=N.secrets.length==3;const z=zones.filter(z=>!z.ok).length;for(const z of zones)colore(z.x,z.y,90);R(3);o.toutColore=z>50&&zones.every(z=>z.ok);
+  return o});dit('sables : règles',Object.values(r).every(v=>v),JSON.stringify(Object.entries(r).filter(e=>!e[1])));
+ const c=await p.evaluate(()=>{const o={},R=(n,f)=>av(n,()=>{f?.()});const debut=q=>{sauve.dino=false;lance(null,'sables');etat='jeu';ennemis=[];met(168,12,q);h.inv=1e9;annonceT=0},attend=(a,n=1500)=>{while(n--&&dino.act!=a)pas(1/60);return dino.act==a};
+  for(const q of['artificier','ninja','neige','gardien','renard']){debut(q);R(130);h.x=dino.x-dino.d*60;h.att=0;const n0=dino.n;toucheDino(dino.x,dino.y-60);const epines=dino.n==n0;o['epines_'+q]=epines;parle=null;
+   for(let k=1;k<=3;k++){attend('etourdi');parle=null;h.x=dino.x+(dino.d>0?-1:1)*85;h.y=12*T;h.vx=h.vy=0;h.d=Math.sign(dino.x-h.x);h.att=h.mal=h.pose=0;frappe();R(25);o[q+k]=dino.n==k}
+   o['libre_'+q]=dino.etat=='libere'&&sauve.dino}
+  debut('ninja');R(400);o.ferme=h.x>=dino.a;met(187.5,12,'ninja');K.d=1;R(60);K.d=0;o.barre=h.x<189*T;attend('etourdi');fleurDino();h.inv=0;h.vie=1;blesse(1);R(300);o.gardeFleurs=dino.n==1&&!h.mort;
+  debut('ninja');dino.etat='combat';dino.n=2;acteDino('etourdi');fleurDino();R(300);o.parle=parle?.dit==MERCI_DINO;let n=4000;while(parle&&n--)pas(1/60);o.finit=!parle;met(188,12,'ninja');K.d=1;R(90);K.d=0;o.passe=h.x>189*T;
+  lance(null,'sables');o.ami=dino.etat=='ami'&&limiteSables(10)==Infinity;ouvre('bd');o.bd=bdOuvertes().some(([k])=>k=='cactus');fermePanneau();etat='jeu';return o});
+ dit('sables : Dino Cactus',Object.values(c).every(v=>v),JSON.stringify(Object.entries(c).filter(e=>!e[1])));
+ const g=await p.evaluate(()=>{const o={},R=n=>av(n,()=>{h.x=214*T});const va=()=>{lance(null,'refuge');etat='jeu';parle=null};sauve.doree=0;sauve.dino=false;sauve.creatures=['fennec'];va();R(400);o.rien=!sauve.doree;sauve.dino=true;va();av(300,()=>{h.x=75*T});o.attend=!sauve.doree;R(400);o.uneFleur=sauve.doree==2;
+  sauve.creatures=Object.keys(NOMS_CREATURES);va();R(500);o.toutes=sauve.doree==5;va();R(300);o.reste=sauve.doree==5&&JSON.parse(localStorage.getItem(CLE)).doree==5;rendu();return o});dit('plante dorée',Object.values(g).every(v=>v),JSON.stringify(g));
+ const t=await p.evaluate(()=>{sauve.dino=false;lance(null,'sables');const o={};for(const x of[20,60,88,117,136,176]){for(const z of zones)if(Math.abs(z.x-x*T)<900)colore(z.x,z.y,90);const d=performance.now();for(let i=0;i<120;i++){h.x=x*T;h.y=solEn(x)*T;h.vy=0;h.inv=1;parle=null;pas(1/60);rendu()}o['ms_'+x]=+((performance.now()-d)/120).toFixed(1)}return o});
+ dit('sables : vitesse',Object.values(t).every(v=>v<16),JSON.stringify(t));await p.close()};
+const sablesParcours=async()=>{const p=await songesPret();
+ for(const solo of['ninja','artificier']){const r=await p.evaluate(solo=>{rejoint('renard');sauve.dino=false;lance(null,'sables');etat='jeu';const morts=[];let avant=0,bloque=0,mx=0;const prend=k=>{for(let i=0;i<9&&h.qui!=k;i++){h.change=0;changeHeros()}};
+  const vide=x=>{for(let y=Math.floor(h.y/T);y<H;y++)if(at(x,y))return false;return true};prend(solo);
+  for(let f=0;f<60*300&&!finT;f++){h.inv=1;if(parle)parle.t=0;if(solo=='artificier')h.fus=5;if(h.mort&&!avant)morts.push(h.x/T|0);avant=h.mort;let D=1;const x=h.x/T;
+   const but=ressorts.find(r=>!r.ok&&Math.abs(r.x+1-x)<3.2&&Math.abs(r.y*T-h.y)<105),rune=portes[0],b=bassins.find(b=>!b.ok&&Math.abs(b.x-h.x)<(solo=='ninja'?70:150)&&Math.abs(b.y-h.y)<9);
+   if((but||!rune.ok&&Math.abs(x-78.3)<1.3||b)&&f%25==0){h.d=1;solo=='ninja'||f%50?frappe():tire()}
+   if(b||!rune.ok&&x>78.2&&x<82)D=0;
+   const p2=portes[1];if(x>83&&x<96&&!p2.ok)D=p2.dalles[0].t>0||x>89?x>94.8&&!p2.dalles[1].t?-1:1:x>87.8?-1:1;
+   const b2=bassins[1];if(!b2.ok&&x>123&&x<131){const r=ressorts[3];D=h.y<8*T?Math.sign(128.4-x)*(Math.abs(128.4-x)>.4):Math.sign(127-x)*(Math.abs(127-x)>.2)} // monter jusqu'à la fontaine
+   if(x<78&&x>76&&h.y<4*T)D=-1;if(enCombatDino()){D=dino.act=='etourdi'?Math.sign(dino.x-h.x)*(Math.abs(dino.x-h.x)>70):0;if(D)h.d=D;if(dino.act=='etourdi'){h.d=Math.sign(dino.x-h.x)||1;if(f%20==0)frappe()}}
+   K.d=D>0;K.g=D<0;const mur=D&&[8,40,70].some(y=>solide(h.x+D*(h.def.l+20),h.y-y)),c=Math.floor((h.x+D*26)/T),eau=D&&at(c,Math.floor((h.y+6)/T))>=EAU;
+   if(h.sol&&(mur||eau||D&&vide(c)||!b2.ok&&x>123&&x<127.6&&h.y>11*T||ressorts.some(r=>r.ok&&Math.abs(h.y-r.y*T)<9&&r.x-x<1.6&&r.x-x>.3&&(r.x==54||r.x==126)))){K.s=0;appui('s')}
+   else if(!h.sol&&h.vy>60&&(h.accroche||h.air&&(mur||at(Math.floor(x),Math.floor(h.y/T)+1)>=EAU||vide(Math.floor(x))))){K.s=0;appui('s')}
+   pas(1/60);if(h.x>mx+20){mx=h.x;bloque=0}else bloque++;if(bloque>60*60)break}
+  const o={fini:!!finT,x:+(h.x/T).toFixed(1),y:+(h.y/T).toFixed(1),info:[ressorts.map(r=>+r.ok).join(''),bassins.map(b=>+b.ok).join('')].join(),morts,pc:pourcent(),t:Math.round(temps)};K.d=K.g=0;return o},solo);dit('sables : parcours '+solo,r.fini&&r.morts.length<4,JSON.stringify(r))}
+ await p.close()};
 const songesCarte=async()=>{const p=await ouvre();await p.evaluate(()=>localStorage.setItem(CLE,JSON.stringify({v:1,appris:true,gardien:true,heros:['ninja','neige'],bourse:80,creatures:Object.keys(NOMS_CREATURES).slice(0,16),refuge:Object.keys(NOMS_CREATURES).slice(0,16),dialogues:Object.keys(DIALOGUES),niveaux:Object.fromEntries(['village','confiseries','cavernes','foret'].map(id=>[id,{fini:true,meilleur:20,restauration:70}]))})));await p.reload();await p.waitForTimeout(300);
  const r=await p.evaluate(()=>{const o={},av=n=>{for(let i=0;i<n;i++)pas(1/60)};const prend=q=>{for(let i=0;i<9&&h.qui!=q;i++){h.change=0;changeHeros()}};o.equipe=EQUIPE.join()=='artificier,ninja,neige,gardien';
   lance(null,'refuge');o.annonce=nouvelles.some(t=>t.includes('Un nouveau royaume'))&&residents.length==16&&!nouvelles.some(t=>t.includes('habitant'));
   ouvre('heros');o.mystere=document.querySelectorAll('.mystere').length==1;ouvre('carte');o.ile=!!document.querySelector('.ile.songes.neuve')&&!document.querySelector('[data-niveau=songes]').disabled;document.querySelector('[data-niveau=songes]').click();o.part=N.id=='songes'&&etat=='jeu';
-  for(const e of[...ennemis])libere(e);o.rencontrees=sauve.creatures.length==20;rejoint('renard');
+  for(const e of[...ennemis])libere(e);o.rencontrees=sauve.creatures.length==16+4;rejoint('renard');
   lance(null,'songes');prend('renard');revele(h.x,h.y);const a=dureeLueur();sauve.bourse=60;ouvre('heros');document.querySelector('[data-achat=lueur]').click();o.lueur=dureeLueur()>a&&sauve.bourse==0;fermePanneau();
-  for(const[id,t]of[['foret','Aller au refuge'],['songes','Aller au refuge'],['village','Niveau suivant']]){lance(null,id);bilan={total:80,couleurs:1,etincelles:1,creatures:1,secrets:0};sauve.niveaux[id]={fini:true,meilleur:1,restauration:80};ecranFin();o['suite_'+id]=$('suite').textContent==t}
+  for(const[id,t]of[['foret','Aller au refuge'],['songes','Niveau suivant'],['sables','Aller au refuge'],['village','Niveau suivant']]){lance(null,id);bilan={total:80,couleurs:1,etincelles:1,creatures:1,secrets:0};sauve.niveaux[id]={fini:true,meilleur:1,restauration:80};ecranFin();o['suite_'+id]=$('suite').textContent==t}
   lance(null,'refuge');o.nouveaux=nouvelles[0]=='4 nouveaux habitants !'&&nouvelles.every(t=>!t.includes('royaume'));for(const q of['artificier','renard']){prend(q);h.x=170*T;cam.x=h.x-VW/2;av(60);rendu()}o.maison=['mouton','luciole','fantome','ombre'].every(k=>trouve(k).x>158*T);
   ouvre('galerie');o.tableau=!!document.querySelector('img[src*=dessin_renard]');delete sauve.niveaux.songes;ouvre('galerie');o.tableauCache=!document.querySelector('img[src*=dessin_renard]')&&$('contenu').textContent.includes('Termine « Le royaume des Songes »');sauve.niveaux.songes={fini:true,meilleur:1,restauration:80};
   sauve.niveaux.songes.restauration=100;ouvre('carte');o.carte100=+document.querySelector('.ile.songes img:last-child').style.opacity==1&&!document.querySelector('.ile.neuve');
   // la montagne : une couleur par royaume, un souffle qui grandit, et tout s'efface quand rien n'est restauré
   const mont=()=>{ouvre('carte');const b=[...document.querySelectorAll('.montagne b')].map(e=>+e.style.opacity);return[b.length==8&&b.slice(3).filter(v=>v>0).length,+document.querySelector('.montagne div').style.getPropertyValue('--souffle')]},niv=sauve.niveaux;o.montagne=[];
-  for(let n=0;n<=5;n++){sauve.niveaux=Object.fromEntries(ORDRE.slice(0,n).map(id=>[id,{fini:true,meilleur:1,restauration:100}]));const[c,s]=mont();o.montagne.push(c===n&&Math.abs(s-n/5)<.001)}o.montagne=o.montagne.every(v=>v);sauve.niveaux=niv;return o});
+  for(let n=0;n<=5;n++){sauve.niveaux=Object.fromEntries(ORDRE.slice(0,n).map(id=>[id,{fini:true,meilleur:1,restauration:100}]));const[c,s]=mont();o.montagne.push(c===Math.min(n,5)&&Math.abs(s-n/6)<.001)}o.montagne=o.montagne.every(v=>v);sauve.niveaux=niv;return o});
  dit('Songes reliés',Object.values(r).every(v=>v),JSON.stringify(r));await p.close()};
 const intro=async()=>{const p=await ouvre();await p.waitForTimeout(300);await p.click('[data-page=carte]');await p.click('[data-niveau=village]');await p.waitForTimeout(700);
  dit('introduction au premier départ',await p.evaluate(()=>!!$('intro')&&etat=='titre'&&$('intro').querySelector('p').textContent.includes('monde plein de lumière')&&SCENES.every(s=>imagesIntro[s.n].naturalWidth==IL)));
@@ -312,7 +357,7 @@ const ecole=async()=>{const p=await ouvre();await p.waitForTimeout(300);dit('bou
  await seme({ecole:true,niveaux:{village:f}});await p.click('#suite');dit('imposé : royaume déjà fini',await ici()=='ecole,jeu');await termine();dit('résultats gardés',await p.evaluate(()=>sauve.niveaux.village.meilleur==9));await p.click('#suite');dit('puis le bon royaume',await ici()=='confiseries,jeu');
  await seme({niveaux:{village:f}});await p.click('[data-page=carte]');await p.click('[data-niveau=village]');dit('imposé : par la carte',await ici()=='ecole,jeu');await p.keyboard.press('Escape');await p.click('[data-page=carte]');await p.click('[data-niveau=confiseries]');dit('imposé : en passant par la pause',await ici()=='ecole,jeu');
  await p.evaluate(()=>{for(let i=0;i<60*61;i++)pas(1/60)});await p.waitForTimeout(100);await p.click('#ecole button');dit('jamais coincé',await ici()=='confiseries,jeu');
- await seme({gardien:true,niveaux:Object.fromEntries(['village','confiseries','cavernes','foret','songes'].map(k=>[k,f]))});await p.click('#suite');dit('imposé : tout est fini',await ici()=='ecole,jeu');await termine();await p.click('#suite');dit('puis la carte',await p.evaluate(()=>page=='carte'));
+ await seme({gardien:true,niveaux:Object.fromEntries(['village','confiseries','cavernes','foret','songes','sables'].map(k=>[k,f]))});await p.click('#suite');dit('imposé : tout est fini',await ici()=='ecole,jeu');await termine();await p.click('#suite');dit('puis la carte',await p.evaluate(()=>page=='carte'));
  await p.evaluate(()=>localStorage.setItem(CLE,'{"v":1,"appris":true,"niveaux":{"village":{"fini":true,"meilleur":9,"restauration":50}}}'));await p.reload();await p.waitForTimeout(300);await p.click('[data-page=carte]');dit('royaume conseillé',await p.evaluate(()=>document.querySelectorAll('.ici').length==1&&document.querySelector('.ici').dataset.niveau=='confiseries'));await p.click('#retour');await p.click('#suite');dit('Jouer reprend au bon royaume',await p.evaluate(()=>N.id=='confiseries'));await p.close()};
 const bertoT=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o',null],['t',devices['iPhone 13']]]){const p=await ouvre(o);await p.evaluate(()=>{sauve.appris=sauve.gardien=true;rejoint();sauve.dialogues=Object.keys(DIALOGUES).filter(k=>k!='refuge-berto');sauve.creatures=Object.keys(ENNEMIS);sauve.refuge=Object.keys(ENNEMIS);sauve.niveaux={village:{fini:true,restauration:70}};lance(null,'refuge')});
  const r=await p.evaluate(()=>{const o={},av=(n,f)=>{for(let i=0;i<n;i++){f?.();pas(1/60)}},bouton=()=>{animeBerto();return $('agir').hidden?'':$('agir').textContent.replace(/ X$/,'')},loin=()=>{for(const r of residents)r.x=140*T};
@@ -321,7 +366,7 @@ const bertoT=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
   loin();h.x=95*T;o.rien=bouton()=='';residents[0].x=h.x+20;residents[0].fait='pause';o.calin=bouton()=='Faire un câlin';
   $('sortir').click();o.sortir=page=='carte'&&etat=='pause';$('retour').click();o.revenu=etat=='jeu'&&N.id=='refuge';
   h.x=berto.x-30;o.parler=bouton()=='Parler à Berto';frappe();o.page=page=='berto'&&etat=='pause';
-  document.querySelector('[data-carnet]').click();o.carnet=document.querySelectorAll('.carnet canvas').length==2&&document.querySelectorAll('.carnet .vide').length==4;animePanneau();document.querySelector('button[data-berto]').click();
+  document.querySelector('[data-carnet]').click();o.carnet=document.querySelectorAll('.carnet canvas').length==2&&document.querySelectorAll('.carnet .vide').length==5;animePanneau();document.querySelector('button[data-berto]').click();
   document.querySelector('[data-bd]').click();o.bd=document.querySelectorAll('.bd img').length==3;document.querySelector('button[data-berto]').click();
   document.querySelector('[data-manche=cache]').click();o.cache=manche?.caches.length==3&&etat=='jeu'&&!page;const b=sauve.bourse;av(60*9);rendu();o.restentCaches=manche.caches.every(r=>r.fait=='cache');
   o.accessibles=CACHETTES.every(([n,x])=>N.decor.some(d=>d[0]==n&&d[1]==x)&&OBJETS[n]);while(manche&&manche.caches.length){h.x=manche.caches[0].x-50;const n=manche.caches.length;if(bouton()!='Trouvé !'){o.trouve=false;break}frappe();if(manche&&manche.caches.length>=n){o.trouve=false;break}}
@@ -334,6 +379,6 @@ const bertoT=async()=>{const{devices}=require('playwright');for(const[n,o]of[['o
   sauve.creatures=[];lance(null,'refuge');av(60);suspend('berto');o.sansCreature=document.querySelector('[data-manche=cache]').disabled;$('retour').click();return o});
  dit('Berto '+n,Object.values(r).every(v=>v),JSON.stringify(r));await p.close()}};
 // SEUL=foret,ecrans node outils/robot.js : seulement certains tests
-const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours,ciel,songesCarte,intro,ecole,berto:bertoT},seul=process.env.SEUL?.split(',');
+const tous={parcours1:()=>parcours('artificier'),parcours2:()=>parcours('ninja'),regles,fin,vues,musique,signatures,ninja,confiseries,cavernes,etincelles,ecrans,foret,etape5,refuge,vivant,rencontres,songes,songesRenard,songesParcours,sables,sablesParcours,menuHaut,ciel,songesCarte,intro,ecole,berto:bertoT},seul=process.env.SEUL?.split(',');
 await Promise.all(Object.keys(tous).filter(k=>!seul||seul.includes(k)).map(k=>tous[k]()));if(!seul||seul.includes('vie'))await vie();// seul, pour mesurer la vitesse correctement
 await b.close();console.log(rate?rate+' problème(s)':'Tout est bon');process.exit(rate?1:0)})()

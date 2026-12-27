@@ -149,5 +149,7 @@ function dessineDormeur(){const p=prison,s=scene,t=s?s.t:0,n=etoiles.filter(e=>e
 function songesConsigne(){if(N.theme!='songes'||etat!='jeu'||parle||scene||annonceT>0)return;let m='',n=0,l=0;
   if(prison?.r.doux&&prison.vu&&Math.abs(h.x-prison.x)<760){m='Rends leurs couleurs aux étoiles';n=etoiles.filter(e=>e.ok).length;l=etoiles.length}
   else if(cauchemar?.vu&&!cauchemar.paix&&h.x>cauchemar.a&&h.x<cauchemar.b+20){m=(cauchemar.vuT=(cauchemar.vuT||0)+1)<420?'Trouve et rallume les veilleuses':' ';n=allumees();l=veilleuses.length}
-  if(!m)return;X.font='28px VT323,monospace';X.textAlign='center';const w=Math.round(X.measureText(m).width/2)+16,y=Math.round(VH*(VW<VH?.27:.11))-(m==' '?34:0);if(m==' '){for(let i=0;i<l;i++){X.fillStyle=i<n?'#ffd84a':'#8f88ad';X.fillRect(Math.round(VW/2-l*17+i*34+4),y+20,26,10)}return}X.fillStyle='#ffd84a';X.fillRect(VW/2-w-3,y-3,w*2+6,68);X.fillStyle='#2b2650';X.fillRect(VW/2-w,y,w*2,62);X.fillStyle='#fff4dc';X.fillText(m,VW/2,y+26);
+  if(m)bandeau(m,n,l)}
+function bandeau(m,n,l){ // une consigne et des cases qui se remplissent ; ' ' : les cases seules
+  X.font='28px VT323,monospace';X.textAlign='center';const w=Math.round(X.measureText(m).width/2)+16,y=Math.round(VH*(VW<VH?.27:.11))-(m==' '?34:0);if(m==' '){for(let i=0;i<l;i++){X.fillStyle=i<n?'#ffd84a':'#8f88ad';X.fillRect(Math.round(VW/2-l*17+i*34+4),y+20,26,10)}return}X.fillStyle='#ffd84a';X.fillRect(VW/2-w-3,y-3,w*2+6,68);X.fillStyle='#2b2650';X.fillRect(VW/2-w,y,w*2,62);X.fillStyle='#fff4dc';X.fillText(m,VW/2,y+26);
   for(let i=0;i<l;i++){X.fillStyle=i<n?'#ffd84a':'#4a4560';X.fillRect(Math.round(VW/2-l*17+i*34+4),y+40,26,10)}}
