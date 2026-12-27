@@ -43,7 +43,9 @@ function pasRefuge(dt){
     r.y=11*T-(vol?125+Math.sin(r.t*1.1)*34+Math.sin(r.t*2.3)*10:0)-r.saut}
   if(amiT>0){amiT-=dt;if(amiT<=0||Math.abs(ami.x-h.x)>VW)amiT=0;if(!amiT)ami=null}
   $('connaitre').hidden=!ami||etat!='jeu';$('ba').classList.toggle('pres',!!proche()||!!lieuProche());
-  const bord=h.x<2.6*T?5.8:h.x>(W-2.6)*T?W-5.8:0;if(bord&&etat=='jeu'){leve();h.x=bord*T;h.vx=0;suspend('carte')}} // passer une porte : la carte
+  const bord=h.x<2.6*T?5.8:h.x>(W-2.6)*T?W-5.8:0;if(bord&&etat=='jeu'){leve();h.x=bord*T;h.vx=0;sortDuRefuge()}} // passer une porte : la carte
+// en sortant, on a quitté le refuge pour de bon : depuis la carte, « Retour » mène au menu du début (le refuge se rouvre depuis la carte)
+function sortDuRefuge(){suspend('carte');retour=()=>{commence('village');ecranTitre()}}
 function suspend(p){etat='pause';Actions.relacheTout();$('connaitre').hidden=true;const revient=()=>{etat='jeu';$('ecran').hidden=true;$('pause').hidden=false};quitteFiche=revient;ouvre(p,p=='fiche'?retour:revient)}
 function salue(r){if(r.fait=='fete'){r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';return}r.fait='salut';r.reste=1.7;r.t=0;r.d=Math.sign(h.x-r.x)||1;r.tendre=temps;ami=r;amiT=6;$('connaitre').textContent=NOMS_CREATURES[r.k]+' : voir sa fiche';[660,880,1100].forEach((f,i)=>bip(f,f*1.15,.12,'triangle',.08,i*.08))}
 const proche=()=>residents.filter(r=>r.fait!='salut'&&r.fait!='cache'&&r!=ami&&Math.abs(r.x-h.x)<95).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
@@ -85,7 +87,7 @@ function dessineCoinSables(){const y=11*T+3;if(!aLEcran(210*T,1300)||!SABLES.blo
   if(sauve.dino)dessinePoseDino(X,temps%7>5.4?14:Math.floor(temps*2)&3,219.6*T,y,Math.sign(h.x-219.6*T)||-1,1,.9);dessinePlante(y)}
 function dessineRefuge(){
   const y=11*T+3,n=residents.length,vu=(x,m=200)=>Math.abs(x*T-cam.x-VW/2)<VW/2+m,ecrit=(t,x,yy,s,c='#4a2412')=>{X.font=s+'px VT323,monospace';X.fillStyle=c;X.fillText(t,x,yy)};X.textAlign='center';
-  if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
+  dessineLampions();if(vu(82)){[['village',77],['confiseries',79],['cavernes',85],['foret',87]].forEach(([id,x])=>{const e=eveil(id);obj('lanterneFleur'+e,x*T,y);if(e){X.globalCompositeOperation='lighter';X.globalAlpha=e/3;X.drawImage(LUEUR,x*T-66,y-102,140,140);X.globalAlpha=1;X.globalCompositeOperation='source-over'}});
     obj('fontaine'+(n<FONTAINE?0:calme?1:[1,2,3,2][Math.floor(temps*5)&3]),82*T,y)}
   if(vu(82)){const e=eveil('songes');[[76.6,6],[82.4,2.2],[88.2,6]].forEach(([x,yy],i)=>{const X0=x*T,Y=yy*T+(calme?0:Math.sin(temps*1.4+i*2)*5);if(i<e){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,X0-55,Y-60,110,110);X.globalCompositeOperation='source-over'}if(ouvert('songes'))spr(i<e?S.etoileOn:S.etoileOff,X0,Y+20,1,2)})} // les étoiles des Songes, autour de l'arbre
   dessineCoinSonges();dessineCoinSables();dessineCoinMelodies();dessineFanions();if(ouvert('sables'))obj('figue'+eveil('sables'),90.4*T,y,.62); // il fleurit avec le désert

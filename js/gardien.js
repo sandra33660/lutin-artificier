@@ -1,7 +1,8 @@
 /* Le boss de la forêt : un gardien corrompu. On ne le détruit pas, on lui rend sa lumière, et il devient un ami.
    etat : dort, eveil, combat, libere, ami     act : ce qu'il fait pendant le combat (voir ACTES)
-   pv descend de PV_BOSS à 0 en trois phases ; à chaque phase il reprend des couleurs et apprend une attaque. */
-const PV_BOSS=48;
+   pv descend de PV_BOSS à 0 en trois phases. Entre deux phases il s'agenouille, à bout de forces (act 'repos') :
+   des bourgeons sortent de terre autour de lui, et les faire fleurir lui rend son énergie. Il reprend alors des couleurs et apprend une attaque. */
+const PV_BOSS=36;
 let boss=null,dangers=[]; // dangers : ce qu'il envoie (onde, orbe, cristal, epine)
 const enCombat=()=>!!boss&&boss.etat=='combat';
 const phase=()=>boss.pv>PV_BOSS*2/3?0:boss.pv>PV_BOSS/3?1:2;
@@ -11,10 +12,11 @@ function prepareBoss(){boss=null;dangers=[];if(!N.boss)return;const[x,a,b]=N.bos
 const RETOUR=[[2,'Te revoilà ! Écoute, la forêt respire.'],[1,'Au-delà de la brume, d’autres royaumes dorment encore…'],[3,'Envie de t’entraîner ? Donne-moi un petit coup !']];
 const MERCI=[[5,'Cette lumière… Je l’avais oubliée.'],[2,'Merci. La brume m’avait tout pris, même mes couleurs.'],[1,'D’autres royaumes dorment encore, là-bas. Je les ai vus.'],[4,'Emmène-moi ! Mes racines te feront des ponts.']];
 const bornes=L=>enCombat()?[boss.a+L,boss.b-L]:[L+2,W*T-L-2]; // la clairière se ferme pendant le combat
-const viseBoss=x=>golem?.etat=='combat'?viseGolem(x):enCombatDino()?clamp(x*.6+dino.x*.4,h.x-VW/2+110,h.x+VW/2-110):enCombat()?clamp(x*.6+boss.x*.4,h.x-VW/2+110,h.x+VW/2-110):x;
+const viseBoss=x=>enCombatGrand()?clamp(x*.65+grand.x*.35,h.x-VW/2+110,h.x+VW/2-110):golem?.etat=='combat'?viseGolem(x):enCombatDino()?clamp(x*.6+dino.x*.4,h.x-VW/2+110,h.x+VW/2-110):enCombat()?clamp(x*.6+boss.x*.4,h.x-VW/2+110,h.x+VW/2-110):x;
 const ACTES={ // debut(b), puis pas(b,t,avant) à chaque instant ; duree en secondes ; coup(k) vrai au moment k
  attente:{duree:()=>[1.15,.95,.8][phase()],pas(b,t,c,dt){const q=h.x-b.x;b.d=Math.sign(q)||1;if(Math.abs(q)>150)b.x+=b.d*52*dt}},
  etourdi:{duree:()=>1.7,pas(){}}, // le bon moment pour frapper : les coups comptent plus
+ repos:{duree:()=>1e9,pas(b,t){if(t>1.6&&Math.floor((t-dtBoss)/2)!=Math.floor(t/2))dangers.push({k:'cristal',x:clamp(h.x+h.vx*.3,b.a+30,b.b-30),y:b.y,t:1.45,T:1.45})}}, // ses racines s'agitent toutes seules
  griffe:{duree:()=>1.15,pas(b,t,c){if(c(.02))bip(200,320,.3,'sawtooth',.04);if(c(.55)){bruit(.2,.14,3000);bip(500,140,.2,'sawtooth',.06)}
    if(t>.55&&t<.85){const q=(h.x-b.x)*b.d;if(q>-10&&q<190&&h.y>b.y-118)blesse(b.d)}}},
  choc:{duree:()=>.95,pas(b,t,c){if(c(.02))bip(120,260,.5,'triangle',.08);if(c(.62)){bruit(.4,.24,600);secoue=calme?0:9;for(const s of[-1,1])dangers.push({k:'onde',x:b.x+s*60,y:b.y,vx:s*340,t:2.2});pouf(b.x,b.y,16,'#a98a5c')}},suite:'etourdi'},
@@ -28,19 +30,23 @@ const ACTES={ // debut(b), puis pas(b,t,avant) à chaque instant ; duree en seco
 function choisitActe(b){const p=phase(),pres=Math.abs(h.x-b.x)<200,l=pres?['griffe','griffe','choc']:['boule','choc','boule'];if(p>0)l.push('racines');if(p>1)l.push('epines');
   const m=l.filter(a=>a!=b.dernier);return b.dernier=m[Math.floor(Math.random()*m.length)]}
 function acte(b,a){b.act=a;b.t=0;b.fin=ACTES[a].duree()}
-function pasBoss(dt){const b=boss;if(!b)return;b.tt+=dt;b.f=Math.max(0,b.f-dt);b.inv=Math.max(0,b.inv-dt);
+let dtBoss=0;
+function bourgeonne(b){const n=2+phase();b.bourgeons=[-.82,.82,-.42,.42].slice(0,n).map(q=>({x:(b.a+b.b)/2+q*(b.b-b.a)/2,y:b.y,ok:false,t:0}));acte(b,'repos');annonce('Il est à bout de forces…')}
+function toucheBourgeons(x,y,l){const b=boss;if(b?.act!='repos'||b.etat!='combat')return false;const f=b.bourgeons.find(f=>!f.ok&&Math.abs(f.x-x)<l&&Math.abs(f.y-40-y)<96);if(!f)return false;f.ok=true;f.t=0;colore(f.x,f.y-40,200);paillettes(f.x,f.y-40,16);petales.push({x:f.x,y:f.y-40,t:0});bip(523,1046,.3,'triangle',.1);
+  if(b.bourgeons.every(f=>f.ok)){dangers=[];b.inv=1.4;acte(b,'attente');boum(b.x,b.y-120,170,60);colore(b.x,b.y-100,420);[523,659,784,1046].forEach((f,i)=>bip(f,f,.35,'triangle',.09,i*.1));annonce('Ses couleurs reviennent !');coeurArene(clamp(h.x+(h.x<b.x?130:-130),b.a+60,b.b-60),b.y-240,b.y)}return true}
+function pasBoss(dt){const b=boss;if(!b)return;dtBoss=dt;for(const f of b.bourgeons||[])f.t+=dt;b.tt+=dt;b.f=Math.max(0,b.f-dt);b.inv=Math.max(0,b.inv-dt);
   if(b.etat=='libere'||b.etat=='ami')dangers=[];else pasDangers(dt);
   if(etat!='jeu'||finT)return;
   if(b.etat=='dort'){if(h.x>b.a+90&&h.sol&&!h.mort){b.etat='eveil';b.t=0;annonce('Le gardien corrompu');bruit(1,.2,500);bip(90,50,1.2,'sawtooth',.09);secoue=calme?0:7}return}
   if(b.etat=='eveil'){b.t+=dt;if(b.t>1.5){b.etat='combat';Musique.depuisLeDebut();acte(b,'attente')}return}
   if(b.etat=='combat'){
-    if(h.mort){b.etat=b.entraine?'ami':'dort';b.pv=PV_BOSS*(3-phase())/3;b.x=b.x0;b.d=-1;dangers=[];return} // on reprend au début de la phase
+    if(h.mort){b.etat=b.entraine?'ami':'dort';b.pv=PV_BOSS*(3-phase())/3;b.x=b.x0;b.d=-1;b.bourgeons=[];dangers=[];return} // on reprend au début de la phase
     const avant=b.t;b.t+=dt;ACTES[b.act].pas(b,b.t,k=>avant<k&&b.t>=k,dt);b.x=clamp(b.x,b.a+70,b.b-70);
     if(b.t>=b.fin)acte(b,b.act=='attente'?choisitActe(b):ACTES[b.act].suite||'attente');
     // le toucher fait mal, sauf étourdi ; on peut rebondir sur sa cime
     if(!auSol()&&Math.abs(h.x-b.x)<52+h.def.l&&h.y>b.y-172){
       if(h.vy>60&&h.y<b.y-120){if(!h.pilon){h.vy=-620;h.air=true;toucheBoss(b.x,b.y-60,1)}else{h.pilon=false;h.vy=-500;toucheBoss(b.x,b.y-60,2)}}
-      else if(b.act!='etourdi'&&h.y>b.y-120)blesse(Math.sign(h.x-b.x)||1)}
+      else if(b.act!='etourdi'&&b.act!='repos'&&h.y>b.y-120)blesse(Math.sign(h.x-b.x)||1)}
     return}
   if(b.etat=='libere'){h.inv=.3;const avant=b.t;b.t+=dt;for(let i=1;i<6;i++)if(avant<i*.5&&b.t>=i*.5){boum(b.x+rnd(-130,130),b.y-rnd(120,300),130,40);feux.push({x:b.x+rnd(-160,160),y:b.y-rnd(200,330),t:0});bip(330*1.19**i,660*1.19**i,.3,'triangle',.08)}
     for(const f of feux)f.t+=dt;feux=feux.filter(f=>f.t<.7);
@@ -51,10 +57,10 @@ function pasBoss(dt){const b=boss;if(!b)return;b.tt+=dt;b.f=Math.max(0,b.f-dt);b
   if(Math.abs(h.x-b.x)<420&&b.mot<b.mots.length){b.d=Math.sign(h.x-b.x)||1;b.motT+=dt;if(b.motT>4){b.motT=0;b.mot++}}}
 function toucheBoss(x,y,degats){if(toucheDino(x,y)||toucheGolem(x,y))return true;const b=boss;if(!b||Math.abs(x-b.x)>74||y<b.y-190||y>b.y+10)return false;
   if(b.etat=='ami'){if(h.qui=='gardien'||b.mot<b.mots.length&&b.mots==MERCI)return false;b.entraine=true;b.pv=PV_BOSS;b.etat='eveil';b.t=.5;b.x=b.x0;b.inv=1;annonce('Entraînement !');return true}
-  if(b.etat!='combat'||auSol())return false;if(b.inv>0)return true;
+  if(b.etat!='combat'||auSol()||b.act=='repos')return false;if(b.inv>0)return true;
   const p=phase();b.pv-=degats*(b.act=='etourdi'?1.5:1);b.f=.12;b.inv=.3;bip(260,120,.12,'square',.06);colore(b.x+rnd(-60,60),b.y-rnd(40,150),130);
   for(let i=0;i<8;i++)parts.push({x:b.x+rnd(-60,60),y:b.y-rnd(60,170),vx:rnd(-120,120),vy:rnd(-160,20),t:.7,T:.7,c:['#8fd048','#ff9ac4','#facc32'][i%3],s:6,g:240,f:1});
-  if(b.pv<=0)libereBoss();else if(phase()!=p){acte(b,'etourdi');dangers=[];boum(b.x,b.y-120,170,60);h.vie=Math.min(vieMax(),h.vie+1);annonce('Ses couleurs reviennent !')}
+  if(b.pv<=0)libereBoss();else if(phase()!=p){dangers=[];bourgeonne(b)}
   return true}
 function frappeBoss(p,a){if(frappeDino(p,a)||frappeGolem(p,a))return true;const b=boss;if(!b)return false;const dx=(b.x-p.x)*p.d;return dx>-20&&dx<a.portee+34&&toucheBoss(b.x,clamp(p.y-a.y,b.y-400,b.y),a.degats>1?1.5:1)}
 function libereBoss(){const b=boss;b.pv=0;b.etat='libere';b.t=0;b.act='attente';dangers=[];tirs=[];secoue=calme?0:8;
@@ -74,12 +80,13 @@ function pasDangers(dt){
 /* ---------- dessin ---------- */
 function imageBoss(b){const v=phase(),t=b.t;
   if(b.etat=='dort')return['grand',0];if(b.etat=='eveil')return b.entraine?['grand',4]:['grand',Math.floor(t*6)&1];if(b.etat=='libere')return['grand',Math.min(5,Math.floor(t/.5))];
-  if(b.act=='griffe')return['griffe'+v,t<.55?0:t<.68?1:t<.9?2:3];if(b.act=='choc')return['choc'+v,t<.3?0:t<.62?1:2];if(b.act=='etourdi')return['choc'+v,1];
+  if(b.act=='griffe')return['griffe'+v,t<.55?0:t<.68?1:t<.9?2:3];if(b.act=='choc')return['choc'+v,t<.3?0:t<.62?1:2];if(b.act=='etourdi'||b.act=='repos')return['choc'+(b.act=='repos'?Math.max(0,v-1):v),1];
   if(b.act=='boule')return['boule'+v,Math.min(3,Math.floor((t%.5)*8))];if(b.act=='epines')return['marche'+v,1];
   if(b.act=='racines'){const m=Math.min(t,b.fin-t);return['racines'+v,Math.min(3,Math.floor(m/.19))]}
   return b.act=='attente'&&Math.abs(h.x-b.x)>150?['marche'+v,Math.floor(b.tt*3)&1]:['grand',v]}
 function dessineBoss(){const b=boss;if(!b||!FORET.boss.complete)return;
   if(b.etat=='ami'){if(h.qui=='gardien')return;X.save();X.translate(Math.round(b.x),b.y+2);X.scale(b.d*1.15,1.15);dessineHeros(X,HEROS.gardien,[0,0,1,1,2,2,3][Math.floor(b.tt*4)%7]);X.restore();return}
+  if(b.etat=='combat')for(const f of b.bourgeons||[]){if(f.ok&&f.t>14)continue;const q=clamp(f.t*2,0,1);if(!f.ok&&b.act=='repos'){X.globalCompositeOperation='lighter';X.drawImage(LUEUR,f.x-75,f.y-115,150,150);X.globalCompositeOperation='source-over';obj('graineDort',f.x,f.y+4,q);obj('etincelle',f.x,f.y-72+(calme?0:Math.sin(temps*6)*4),.75)}else if(f.ok){obj('buisson',f.x,f.y+4,q);obj('graine',f.x,f.y-18,q)}}
   const[n,i]=imageBoss(b),[x,y,w,hh,c]=CASES[n][i],s=1+(calme?0:Math.sin(b.tt*2.6)*.012);
   if(auSol()){X.globalAlpha=.9;if(Math.floor(b.tt*8)%2)pouf(b.x,b.y,1,'#a98a5c');X.globalAlpha=1;return}
   X.save();X.translate(Math.round(b.x+(b.act=='etourdi'?Math.sin(b.tt*14)*3:0)),b.y+4);X.scale(b.d,s);X.drawImage(FORET.boss,x,y,w,hh,-c,-hh,w,hh);

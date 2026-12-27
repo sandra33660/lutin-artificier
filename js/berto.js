@@ -35,7 +35,7 @@ function lieuBerto(){
 function quoiFaire(){if(h.assis)return{nom:h.mixe?'Quitter les platines':'Se lever',fait:leve};const b=lieuBerto();if(b||manche)return b;const d=h.sol&&(lieuPlatines()||lieuDisques());if(d)return d;const r=proche();return r?{nom:'Faire un câlin',fait:()=>salueProche()}:lieuProche()}
 function animeBerto(){const ici=N.paisible&&etat=='jeu'&&!page,a=ici&&!parle?quoiFaire():null,k=[ici,a?.nom,!!manche,document.body.classList.contains('touch')].join();if(k==vuAgir)return;vuAgir=k;
   $('sortir').hidden=!ici;$('sortir').textContent=manche?'Arrêter le jeu':'Sortir';$('agir').hidden=!a;if(a)$('agir').innerHTML=a.nom+(document.body.classList.contains('touch')||h.assis?'':' <kbd>X</kbd>')}
-$('sortir').onclick=e=>{e.currentTarget.blur();if(etat!='jeu')return;if(manche){finManche(false);return}leve();suspend('carte')};
+$('sortir').onclick=e=>{e.currentTarget.blur();if(etat!='jeu')return;if(manche){finManche(false);return}leve();sortDuRefuge()};
 $('agir').onclick=e=>{e.currentTarget.blur();if(etat=='jeu')quoiFaire()?.fait()};
 /* ---------- les jeux ---------- */
 function commenceManche(nom){leve();if(fetons>0){fetons=0;for(const r of residents)if(r.fait=='fete')choisit(r)}ami=null;amiT=0;duos.forEach(d=>[d.a,d.b].forEach(choisit));duos=[];

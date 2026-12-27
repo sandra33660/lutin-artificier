@@ -14,14 +14,14 @@ const ATTAQUES={ // duree, portee devant le héros, hauteur visée
  baton:{duree:.3,portee:104,y:46,degats:1,son(){bip(300,120,.12,'sawtooth',.05);bruit(.12,.06,5000)}},
  coup:{duree:.22,portee:74,y:24,degats:1,son(){bip(500,200,.09,'square',.05)},couleur(p){colore(p.x+p.d*55,p.y-30,125,'entaille',p.d*.7);eclat(p.x+p.d*50,p.y-30,p.d*.7,62)}}
 };
-function explose(x,y){exploseMecas(x,y);boum(x,y,120);for(const e of ennemis)if(!e.mort&&Math.hypot(e.x-x,e.y-26-y)<105)toucheEnnemi(e,2);
+function explose(x,y){toucheGrand(x,y,100);exploseMecas(x,y);boum(x,y,120);for(const e of ennemis)if(!e.mort&&Math.hypot(e.x-x,e.y-26-y)<105)toucheEnnemi(e,2);
   const a=Math.floor((x-70)/T),b=Math.floor((x+70)/T);let casse=false;
   for(let i=a;i<=b;i++)for(let j=0;j<H;j++)if(at(i,j)==3&&Math.abs(j*T+24-y)<130)casse=true;
   if(casse){for(let j=0;j<H;j++)for(let i=a;i<=b;i++)if(at(i,j)==3){map[j][i]=0;pouf(i*T+24,j*T+40,10,'#a98aa4')}[523,659,784,1046].forEach((f,i)=>bip(f,f,.14,'square',.05,i*.08))}}
 function eclat(x,y,a,l){for(let i=-6;i<=6;i++)parts.push({x:x+Math.cos(a)*l*i/6,y:y+Math.sin(a)*l*i/6,vx:0,vy:0,t:.22-Math.abs(i)*.015,T:.22,c:i%2?'#fff':'#9ff0dc',s:9-Math.abs(i),g:0,f:0})}
 const TIRS={
  racines:{cout:0,attente:.9,pose(p){ // un pont de racines devant soi : au-dessus d'un trou il est à plat, sinon c'est une marche
-   if(eveilleGraine(p))return;const long=amelioree('racines'),w=long?264:176,x=p.x+p.d*(30+w/2),c=Math.floor((p.x+p.d*118)/T),l=Math.floor((p.y+6)/T);let vide=true;for(let y=l;y<=l+1;y++)if(at(c,y)&&at(c,y)<EAU)vide=false;
+   if(eveilleGraine(p)||toucheePousse(p))return;const long=amelioree('racines'),w=long?264:176,x=p.x+p.d*(30+w/2),c=Math.floor((p.x+p.d*118)/T),l=Math.floor((p.y+6)/T);let vide=true;for(let y=l;y<=l+1;y++)if(at(c,y)&&at(c,y)<EAU)vide=false;
    const y=vide?p.y:p.y-74;if(solide(p.x+p.d*118,y-8)||solide(p.x+p.d*118,y-40)){bip(140,90,.12);return}
    mobiles=mobiles.filter(m=>!m.pont);mobiles.push({x:x-w/2,x0:x-w/2,y,w,c:0,dx:0,pont:long?10:6,age:0,d:p.d});
    bruit(.3,.12,700);bip(120,300,.3,'triangle',.09);for(let i=0;i<5;i++)pouf(x+(i-2)*w/5,y+70,3,'#a98a5c');colore(x,y,long?200:150);petales.push({x,y:y-26,t:0})}},
@@ -42,4 +42,4 @@ function pasTirs(dt){for(const q of petales)q.t+=dt;petales=petales.filter(q=>q.
   if(toucheBoss(t.x,t.y,t.k=='fusee'?2:.5)){d.fin(t);return false}
   if(reveilleSables(t.x,t.y,46)){d.fin(t);return false}
   if(prison&&touchePrison(t.x,t.y)){d.fin(t);return false}
-  if(e||t.t<=0||solide(t.x+t.d*16,t.y)&&!(t.k=='echo'&&surBarriere(t.x+t.d*16,t.y))){d.fin(t,e);return false}return true})}
+  if(e||t.t<=0||solide(t.x+t.d*16,t.y)&&!(t.k=='echo'&&(surBarriere(t.x+t.d*16,t.y)||surVitre(t.x+t.d*16,t.y)))){d.fin(t,e);return false}return true})}
