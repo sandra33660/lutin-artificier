@@ -1,6 +1,6 @@
 /* BLOOM comme une application : icône sur l'écran d'accueil, et jeu disponible sans Internet (sw.js).
-   Seulement à sa propre adresse : jamais dans une page qui l'affiche, ni ouvert depuis un fichier. */
-const chezLui=(()=>{try{return top===self&&/^https?:$/.test(location.protocol)}catch{return false}})();
+   Seulement à sa propre adresse : jamais dans une page qui l'affiche, ni ouvert depuis un fichier, ni dans l'application Android (déjà installée). */
+const chezLui=(()=>{try{return !/BloomAndroid/.test(navigator.userAgent)&&top===self&&/^https?:$/.test(location.protocol)}catch{return false}})();
 const installee=()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
 const iPhone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 let invite=null;

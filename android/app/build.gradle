@@ -1,0 +1,64 @@
+plugins { id 'com.android.application' }
+
+// Les clés de signature restent hors du dépôt : android/signature.properties (magasin, motDePasse, alias).
+def cles = new Properties()
+def fichierCles = rootProject.file('signature.properties')
+if (fichierCles.exists()) fichierCles.withInputStream { cles.load(it) }
+
+android {
+    namespace 'com.crayonsetpixels.bloom'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.crayonsetpixels.bloom'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (fichierCles.exists()) bloom {
+            storeFile file(cles.magasin)
+            storePassword cles.motDePasse
+            keyAlias cles.alias
+            keyPassword cles.motDePasse
+        }
+    }
+    buildTypes {
+        // la version d'essai a sa propre identité : elle cohabite avec celle du Play Store
+        debug {
+            applicationIdSuffix '.essai'
+            versionNameSuffix '-essai'
+            resValue 'string', 'nom', 'BLOOM essai'
+            if (fichierCles.exists()) signingConfig signingConfigs.bloom
+        }
+        release {
+            resValue 'string', 'nom', 'BLOOM'
+            if (fichierCles.exists()) signingConfig signingConfigs.bloom
+        }
+    }
+    buildFeatures { resValues true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'webp', 'png', 'jpg', 'woff2' }
+}
+
+// Le jeu est recopié tel quel depuis la racine du dépôt à chaque fabrication.
+abstract class CopieJeu extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getSources()
+    @Internal abstract DirectoryProperty getRacine()
+    @OutputDirectory abstract DirectoryProperty getSortie()
+    @Inject abstract FileSystemOperations getFs()
+    @TaskAction void copie() {
+        fs.sync {
+            from(racine) { include 'index.html', 'css/**', 'js/**', 'images/**', 'polices/**' }
+            into sortie.dir('jeu')
+        }
+    }
+}
+def jeu = rootProject.file('..')
+def copieJeu = tasks.register('copieJeu', CopieJeu) {
+    racine = jeu
+    sources.from(fileTree(jeu) { include 'index.html', 'css/**', 'js/**', 'images/**', 'polices/**' })
+}
+androidComponents.onVariants(androidComponents.selector().all()) { v ->
+    v.sources.assets.addGeneratedSourceDirectory(copieJeu) { it.sortie }
+}

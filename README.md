@@ -70,6 +70,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | `js/main.js` | écrans et boucle du jeu |
 | `outils/decoupe_*.py` | fabriquent les images à partir des planches |
 | `outils/explorateur.js` | joue un niveau tout seul et prouve qu’on peut le finir : `node outils/explorateur.js foret2 artificier,ninja` |
+| `android/` | l'application Android : `cd android && gradle assembleDebug` (essai) ou `gradle bundleRelease` (Play Store). Elle recopie le jeu tel quel, sans Internet. |
 | `outils/robot.js` | tests : parcours complet avec chaque héros, règles, sauvegarde |
 
 Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut du fichier correspondant.
@@ -92,7 +93,8 @@ Pour ajouter un héros, un ennemi ou un niveau, suivre le mode d'emploi en haut 
 - [x] Cinématique d'introduction
 - [x] Bouton Jouer, entraînement pour débuter, royaume conseillé sur la carte
 - [x] Berto au refuge : son carnet, cache-cache et pluie d'étincelles
-- [ ] Version itch.io, puis Android
+- [x] Version itch.io
+- [ ] Application Android (version d'essai prête), puis Google Play
 
 ## Droits
 
