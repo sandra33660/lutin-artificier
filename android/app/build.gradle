@@ -1,9 +1,12 @@
 plugins { id 'com.android.application' }
 
-// Les clés de signature restent hors du dépôt : android/signature.properties (magasin, motDePasse, alias).
-def cles = new Properties()
-def fichierCles = rootProject.file('signature.properties')
-if (fichierCles.exists()) fichierCles.withInputStream { cles.load(it) }
+// Les clés de signature restent hors du dépôt : signature.properties (version d'essai) et play.properties (Play Store).
+// Chacun contient : magasin, motDePasse, alias.
+def cles = [essai: 'signature.properties', play: 'play.properties'].collectEntries { nom, f ->
+    def p = new Properties(), g = rootProject.file(f)
+    if (g.exists()) g.withInputStream { p.load(it) }
+    [nom, p]
+}.findAll { it.value.magasin }
 
 android {
     namespace 'com.crayonsetpixels.bloom'
@@ -12,15 +15,17 @@ android {
         applicationId 'com.crayonsetpixels.bloom'
         minSdk 24
         targetSdk 36
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.0'
     }
     signingConfigs {
-        if (fichierCles.exists()) bloom {
-            storeFile file(cles.magasin)
-            storePassword cles.motDePasse
-            keyAlias cles.alias
-            keyPassword cles.motDePasse
+        cles.each { nom, c ->
+            create(nom + 'Cle') {
+                storeFile file(c.magasin)
+                storePassword c.motDePasse
+                keyAlias c.alias
+                keyPassword c.motDePasse
+            }
         }
     }
     buildTypes {
@@ -29,11 +34,11 @@ android {
             applicationIdSuffix '.essai'
             versionNameSuffix '-essai'
             resValue 'string', 'nom', 'BLOOM essai'
-            if (fichierCles.exists()) signingConfig signingConfigs.bloom
+            if (cles.essai) signingConfig signingConfigs.essaiCle
         }
         release {
             resValue 'string', 'nom', 'BLOOM'
-            if (fichierCles.exists()) signingConfig signingConfigs.bloom
+            if (cles.play) signingConfig signingConfigs.playCle
         }
     }
     buildFeatures { resValues true }
