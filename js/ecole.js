@@ -28,13 +28,20 @@ function pasEcole(dt){if(h.fus<2)h.fus=fuseesMax();
   depuis+=dt;
   if(GESTES[geste]?.ok()){if(geste==GESTES.length-1){geste++;return}bravo=1.1;[523,659,784].forEach((f,i)=>bip(f,f,.14,'triangle',.07,i*.08))}}
 function animeEcole(){ // le panneau et les boutons à toucher ; ne redessine que si quelque chose a changé
-  const vu=N.ecole&&etat=='jeu'&&!page&&GESTES[geste],tactile=document.body.classList.contains('touch'),aide=sauve.appris||depuis>BLOCAGE,k=vu?[geste,bravo>0,tactile,aide].join():'';if(k==geste_vu)return;geste_vu=k;
+  const vu=N.ecole&&etat=='jeu'&&!page&&GESTES[geste],tactile=document.body.classList.contains('touch'),aide=sauve.appris||depuis>BLOCAGE,k=vu?[geste,bravo>0,tactile,aide].join():'';if(k==geste_vu){if(vu)cadreEcole();return}geste_vu=k;
   $('ecole').hidden=!vu;document.querySelectorAll('.montre').forEach(b=>b.classList.remove('montre'));if(!vu)return;
   const b=$('ecole').querySelector('button');b.hidden=!aide;b.textContent=sauve.appris?'Quitter l’entraînement':'Je n’y arrive pas : passer';
   const image=a=>tactile?`<span class="touche">${($(TOUCHE_DE[a][1]).querySelector('.baton')||$(TOUCHE_DE[a][1]).querySelector('svg')).outerHTML}</span>`:`<kbd class="touche">${TOUCHE_DE[a][0]}</kbd>`;
   $('lecon').innerHTML=bravo>0?'<b class="bien">Bravo !</b>':`<b>${vu.dit}</b><div class="touches">${vu.touches.map(image).join('')}</div><p>${vu.aide}</p>`;
   $('pasapas').innerHTML=GESTES.map((_,i)=>`<i class="${i<geste||i==geste&&bravo>0?'fait':i==geste?'ici':''}"></i>`).join('');
+  cadreEcole(true);
   if(bravo<=0){for(const a of vu.touches)$(TOUCHE_DE[a][1]).classList.add('montre');if(vu.but)$('monde').classList.add('montre')}}
+/* Le carré ne doit jamais cacher le héros : selon la place au-dessus de sa tête, il se resserre (serre, puis mini),
+   et s'il passe quand même derrière en sautant, le carré devient transparent. */
+let serrage=0;
+function cadreEcole(neuf){const c=$('ecole');if(c.hidden)return;if(neuf)serrage=0;const k=innerHeight/VH,tete=(h.y-h.def.h-cam.y)*k-10,x=(h.x-cam.x)*k,pose=()=>{c.classList.toggle('serre',serrage>0);c.classList.toggle('mini',serrage>1)};if(neuf)pose();
+  let r=c.getBoundingClientRect();while(h.sol&&serrage<2&&r.bottom>tete){serrage++;pose();r=c.getBoundingClientRect()}
+  c.classList.toggle('voile',r.bottom>tete+6&&x>r.left-20&&x<r.right+20)}
 /* L'entraînement est obligatoire une fois, quel que soit le bouton touché, même si une partie est en cours (elle est gardée).
    ensuite : ce qu'on voulait faire en touchant le bouton ; on y va dès que l'entraînement est fini.
    Tous les départs passent par dabord : l'introduction, puis l'entraînement, puis le jeu. */
