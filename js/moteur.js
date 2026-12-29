@@ -11,7 +11,7 @@ const sansRisque=()=>!!(N.ecole||N.paisible||N.epreuve);
 function vieDepart(reprise){const v=reprise?reprise.vie:sauve.vie;return sansRisque()||!Number.isInteger(v)?vieMax():clamp(v,1,vieMax()+2)}
 function tombe(){if(h.mort)return;if(sansRisque()||h.vie<=1)meurt();else{h.vie--;bip(400,90,.3,'sawtooth',.07)}h.mort=.5}
 function recommence(){const c=chutesIci,q=h.qui,g=[boss,grand,dino,golem];commence(N.id);chutesIci=c;[boss,grand,dino,golem]=g; // la lumière déjà rendue au gardien lui reste
- h.qui=q;h.def=HEROS[q];h.inv=1.5;annonce('Plus de cœurs…',['On reprend ce niveau au début,','avec tous tes cœurs']);encourage()}
+ h.qui=q;h.def=HEROS[q];h.inv=1.5;annonce('Plus de cœurs…',['On reprend ce niveau au début,','avec tous tes cœurs']);encourage();ecranSansCoeur()}
 function repriseValide(r){return!!r&&!!NIVEAUX[r.id]&&(NIVEAUX[r.id].drapeaux?.includes(r.cp)||r.cp===NIVEAUX[r.id].depart)&&EQUIPE.includes(r.qui)&&(NIVEAUX[r.id].equipe||EQUIPE).includes(r.qui)&&Array.isArray(r.pris)&&Array.isArray(r.sauves??=r.tues)&&Number.isFinite(r.score)}
 function sauvePartie(){sauve.partie={id:N.id,cp,score,pris:[...pris],sauves:[...sauves],qui:h.qui,vie:h.vie,coeurs:[...coeursPris],monde:plieRestauration()};enregistre()}
 let feux=[],rebond={t:0},annonceTxt='',annonceBut=[],annonceT=0;function annonce(t,but=[]){annonceTxt=t;annonceBut=but;annonceT=but.length?4.5:2.4}
