@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -39,6 +40,7 @@ public class Jeu extends Activity {
         + "return'ok'}catch(e){return'quitte'}})()";
 
     private WebView vue;
+    private long arret;
 
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -73,7 +75,13 @@ public class Jeu extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOTE.equals(q.getUrl().getHost()); }
             // si Android arrête l'affichage pour libérer de la mémoire, on rouvre le jeu au lieu de planter
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-                if (v == vue) { ((ViewGroup) v.getParent()).removeView(v); v.destroy(); ouvre(); }
+                if (v != vue) return true;
+                ((ViewGroup) v.getParent()).removeView(v);
+                v.destroy();
+                long maintenant = SystemClock.elapsedRealtime();
+                boolean encore = arret > 0 && maintenant - arret < 30000;
+                arret = maintenant;
+                if (encore) { vue = null; finish(); } else ouvre(); // deux fois de suite : on ferme, plutôt que de tourner en boucle
                 return true;
             }
         });
@@ -109,7 +117,7 @@ public class Jeu extends Activity {
     }
 
     private void retour() {
-        vue.evaluateJavascript(RETOUR, r -> { if (!"\"ok\"".equals(r)) moveTaskToBack(true); });
+        if (vue != null) vue.evaluateJavascript(RETOUR, r -> { if (!"\"ok\"".equals(r)) moveTaskToBack(true); });
     }
 
     // Android 12 et avant ; au-delà, c'est le rappel enregistré dans onCreate
@@ -128,7 +136,7 @@ public class Jeu extends Activity {
 
     @Override public void onWindowFocusChanged(boolean actif) { super.onWindowFocusChanged(actif); if (actif) pleinEcran(); }
     // le jeu se met en pause, coupe la musique et garde la partie dès qu'il n'est plus affiché
-    @Override protected void onPause() { vue.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); vue.onResume(); }
-    @Override protected void onDestroy() { vue.destroy(); super.onDestroy(); }
+    @Override protected void onPause() { if (vue != null) vue.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (vue != null) vue.onResume(); }
+    @Override protected void onDestroy() { if (vue != null) vue.destroy(); super.onDestroy(); }
 }
